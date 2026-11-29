@@ -18,12 +18,12 @@ This file records findings only. Fixes are on hold: as in theindex-api, no fixes
 ## S1 — A failed save shows nothing and leaves the button on "Saving..."
 - **Where:** the HTTP `error` handlers of 19 submit methods. They set `errorMessage`/`submitting` but never call `detectChanges()`. Affected:
   - create, edit and delete pages for plans, gyms, gym subscriptions, training times, trainers and trainees;
-  - `TraineeDetailsComponent.handleCreateSubscription`.
+  - `TraineeDetailsComponent.handleCreateSubscription` (selling moved to `SubscriptionSellComponent` in Nov 2026).
 - **Behavior:** the app is zoneless, so nothing re-renders after the callback. The alert never appears and the submit button stays disabled on "Saving..." / "Purchasing...", until some other event (typing, a click) triggers a render.
 - **Why it looks wrong:** the user gets no feedback that the save failed, and the page looks stuck. Other pages (cash register, attendance register, accounts) call `detectChanges()` in the same place and work.
 - **Pinned by:**
   - `pages/save-errors.spec.ts`: one row per handler (18 of them). Each row fails the save and checks that the API message shows and the button is enabled with its normal label.
-  - `trainee-details.component.spec.ts` › "shows a failed sale and gives the button back".
+  - `subscription-sell.component.spec.ts` › "shows a failed sale, stays on the review and gives the button back" (was `trainee-details.component.spec.ts` › "shows a failed sale and gives the button back").
   - `plan-create` / `plan-edit` specs › "shows a failed save and gives the button back".
 - **Status:** **fixed in PR 3.** Each of the 19 error handlers now calls `detectChanges()`, the codebase's convention for async updates. The five create pages that had no `ChangeDetectorRef` now inject one. Before the fix, every test above failed on the missing alert.
 
@@ -31,9 +31,7 @@ This file records findings only. Fixes are on hold: as in theindex-api, no fixes
 - **Where:** `TraineeDetailsComponent.todayString()` (`new Date().toISOString().slice(0, 10)`).
 - **Behavior:** between 00:00 and 02:00 (03:00 in summer) Sofia time, the default "Starts" date is yesterday.
 - **Why it looks wrong:** Register attendance (and the Generate settlement page, removed in Nov 2026) use the local date. A subscription sold just after midnight would start a day early unless the trainer notices.
-- **Pinned by:** `trainee-details.component.spec.ts`:
-  - "defaults the start date to today's local date" (00:30 Sofia time, with a faked Date);
-  - the reset after a sale, in "sells the subscription…".
+- **Pinned by:** `subscription-sell.component.spec.ts` › "defaults the start date to today's local date" (00:30 Sofia time, with a faked Date). Selling moved to its own page in Nov 2026 (`todayString()` in `subscription-sale.ts`); the page opens fresh for every sale, so there is no reset after one.
 - **Status:** **fixed in PR 3.** `todayString()` now builds the date from local fields, like Register attendance. Both tests failed before the fix.
 
 ## S3 — Subscriptions on a deactivated plan show the plan id

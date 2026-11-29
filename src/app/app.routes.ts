@@ -755,6 +755,16 @@ export const routes: Routes = [
         data: { roles: ['ADMIN', 'TRAINER'] },
       },
       {
+        path: 'trainees/:id/subscriptions/new',
+        title: 'trainees.sell.title',
+        loadComponent: () =>
+          import('./pages/trainees/subscription-sell.component').then(
+            (m) => m.SubscriptionSellComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN', 'TRAINER'] },
+      },
+      {
         path: 'trainees/:id/account',
         title: 'trainees.account.pageTitle',
         loadComponent: () =>

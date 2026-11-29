@@ -126,6 +126,15 @@
         />
       </div>
 
+      <div class="form-actions">
+        <a
+          class="btn btn--primary"
+          data-testid="trainee-sell-subscription"
+          [routerLink]="['/trainees', trainee.id, 'subscriptions', 'new']"
+          >{{ 'trainees.details.sellAction' | transloco }}</a
+        >
+      </div>
+
       <app-trainee-subscriptions-table
         [subscriptions]="filteredSubscriptions"
         [plans]="plans"
@@ -137,119 +146,11 @@
         (deleteSubscriptionRequested)="deleteSubscription($event)"
       ></app-trainee-subscriptions-table>
 
-      <form
-        class="panel"
-        [formGroup]="form"
-        (ngSubmit)="handleCreateSubscription()"
-        aria-labelledby="buy-title"
-      >
-        <h3 class="panel__title" id="buy-title">
-          {{ 'trainees.details.buyTitle' | transloco }}
-        </h3>
-        <div class="form-grid">
-          <div class="form-row">
-            <div class="form-field">
-              <label class="form-field__label" for="buy-plan">{{
-                'trainees.details.plan' | transloco
-              }}</label>
-              <select
-                id="buy-plan"
-                formControlName="planId"
-                [disabled]="plansLoading || submitting"
-                aria-describedby="buy-plan-help"
-                [attr.aria-invalid]="
-                  form.controls.planId.touched && form.controls.planId.invalid
-                "
-              >
-                @for (plan of plans; track plan.id) {
-                  <option [value]="plan.id">
-                    {{ formatPlanOption(plan) }}
-                  </option>
-                }
-              </select>
-              @if (
-                form.controls.planId.touched && form.controls.planId.invalid
-              ) {
-                <span class="form-field__error" id="buy-plan-help">{{
-                  'trainees.details.planError' | transloco
-                }}</span>
-              }
-            </div>
-
-            <div class="form-field">
-              <label class="form-field__label" for="buy-starts-at">{{
-                'trainees.details.startsAt' | transloco
-              }}</label>
-              <input
-                id="buy-starts-at"
-                type="date"
-                formControlName="startsAt"
-                [disabled]="submitting"
-                aria-describedby="buy-starts-at-help"
-                [attr.aria-invalid]="
-                  form.controls.startsAt.touched &&
-                  form.controls.startsAt.invalid
-                "
-              />
-              @if (
-                form.controls.startsAt.touched && form.controls.startsAt.invalid
-              ) {
-                <span class="form-field__error" id="buy-starts-at-help">{{
-                  'trainees.details.startsAtError' | transloco
-                }}</span>
-              }
-            </div>
-
-            <div class="form-field">
-              <label class="form-field__label" for="buy-paid">{{
-                'trainees.details.paid' | transloco
-              }}</label>
-              <input
-                id="buy-paid"
-                type="number"
-                inputmode="decimal"
-                step="0.01"
-                formControlName="paid"
-                [disabled]="submitting"
-                placeholder="0.00"
-                aria-describedby="buy-paid-help"
-                [attr.aria-invalid]="
-                  form.controls.paid.touched && form.controls.paid.invalid
-                "
-              />
-              @if (form.controls.paid.touched && form.controls.paid.invalid) {
-                <span class="form-field__error" id="buy-paid-help">{{
-                  'trainees.details.paidError' | transloco
-                }}</span>
-              } @else {
-                <span class="form-field__hint" id="buy-paid-help">{{
-                  'trainees.details.paidHint' | transloco
-                }}</span>
-              }
-            </div>
-          </div>
-        </div>
-
-        @if (subscriptionErrorMessage) {
-          <p class="notice notice--danger" role="alert">
-            {{ subscriptionErrorMessage | uiMessage }}
-          </p>
-        }
-
-        <div class="form-actions">
-          <button
-            class="btn btn--primary"
-            type="submit"
-            [disabled]="submitting || plansLoading"
-          >
-            {{
-              submitting
-                ? ('trainees.details.purchasing' | transloco)
-                : ('trainees.details.buySubmit' | transloco)
-            }}
-          </button>
-        </div>
-      </form>
+      @if (subscriptionErrorMessage && subscriptions.length) {
+        <p class="notice notice--danger" role="alert">
+          {{ subscriptionErrorMessage | uiMessage }}
+        </p>
+      }
     </section>
 
     <section aria-labelledby="trainings-title">

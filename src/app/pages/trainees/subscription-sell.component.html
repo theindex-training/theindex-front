@@ -1,0 +1,286 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'trainees.sell.title' | transloco"
+    [subtitle]="
+      trainee
+        ? ('trainees.sell.subtitle' | transloco: { name: trainee.name })
+        : ''
+    "
+    [back]="backLink"
+  />
+
+  @if (loading) {
+    <app-skeleton-list [label]="'trainees.sell.loading' | transloco" />
+  } @else if (errorMessage) {
+    <p class="notice notice--danger" role="alert">
+      {{ errorMessage | uiMessage }}
+    </p>
+  } @else if (step === 'choose') {
+    <form
+      class="panel"
+      [formGroup]="form"
+      (ngSubmit)="review()"
+      aria-labelledby="sell-choose-title"
+    >
+      <h2 class="panel__title" id="sell-choose-title">
+        {{ 'trainees.sell.chooseTitle' | transloco }}
+      </h2>
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-field__label" for="sell-plan">{{
+              'trainees.sell.plan' | transloco
+            }}</label>
+            <select
+              id="sell-plan"
+              formControlName="planId"
+              aria-describedby="sell-plan-help"
+              [attr.aria-invalid]="
+                form.controls.planId.touched && form.controls.planId.invalid
+              "
+            >
+              @for (plan of plans; track plan.id) {
+                <option [value]="plan.id">{{ formatPlanOption(plan) }}</option>
+              }
+            </select>
+            @if (form.controls.planId.touched && form.controls.planId.invalid) {
+              <span class="form-field__error" id="sell-plan-help">{{
+                'trainees.sell.planError' | transloco
+              }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-field__label" for="sell-starts-at">{{
+              'trainees.sell.startsAt' | transloco
+            }}</label>
+            <input
+              id="sell-starts-at"
+              type="date"
+              formControlName="startsAt"
+              aria-describedby="sell-starts-at-help"
+              [attr.aria-invalid]="
+                form.controls.startsAt.touched && form.controls.startsAt.invalid
+              "
+            />
+            @if (
+              form.controls.startsAt.touched && form.controls.startsAt.invalid
+            ) {
+              <span class="form-field__error" id="sell-starts-at-help">{{
+                'trainees.sell.startsAtError' | transloco
+              }}</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label class="form-field__label" for="sell-paid">{{
+              'trainees.sell.paid' | transloco
+            }}</label>
+            <input
+              id="sell-paid"
+              type="number"
+              inputmode="decimal"
+              step="0.01"
+              formControlName="paid"
+              placeholder="0.00"
+              aria-describedby="sell-paid-help"
+              [attr.aria-invalid]="
+                form.controls.paid.touched && form.controls.paid.invalid
+              "
+            />
+            @if (form.controls.paid.touched && form.controls.paid.invalid) {
+              <span class="form-field__error" id="sell-paid-help">{{
+                'trainees.sell.paidError' | transloco
+              }}</span>
+            } @else {
+              <span class="form-field__hint" id="sell-paid-help">{{
+                'trainees.sell.paidHint' | transloco
+              }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      @if (formError) {
+        <p class="notice notice--danger" role="alert">
+          {{ formError | uiMessage }}
+        </p>
+      }
+
+      <div class="form-actions">
+        <button
+          class="btn btn--primary"
+          type="submit"
+          [disabled]="reviewing || !plans.length"
+        >
+          {{
+            reviewing
+              ? ('trainees.sell.reviewing' | transloco)
+              : ('trainees.sell.review' | transloco)
+          }}
+        </button>
+      </div>
+    </form>
+  } @else if (preview) {
+    <section class="panel" aria-labelledby="sell-review-title">
+      <h2 class="panel__title" id="sell-review-title">
+        {{ 'trainees.sell.reviewTitle' | transloco }}
+      </h2>
+      <dl class="detail-list" data-testid="sale-terms">
+        <div>
+          <dt>{{ 'trainees.sell.plan' | transloco }}</dt>
+          <dd>
+            {{ preview.plan.title }} ·
+            {{ preview.type | enumLabel: 'planType' }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'trainees.sell.startsOn' | transloco }}</dt>
+          <dd class="num">{{ format.date(preview.startsAt) }}</dd>
+        </div>
+        @if (preview.endsAt) {
+          <div>
+            <dt>{{ 'trainees.sell.lastDay' | transloco }}</dt>
+            <dd class="num">{{ lastDay(preview) }}</dd>
+          </div>
+        }
+        @if (preview.initialCredits !== null) {
+          <div>
+            <dt>{{ 'trainees.sell.credits' | transloco }}</dt>
+            <dd class="num">{{ format.number(preview.initialCredits) }}</dd>
+          </div>
+        }
+        <div>
+          <dt>{{ 'trainees.sell.paidAmount' | transloco }}</dt>
+          <dd class="num">{{ format.money(preview.paidCents) }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    @if (!hasUnpaid(preview)) {
+      <p class="notice" role="status" data-testid="sale-no-unpaid">
+        {{ 'trainees.sell.noUnpaid' | transloco }}
+      </p>
+    }
+
+    @if (preview.covered.length) {
+      <section
+        class="page-stack"
+        aria-labelledby="sell-covered-title"
+        data-testid="sale-covered"
+      >
+        <div class="section-header">
+          <div>
+            <h2 class="panel__title" id="sell-covered-title">
+              {{ 'trainees.sell.coveredTitle' | transloco }}
+            </h2>
+            <p class="text-muted section-header__sub">
+              {{
+                'trainees.sell.coveredSub'
+                  | transloco: { count: preview.covered.length }
+              }}
+            </p>
+          </div>
+        </div>
+        <ul
+          class="list-card"
+          [attr.aria-label]="'trainees.sell.coveredTitle' | transloco"
+        >
+          @for (training of preview.covered; track training.id) {
+            <li class="record">
+              <div class="record__main">
+                <span class="record__title num">{{
+                  format.dateTime(training.trainedAt)
+                }}</span>
+                <span class="record__meta">{{ trainingMeta(training) }}</span>
+              </div>
+              <div class="record__aside">
+                <app-chip tone="success">{{
+                  'trainees.sell.coveredChip' | transloco
+                }}</app-chip>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (preview.uncovered.length) {
+      <section
+        class="page-stack"
+        aria-labelledby="sell-uncovered-title"
+        data-testid="sale-uncovered"
+      >
+        <div class="section-header">
+          <h2 class="panel__title" id="sell-uncovered-title">
+            {{ 'trainees.sell.uncoveredTitle' | transloco }}
+          </h2>
+        </div>
+        <p class="notice notice--warning" role="status">
+          {{
+            'trainees.sell.uncoveredNotice'
+              | transloco: { count: preview.uncovered.length }
+          }}
+        </p>
+        <ul
+          class="list-card"
+          [attr.aria-label]="'trainees.sell.uncoveredTitle' | transloco"
+        >
+          @for (training of preview.uncovered; track training.id) {
+            <li class="record">
+              <div class="record__main">
+                <span class="record__title num">{{
+                  format.dateTime(training.trainedAt)
+                }}</span>
+                <span class="record__meta">{{ trainingMeta(training) }}</span>
+              </div>
+              <div class="record__aside">
+                <app-chip tone="warning">{{
+                  training.reason | enumLabel: 'saleUncoveredReason'
+                }}</app-chip>
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    @if (preview.creditsLeftAfter !== null) {
+      <p class="text-muted" data-testid="sale-credits-left">
+        {{
+          'trainees.sell.creditsLeft'
+            | transloco: { count: preview.creditsLeftAfter }
+        }}
+      </p>
+    }
+
+    @if (formError) {
+      <p class="notice notice--danger" role="alert">
+        {{ formError | uiMessage }}
+      </p>
+    }
+
+    <div class="form-actions">
+      <button
+        class="btn btn--secondary"
+        type="button"
+        [disabled]="saving"
+        (click)="back()"
+      >
+        {{ 'trainees.sell.backToChoice' | transloco }}
+      </button>
+      <button
+        class="btn btn--primary"
+        type="button"
+        [disabled]="saving"
+        (click)="confirm()"
+      >
+        {{
+          saving
+            ? ('trainees.sell.saving' | transloco)
+            : ('trainees.sell.confirm' | transloco)
+        }}
+      </button>
+    </div>
+  }
+</section>

@@ -66,10 +66,9 @@ function subscription(overrides: Partial<Subscription> = {}): Subscription {
   };
 }
 
-describe('TraineeDetailsComponent: selling a subscription', () => {
+describe('TraineeDetailsComponent: profile', () => {
   let http: HttpTestingController;
   let harness: RouterTestingHarness;
-  let component: TraineeDetailsComponent;
   let page: PageDriver;
 
   beforeEach(async () => {
@@ -107,10 +106,7 @@ describe('TraineeDetailsComponent: selling a subscription', () => {
       trainings?: object[];
     } = {},
   ) {
-    component = await harness.navigateByUrl(
-      '/trainees/tr1',
-      TraineeDetailsComponent,
-    );
+    await harness.navigateByUrl('/trainees/tr1', TraineeDetailsComponent);
     page = driver(
       () => harness.routeNativeElement!,
       () => harness.fixture.whenStable(),
@@ -126,27 +122,17 @@ describe('TraineeDetailsComponent: selling a subscription', () => {
     await page.settle();
   }
 
-  const value = (selector: string) =>
-    page.query<HTMLInputElement | HTMLSelectElement>(selector)!.value;
-
-  function expectSale() {
-    const req = http.expectOne('/api/trainees/tr1/subscriptions');
-    expect(req.request.method).toBe('POST');
-    return req;
-  }
-
   it('loads the trainee, subscriptions, trainings and only the active plans', async () => {
     await open();
 
     expect(page.text()).toContain('Ivan Petrov');
-    expect(
-      page
-        .queryAll('#buy-plan option')
-        .map((option) => option.textContent?.trim()),
-    ).toEqual([
-      component.formatPlanOption(PLANS[0]),
-      component.formatPlanOption(PLANS[1]),
-    ]);
+    // Selling has its own page; the trainee's page only links to it.
+    expect(page.query('form')).toBeNull();
+    const sell = page.query<HTMLAnchorElement>(
+      '[data-testid="trainee-sell-subscription"]',
+    )!;
+    expect(sell.textContent?.trim()).toBe(copy.sellAction);
+    expect(sell.getAttribute('href')).toBe('/trainees/tr1/subscriptions/new');
   });
 
   it("shows the trainee's photo instead of the initials when they have one", async () => {
@@ -232,10 +218,7 @@ describe('TraineeDetailsComponent: selling a subscription', () => {
   });
 
   it('also loads the linked account', async () => {
-    component = await harness.navigateByUrl(
-      '/trainees/tr1',
-      TraineeDetailsComponent,
-    );
+    await harness.navigateByUrl('/trainees/tr1', TraineeDetailsComponent);
     page = driver(
       () => harness.routeNativeElement!,
       () => harness.fixture.whenStable(),
@@ -255,248 +238,6 @@ describe('TraineeDetailsComponent: selling a subscription', () => {
     await page.settle();
 
     expect(page.text()).toContain('ivan@gym.test');
-  });
-
-  it('preselects the first plan for a trainee without subscriptions and prefills its price in euros', async () => {
-    await open();
-
-    expect(value('#buy-plan')).toBe('p1');
-    expect(value('#buy-paid')).toBe('45.5');
-  });
-
-  it("preselects the plan of the trainee's latest active subscription, with its price", async () => {
-    await open({
-      subscriptions: [
-        subscription({
-          id: 's3',
-          planId: 'p1',
-          status: 'EXHAUSTED',
-          startsAt: '2026-10-20',
-        }),
-        subscription({
-          id: 's2',
-          planId: 'p2',
-          type: 'TIME',
-          startsAt: '2026-10-05',
-        }),
-        subscription({ id: 's1', planId: 'p1', startsAt: '2026-09-01' }),
-      ],
-    });
-
-    expect(value('#buy-plan')).toBe('p2');
-    expect(value('#buy-paid')).toBe('60');
-  });
-
-  it('preselects the plan of the latest subscription when none is active', async () => {
-    await open({
-      subscriptions: [
-        subscription({
-          id: 's2',
-          planId: 'p2',
-          type: 'TIME',
-          status: 'EXPIRED',
-          startsAt: '2026-10-05',
-        }),
-        subscription({
-          id: 's1',
-          planId: 'p1',
-          status: 'EXHAUSTED',
-          startsAt: '2026-09-01',
-        }),
-      ],
-    });
-
-    expect(value('#buy-plan')).toBe('p2');
-  });
-
-  it('falls back to the first plan when the latest subscription is on a plan no longer offered', async () => {
-    await open({
-      subscriptions: [subscription({ planId: 'retired-plan-id' })],
-    });
-
-    expect(value('#buy-plan')).toBe('p1');
-  });
-
-  it("preselects the trainee's plan when the plans answer before the subscriptions", async () => {
-    component = await harness.navigateByUrl(
-      '/trainees/tr1',
-      TraineeDetailsComponent,
-    );
-    page = driver(
-      () => harness.routeNativeElement!,
-      () => harness.fixture.whenStable(),
-    );
-    http.expectOne('/api/trainees/tr1').flush(TRAINEE);
-    http.expectOne('/api/attendance/trainees/tr1').flush([]);
-    http.expectOne('/api/plans?active=true').flush(PLANS);
-    await page.settle();
-    expect(value('#buy-plan')).toBe('p1');
-
-    http
-      .expectOne('/api/trainees/tr1/subscriptions')
-      .flush([subscription({ planId: 'p2', type: 'TIME' })]);
-    await page.settle();
-
-    expect(value('#buy-plan')).toBe('p2');
-    expect(value('#buy-paid')).toBe('60');
-  });
-
-  it('stops preselecting once a sale has started, so the plan and its price stay together', async () => {
-    component = await harness.navigateByUrl(
-      '/trainees/tr1',
-      TraineeDetailsComponent,
-    );
-    page = driver(
-      () => harness.routeNativeElement!,
-      () => harness.fixture.whenStable(),
-    );
-    http.expectOne('/api/trainees/tr1').flush(TRAINEE);
-    http.expectOne('/api/attendance/trainees/tr1').flush([]);
-    http.expectOne('/api/plans?active=true').flush(PLANS);
-    await page.settle();
-    // The untouched first plan is sold while the subscriptions are still loading.
-    await page.submit('form');
-    const sale = http.expectOne(
-      (req) =>
-        req.method === 'POST' && req.url === '/api/trainees/tr1/subscriptions',
-    );
-    expect(sale.request.body.planId).toBe('p1');
-
-    http
-      .expectOne(
-        (req) =>
-          req.method === 'GET' && req.url === '/api/trainees/tr1/subscriptions',
-      )
-      .flush([subscription({ planId: 'p2', type: 'TIME' })]);
-    await page.settle();
-    expect(value('#buy-plan')).toBe('p1');
-
-    sale.flush(subscription({ id: 's9', planId: 'p1' }));
-    await page.settle();
-    http
-      .expectOne('/api/trainees/tr1/subscriptions')
-      .flush([subscription({ id: 's9', planId: 'p1' })]);
-    await page.settle();
-
-    expect(value('#buy-plan')).toBe('p1');
-    expect(value('#buy-paid')).toBe('45.5');
-  });
-
-  it('keeps an amount typed before the subscriptions arrive', async () => {
-    component = await harness.navigateByUrl(
-      '/trainees/tr1',
-      TraineeDetailsComponent,
-    );
-    page = driver(
-      () => harness.routeNativeElement!,
-      () => harness.fixture.whenStable(),
-    );
-    http.expectOne('/api/trainees/tr1').flush(TRAINEE);
-    http.expectOne('/api/attendance/trainees/tr1').flush([]);
-    http.expectOne('/api/plans?active=true').flush(PLANS);
-    await page.settle();
-    await page.type('#buy-paid', '30');
-
-    http
-      .expectOne('/api/trainees/tr1/subscriptions')
-      .flush([subscription({ planId: 'p2', type: 'TIME' })]);
-    await page.settle();
-
-    expect(value('#buy-plan')).toBe('p1');
-    expect(value('#buy-paid')).toBe('30');
-  });
-
-  it('refills the price when another plan is picked, overwriting a typed amount', async () => {
-    await open();
-    await page.type('#buy-paid', '30');
-    await page.select('#buy-plan', 'p2');
-
-    expect(value('#buy-paid')).toBe('60');
-  });
-
-  it("defaults the start date to today's local date", async () => {
-    await open();
-
-    // Fixed S2 (TEST_NOTES.md): at 00:30 Sofia time on 2 Nov this used to be 1 Nov (the UTC date).
-    expect(value('#buy-starts-at')).toBe('2026-11-02');
-  });
-
-  it('sells the subscription: plan, start date and the paid amount in cents', async () => {
-    await open();
-    await page.select('#buy-plan', 'p2');
-    await page.type('#buy-starts-at', '2026-11-03');
-    await page.type('#buy-paid', '40.5');
-    await page.submit('form');
-
-    const req = expectSale();
-    expect(req.request.body).toEqual({
-      planId: 'p2',
-      startsAt: '2026-11-03',
-      paidCents: 4050,
-    });
-    req.flush(subscription({ id: 's9', planId: 'p2', type: 'TIME' }));
-    await page.settle();
-
-    const reload = http.expectOne('/api/trainees/tr1/subscriptions');
-    expect(reload.request.method).toBe('GET');
-    reload.flush([
-      subscription({
-        id: 's9',
-        planId: 'p2',
-        type: 'TIME',
-        endsAt: '2026-12-03',
-      }),
-    ]);
-    await page.settle();
-
-    expect(page.text()).toContain('Monthly');
-    expect(value('#buy-plan')).toBe('p2');
-    expect(value('#buy-paid')).toBe('60');
-    expect(value('#buy-starts-at')).toBe('2026-11-02');
-  });
-
-  it('converts euros to cents without floating-point drift', async () => {
-    await open();
-    await page.type('#buy-paid', '19.99');
-    await page.submit('form');
-
-    expect(expectSale().request.body.paidCents).toBe(1999);
-  });
-
-  it.each([
-    ['empty', ''],
-    ['negative', '-1'],
-    ['more than two decimals', '45.555'],
-  ])('rejects an %s paid amount', async (_, paid) => {
-    await open();
-    await page.type('#buy-paid', paid);
-    await page.submit('form');
-
-    http.expectNone((req) => req.method === 'POST');
-    expect(page.text()).toContain(copy.paidError);
-  });
-
-  it('accepts a free subscription (paid 0)', async () => {
-    await open();
-    await page.type('#buy-paid', '0');
-    await page.submit('form');
-
-    expect(expectSale().request.body.paidCents).toBe(0);
-  });
-
-  it('shows a failed sale and gives the button back', async () => {
-    await open();
-    await page.submit('form');
-    expect(page.text()).toContain(copy.purchasing);
-
-    const error = apiError('Trainee already has an active subscription');
-    expectSale().flush(error.body, error.options);
-    await page.settle();
-
-    // Fixed S1 (TEST_NOTES.md): the alert used to stay invisible and the button stuck on "Purchasing...".
-    expect(page.alert()).toBe('Trainee already has an active subscription');
-    expect(page.text()).not.toContain(copy.purchasing);
-    expect(page.text()).toContain(copy.buySubmit);
   });
 
   it('names a subscription on a deactivated plan by its raw plan id', async () => {
@@ -715,15 +456,5 @@ describe('TraineeDetailsComponent: subscriptions list', () => {
       text: 'Plans are unavailable',
     });
     expect(page.alert()).toBe('Plans are unavailable');
-    expect(page.queryAll('#buy-plan option').length).toBe(0);
-  });
-
-  it('describes each plan option as "title · type · price"', async () => {
-    await open();
-    const format = TestBed.inject(LocaleFormatService);
-
-    expect(component.formatPlanOption(PLANS[1])).toBe(
-      `Monthly · ${en.enums.planType.TIME} · ${format.money(6000)}`,
-    );
   });
 });

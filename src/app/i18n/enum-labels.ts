@@ -20,6 +20,7 @@ export const ENUM_VALUES = {
   ],
   cashSourceType: ['SUBSCRIPTION', 'SETTLEMENT', 'MANUAL'],
   articleStatus: ['DRAFT', 'PUBLISHED', 'UNPUBLISHED'],
+  saleUncoveredReason: ['BEFORE_START', 'AFTER_END', 'NO_CREDITS_LEFT'],
   benchmarkKind: ['BENCHMARK', 'LIFT'],
   scoreType: ['TIME', 'ROUNDS_REPS', 'REPS', 'LOAD'],
 } as const satisfies Record<string, readonly string[]>;
