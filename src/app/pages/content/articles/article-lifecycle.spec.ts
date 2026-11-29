@@ -89,6 +89,15 @@ const OFFLINE: Article = {
   unpublishedAt: '2026-11-07T11:00:00Z',
 };
 
+/**
+ * The autosave delay in these specs. It is a real timer, so it must outlast what a test does
+ * between a change and its "Unsaved changes" check (typing and settling, slower on a busy CI
+ * runner): 20 ms did not (theindex-front#120). Tests that wait for a save poll for it.
+ */
+const AUTOSAVE_MS = 300;
+/** Editor.js batches its change events for 400 ms before the autosave delay starts. */
+const PAST_BODY_AUTOSAVE_MS = 400 + AUTOSAVE_MS + 300;
+
 describe('article lifecycle in the editor', () => {
   let http: HttpTestingController;
   let router: Router;
@@ -124,7 +133,7 @@ describe('article lifecycle in the editor', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AUTOSAVE_DELAY, useValue: 20 },
+        { provide: AUTOSAVE_DELAY, useValue: AUTOSAVE_MS },
         provideRouter([
           {
             path: 'content/articles/:id',
@@ -292,7 +301,7 @@ describe('article lifecycle in the editor', () => {
       req.flush({ ...LIVE, draftRevision: 4 });
       await ui.settle();
       // Editor.js's own event comes later, with the text already saved: nothing more is sent.
-      await sleep(600);
+      await sleep(PAST_BODY_AUTOSAVE_MS);
       expect(drafts()).toHaveLength(0);
     });
 
@@ -375,9 +384,7 @@ describe('article lifecycle in the editor', () => {
       const req = post('publish');
 
       await ui.type('#article-title', 'Още по-ново');
-      await sleep(40);
-      await ui.settle();
-      drafts()[0].flush({ ...DRAFT, draftRevision: 4 });
+      (await nextSave()).flush({ ...DRAFT, draftRevision: 4 });
       await ui.settle();
       req.flush(LIVE);
       await ui.settle();
@@ -523,8 +530,7 @@ describe('article lifecycle in the editor', () => {
 
       // Autosave goes on from the restored revision.
       await ui.type('#article-title', 'Отново');
-      await sleep(40);
-      const [save] = drafts();
+      const save = await nextSave();
       expect(bodyOf(save)).toEqual({ baseRevision: 4, title: 'Отново' });
       save.flush({ ...CHANGED, draftRevision: 5 });
       await ui.settle();

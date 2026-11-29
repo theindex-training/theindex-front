@@ -144,6 +144,17 @@ const page = (items: unknown[], total = items.length, pageNumber = 1) => ({
   pageSize: 20,
 });
 
+/**
+ * The autosave delay in these specs. It is a real timer, so it must outlast what a test does
+ * between a change and its "Unsaved changes" check (typing and settling, slower on a busy CI
+ * runner): 20 ms did not (theindex-front#120). Tests that wait for a save poll for it.
+ */
+const AUTOSAVE_MS = 300;
+/** Long enough that an autosave would have been sent, for checks that none was. */
+const PAST_AUTOSAVE_MS = AUTOSAVE_MS + 100;
+/** Editor.js batches its change events for 400 ms before the autosave delay starts. */
+const PAST_BODY_AUTOSAVE_MS = 400 + AUTOSAVE_MS + 300;
+
 describe('article pages', () => {
   let http: HttpTestingController;
   let router: Router;
@@ -179,7 +190,7 @@ describe('article pages', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: AUTOSAVE_DELAY, useValue: 20 },
+        { provide: AUTOSAVE_DELAY, useValue: AUTOSAVE_MS },
         provideRouter([
           { path: 'content/articles/new', component: ArticleCreateComponent },
           {
@@ -453,12 +464,10 @@ describe('article pages', () => {
       }
     }
 
-    /** Waits for the autosave delay (20 ms here) and returns the PATCH it sent. */
+    /** Waits for the next autosave of a field and returns the PATCH it sent, shown as saving. */
     async function nextSave(): Promise<TestRequest> {
-      await sleep(40);
+      const req = await bodySave();
       await ui.settle();
-      const [req] = drafts();
-      if (!req) throw new Error('No autosave was sent');
       return req;
     }
 
@@ -547,7 +556,7 @@ describe('article pages', () => {
       const paragraph = ui.query('[data-testid="article-body"] .ce-paragraph')!;
       paragraph.innerHTML = 'Добре дошли в залата.';
       // Editor.js batches its change events for 400 ms, then the autosave delay runs.
-      await sleep(1000);
+      await sleep(PAST_BODY_AUTOSAVE_MS);
       await ui.settle();
 
       expect(drafts()).toHaveLength(0);
@@ -574,7 +583,7 @@ describe('article pages', () => {
 
       // The same text again: nothing new to save.
       paragraph().innerHTML = 'Нов текст.';
-      await sleep(1000);
+      await sleep(PAST_BODY_AUTOSAVE_MS);
       await ui.settle();
       expect(drafts()).toHaveLength(0);
     });
@@ -693,7 +702,7 @@ describe('article pages', () => {
       await openEditor();
 
       await ui.type('#article-slug', 'Как-Да');
-      await sleep(40);
+      await sleep(PAST_AUTOSAVE_MS);
       expect(drafts()).toHaveLength(0);
       expect(ui.text()).toContain(t.fields.slugError);
 
@@ -835,7 +844,7 @@ describe('article pages', () => {
       await ui.settle();
       expect(ui.query('dialog')!.hasAttribute('open')).toBe(true);
       expect(button(picker.use)?.disabled).toBe(true);
-      await sleep(40);
+      await sleep(PAST_AUTOSAVE_MS);
       expect(drafts()).toHaveLength(0);
       expect(
         ui.query<HTMLImageElement>('[data-testid="article-featured-image"]')!
@@ -897,7 +906,7 @@ describe('article pages', () => {
       expect(status()).toBe(t.editor.save.notSaved);
       expect(ui.alert()).toContain('The article was changed in another tab.');
       await ui.type('#article-title', 'Още по-ново');
-      await sleep(40);
+      await sleep(PAST_AUTOSAVE_MS);
       expect(drafts()).toHaveLength(0);
 
       await clickButton(t.editor.reload);
