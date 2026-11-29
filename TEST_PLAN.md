@@ -145,24 +145,17 @@ The review below turned up a few traps. Every spec should follow these.
 
 ### 3. Money: subscriptions, plans, cash (P0)
 
-**`pages/trainees/trainee-details.component.ts`, selling a subscription** (the spec covers the whole page; this part first)
-- [x] Plans load from `GET /api/plans?active=true`. The first plan is preselected and **Paid** is prefilled with its price in euros (`4550` cents → `45.5`).
-- [x] The preselected plan is the plan of the trainee's latest active subscription, else their latest subscription of any status (pure `default-plan.ts`, unit-tested), skipping plans no longer offered; the first plan without one. Applied once, whichever of plans and subscriptions answers first, and not over a plan or amount changed by hand, nor once a sale has started (a late answer would otherwise swap the plan under a sale in progress and leave the sold plan's price next to it).
+**`pages/trainees/subscription-sell.component.ts`, selling a subscription** (its own page since Nov 2026, `/trainees/:id/subscriptions/new`, linked from the trainee's page; `subscription-sell.component.spec.ts`)
+- [x] Loads the trainee, `GET /api/plans?active=true` and the trainee's subscriptions together; the first plan is preselected and **Paid** is prefilled with its price in euros (`4550` cents → `45.5`). A failed trainee load shows the error; failed subscriptions only lose the preselection.
+- [x] The preselected plan is the plan of the trainee's latest active subscription, else their latest subscription of any status (pure `default-plan.ts`, unit-tested), skipping plans no longer offered; the first plan without one. (The form shows once everything is loaded, so no late answer can change it.)
 - [x] Changing the plan re-fills **Paid** from that plan's price, overwriting a manual edit.
-- [x] Paid validation:
-  - blank fails required;
-  - negative is invalid;
-  - three decimals is invalid;
-  - `45.50` is valid;
-  - `0.1 + 0.2`-style floats round correctly (`0.3` → `30` cents).
-- [x] Submit POSTs `/api/trainees/<id>/subscriptions` with `{ planId, startsAt, paidCents }`.
-- [x] The default `startsAt` comes from `new Date().toISOString().slice(0,10)`, which is the **UTC** date. At 00:30 Sofia time it pins yesterday's date. CHARACTERIZATION, see S2.
-- [x] After success:
-  - the subscription list is fetched again;
-  - **Paid** resets to the chosen plan's price;
-  - `startsAt` resets to today (UTC);
-  - the plan stays selected.
-- [x] Error: the API message shows and the button is usable again (S1, fixed in PR 3).
+- [x] Paid validation: blank, negative and three decimals are refused before any request; `19.99` → `1999` cents; `0` is a free subscription.
+- [x] The default start is today's **local** date (S2).
+- [x] **Review** POSTs `/api/trainees/<id>/subscriptions/preview` with `{ planId, startsAt, paidCents }` and sells nothing. The review shows the terms (plan, start, a pass's last day or a card's trainings, paid), the trainings it pays ("Paid by it") and those that stay unpaid with why (a warning notice and the reason chip), "no unpaid trainings", and a card's trainings left. Both of the owner's examples: a time pass from Nov 6 with Nov 1, 4 and 7 unpaid; a card for 8 with 10 unpaid. Hiding the stays-unpaid list fails them (break-checked).
+- [x] **Back** returns to the form with the choice kept; Review asks again.
+- [x] **Confirm sale** POSTs exactly the reviewed body to `/api/trainees/<id>/subscriptions` (once, however often it is clicked), then opens `/trainees/<id>`.
+- [x] Errors: a failed review shows on the form, a failed sale on the review; the button is usable again (S1).
+- [x] The trainee's page has no form any more, only the link (`trainee-sell-subscription`), and still shows delete and plan-load errors under the list.
 
 **`pages/plans/plan-create.component.ts` / `plan-edit.component.ts`**
 - [x] Price → `priceCents` via `Math.round(price*100)`, including a float edge case.
@@ -715,12 +708,12 @@ Every journey starts with `GET /api/health` on boot. It is mocked as `{status:'o
    - `GET /api/trainees/<id>/subscriptions`
    - `GET /api/attendance/trainees/<id>`
    - `GET /api/plans?active=true`
-5. Sell a subscription:
+5. Sell a subscription on its page (`trainee-sell-subscription` → `/trainees/<id>/subscriptions/new`):
    - the first plan is preselected (a new trainee has no subscriptions) and Paid shows its price;
    - switch the plan, and Paid follows;
    - set Paid to 40.5;
-   - submit → `POST /api/trainees/<id>/subscriptions {planId, startsAt:'2026-11-02', paidCents:4050}`;
-   - the subscriptions GET runs again and the new ACTIVE row shows.
+   - Review → `POST /api/trainees/<id>/subscriptions/preview {planId, startsAt:'2026-11-02', paidCents:4050}`; the review lists 1 training paid and 2 staying unpaid (before the pass starts), with the warning; nothing is sold yet;
+   - Confirm sale → `POST /api/trainees/<id>/subscriptions` with the same body, back on `/trainees/<id>`, where the new ACTIVE row shows.
 6. Delete that subscription: confirm → `DELETE /api/subscriptions/<subId>`, and the row disappears.
 7. "Create account" → `/trainees/<id>/account` → `GET /api/trainees/<id>`.
    - A short password shows the length error; a mismatch shows the mismatch error.

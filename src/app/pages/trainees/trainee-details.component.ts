@@ -7,15 +7,6 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import {
-  AbstractControl,
-  FormBuilder,
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  ValidatorFn,
-  Validators,
-} from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TraineeSubscriptionsTableComponent } from '../../components/trainee-subscriptions-table/trainee-subscriptions-table.component';
 import { TraineeTrainingsComponent } from '../../components/trainee-trainings/trainee-trainings.component';
@@ -37,25 +28,8 @@ import {
   AccountProvisioningService,
   ProvisionedAccount,
 } from '../../services/account-provisioning.service';
-import { defaultPlanId } from './default-plan';
 
 type SubscriptionFilter = 'ACTIVE' | 'EXHAUSTED' | 'ALL';
-
-const currencyValidator: ValidatorFn = (control: AbstractControl) => {
-  const value: unknown = control.value;
-  if (value === null || value === undefined || value === '') {
-    return null;
-  }
-
-  const numericValue = Number(value);
-  if (!Number.isFinite(numericValue) || numericValue < 0) {
-    return { currency: true };
-  }
-
-  const cents = Math.round(numericValue * 100);
-  const difference = Math.abs(cents - numericValue * 100);
-  return difference < 1e-6 ? null : { currency: true };
-};
 
 import { displayValue } from '../../utils/display.util';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -82,7 +56,6 @@ import { LocaleFormatService } from '../../i18n/locale-format.service';
     TranslocoPipe,
     EnumLabelPipe,
     CommonModule,
-    ReactiveFormsModule,
     RouterLink,
     TraineeSubscriptionsTableComponent,
     TraineeTrainingsComponent,
@@ -112,7 +85,6 @@ export class TraineeDetailsComponent implements OnInit {
   loading = true;
   plansLoading = true;
   subscriptionsLoading = true;
-  submitting = false;
   errorMessage: UiMessage | null = null;
   subscriptionErrorMessage: UiMessage | null = null;
   trainingErrorMessage: UiMessage | null = null;
@@ -121,16 +93,6 @@ export class TraineeDetailsComponent implements OnInit {
   trainingsLoading = true;
   deletingSubscriptionId: string | null = null;
   canDeleteSubscriptions = false;
-  /** The first subscriptions request has answered (or failed). */
-  private subscriptionsLoaded = false;
-  /** `preselectTraineePlan` has run (it runs once per page). */
-  private planPreselected = false;
-
-  readonly form: FormGroup<{
-    planId: FormControl<string>;
-    startsAt: FormControl<string>;
-    paid: FormControl<number>;
-  }>;
 
   constructor(
     private readonly traineesService: TraineesService,
@@ -141,19 +103,7 @@ export class TraineeDetailsComponent implements OnInit {
     private readonly authService: AuthService,
     private readonly route: ActivatedRoute,
     private readonly changeDetector: ChangeDetectorRef,
-    private readonly formBuilder: FormBuilder,
-  ) {
-    this.form = this.formBuilder.group({
-      planId: this.formBuilder.nonNullable.control('', [Validators.required]),
-      startsAt: this.formBuilder.nonNullable.control(this.todayString(), [
-        Validators.required,
-      ]),
-      paid: this.formBuilder.nonNullable.control(0, [
-        Validators.required,
-        currencyValidator,
-      ]),
-    });
-  }
+  ) {}
 
   ngOnInit(): void {
     const role = this.authService.getUserRole();
@@ -170,50 +120,6 @@ export class TraineeDetailsComponent implements OnInit {
     this.loadSubscriptions(id);
     this.loadTrainings(id);
     this.loadPlans();
-
-    this.form.controls.planId.valueChanges.subscribe((planId) => {
-      const plan = this.plans.find((entry) => entry.id === planId);
-      if (plan) {
-        this.form.controls.paid.setValue(this.toEuros(plan.priceCents));
-      }
-    });
-  }
-
-  handleCreateSubscription(): void {
-    if (this.form.invalid || !this.trainee) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    const raw = this.form.getRawValue();
-    const payload = {
-      planId: raw.planId,
-      startsAt: raw.startsAt || undefined,
-      paidCents: this.toCents(raw.paid),
-    };
-
-    this.submitting = true;
-    this.subscriptionErrorMessage = null;
-    // The plan being sold stays selected: no late preselection may replace it.
-    this.planPreselected = true;
-
-    this.subscriptionsService
-      .createForTrainee(this.trainee.id, payload)
-      .subscribe({
-        next: () => {
-          this.submitting = false;
-          this.loadSubscriptions(this.trainee!.id);
-          this.resetSubscriptionDefaults(raw.planId);
-        },
-        error: (error) => {
-          this.subscriptionErrorMessage = apiErrorMessage(
-            error,
-            'trainees.details.createSubscriptionError',
-          );
-          this.submitting = false;
-          this.changeDetector.detectChanges();
-        },
-      });
   }
 
   formatNickname(): string {
@@ -226,11 +132,6 @@ export class TraineeDetailsComponent implements OnInit {
 
   hasLinkedAccount(): boolean {
     return Boolean(this.trainee?.accountId);
-  }
-
-  formatPlanOption(plan: Plan): string {
-    const type = this.i18n.t(`enums.planType.${plan.type}`);
-    return `${plan.title} · ${type} · ${this.format.money(plan.priceCents)}`;
   }
 
   formatPlanLabel(subscription: Subscription): string {
@@ -349,8 +250,6 @@ export class TraineeDetailsComponent implements OnInit {
       next: (subscriptions) => {
         this.subscriptions = subscriptions;
         this.subscriptionsLoading = false;
-        this.subscriptionsLoaded = true;
-        this.preselectTraineePlan();
         this.changeDetector.detectChanges();
       },
       error: (error) => {
@@ -359,7 +258,6 @@ export class TraineeDetailsComponent implements OnInit {
           'trainees.details.loadSubscriptionsError',
         );
         this.subscriptionsLoading = false;
-        this.subscriptionsLoaded = true;
         this.changeDetector.detectChanges();
       },
     });
@@ -371,7 +269,6 @@ export class TraineeDetailsComponent implements OnInit {
       next: (plans) => {
         this.plans = plans;
         this.plansLoading = false;
-        this.setDefaultPlan();
         this.changeDetector.detectChanges();
       },
       error: (error) => {
@@ -404,71 +301,5 @@ export class TraineeDetailsComponent implements OnInit {
         this.changeDetector.detectChanges();
       },
     });
-  }
-
-  private setDefaultPlan(): void {
-    if (!this.plans.length) {
-      return;
-    }
-
-    const currentPlanId = this.form.controls.planId.value;
-    const plan =
-      this.plans.find((entry) => entry.id === currentPlanId) ?? this.plans[0];
-    this.form.controls.planId.setValue(plan.id);
-    this.form.controls.paid.setValue(this.toEuros(plan.priceCents));
-    this.preselectTraineePlan();
-  }
-
-  /**
-   * Once both the plans and the trainee's subscriptions are in, preselects the
-   * plan of their latest subscription (`defaultPlanId`; the first plan when
-   * they have none). Only once per page, and not after the plan or the paid
-   * amount was changed by hand or a sale was started.
-   */
-  private preselectTraineePlan(): void {
-    if (
-      this.planPreselected ||
-      !this.subscriptionsLoaded ||
-      !this.plans.length
-    ) {
-      return;
-    }
-
-    this.planPreselected = true;
-    const { planId, paid } = this.form.controls;
-    if (planId.dirty || paid.dirty) {
-      return;
-    }
-
-    const preferredId = defaultPlanId(this.plans, this.subscriptions);
-    const plan = this.plans.find((entry) => entry.id === preferredId);
-    if (plan && plan.id !== planId.value) {
-      planId.setValue(plan.id);
-      paid.setValue(this.toEuros(plan.priceCents));
-    }
-  }
-
-  private resetSubscriptionDefaults(planId: string): void {
-    const plan = this.plans.find((entry) => entry.id === planId);
-    if (plan) {
-      this.form.controls.paid.setValue(this.toEuros(plan.priceCents));
-    }
-    this.form.controls.startsAt.setValue(this.todayString());
-  }
-
-  private toCents(price: number): number {
-    return Math.round(price * 100);
-  }
-
-  private toEuros(priceCents: number): number {
-    return Number((priceCents / 100).toFixed(2));
-  }
-
-  /** Today as YYYY-MM-DD in local time (toISOString() would give the UTC date before 02:00/03:00). */
-  private todayString(): string {
-    const now = new Date();
-    const month = String(now.getMonth() + 1).padStart(2, '0');
-    const day = String(now.getDate()).padStart(2, '0');
-    return `${now.getFullYear()}-${month}-${day}`;
   }
 }

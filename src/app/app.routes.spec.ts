@@ -103,6 +103,7 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   'trainees/new': STAFF,
   'trainees/:id/edit': STAFF,
   'trainees/:id/delete': STAFF,
+  'trainees/:id/subscriptions/new': STAFF,
   'trainees/:id/account': STAFF,
   'trainees/:id': STAFF,
   trainees: STAFF,

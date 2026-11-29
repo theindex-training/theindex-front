@@ -50,6 +50,35 @@ test(
         }),
       ],
     });
+    // Two trainings before the pass starts stay unpaid; the one on its first day is paid.
+    const saleTraining = (id: string, trainedAt: string) => ({
+      id,
+      trainedAt,
+      trainer: { id: 'trn1', name: 'Petar Petrov' },
+      location: { id: 'g1', name: 'Center' },
+    });
+    api.on('POST', '/api/trainees/t-new/subscriptions/preview', (request) => ({
+      body: {
+        plan: { id: 'p2', title: 'Monthly', type: 'TIME' },
+        type: 'TIME',
+        startsAt: '2026-11-02T00:00:00.000Z',
+        endsAt: '2026-12-02T00:00:00.000Z',
+        paidCents: (request.body as { paidCents: number }).paidCents,
+        initialCredits: null,
+        creditsLeftAfter: null,
+        covered: [saleTraining('a3', '2026-11-02T06:00:00.000Z')],
+        uncovered: [
+          {
+            ...saleTraining('a1', '2026-10-27T16:00:00.000Z'),
+            reason: 'BEFORE_START',
+          },
+          {
+            ...saleTraining('a2', '2026-10-30T16:00:00.000Z'),
+            reason: 'BEFORE_START',
+          },
+        ],
+      },
+    }));
     api.on('POST', '/api/trainees/t-new/subscriptions', (request) => {
       subscriptions = [
         {
@@ -143,40 +172,64 @@ test(
       .poll(() => api.last('GET', '/api/plans')?.query)
       .toEqual({ active: 'true' });
 
-    // 3. Sell a subscription: the price follows the plan until it is changed.
-    const planSelect = page.getByLabel(t('trainees.details.plan'), {
+    // 3. Sell a subscription on its own page: the price follows the plan until it is changed.
+    await page.getByTestId('trainee-sell-subscription').click();
+    await expect(page).toHaveURL(/\/trainees\/t-new\/subscriptions\/new$/);
+    const planSelect = page.getByLabel(t('trainees.sell.plan'), {
       exact: true,
     });
-    const paid = page.getByLabel(t('trainees.details.paid'));
+    const paid = page.getByLabel(t('trainees.sell.paid'));
     await expect(planSelect).toHaveValue('p1');
     await expect(paid).toHaveValue('45.5');
     await planSelect.selectOption('p2');
     await expect(paid).toHaveValue('60');
-    await expect(page.getByLabel(t('trainees.details.startsAt'))).toHaveValue(
+    await expect(page.getByLabel(t('trainees.sell.startsAt'))).toHaveValue(
       '2026-11-02',
     );
     await paid.fill('40.5');
-    await page
-      .getByRole('button', { name: t('trainees.details.buySubmit') })
-      .click();
+    await page.getByRole('button', { name: t('trainees.sell.review') }).click();
 
+    // 4. The review shows what the pass pays and what stays unpaid; nothing is sold yet.
+    const covered = page.getByRole('list', {
+      name: t('trainees.sell.coveredTitle'),
+    });
+    const uncovered = page.getByRole('list', {
+      name: t('trainees.sell.uncoveredTitle'),
+    });
+    await expect(covered.getByRole('listitem')).toHaveCount(1);
+    await expect(uncovered.getByRole('listitem')).toHaveCount(2);
+    await expect(
+      uncovered.getByText(t('enums.saleUncoveredReason.BEFORE_START')),
+    ).toHaveCount(2);
+    await expect(
+      page.getByText(t('trainees.sell.uncoveredNotice', { count: 2 })),
+    ).toBeVisible();
+    const reviewed = {
+      planId: 'p2',
+      startsAt: '2026-11-02',
+      paidCents: 4050,
+    };
+    expect(
+      api.last('POST', '/api/trainees/t-new/subscriptions/preview')?.body,
+    ).toEqual(reviewed);
+    expect(api.calls('POST', '/api/trainees/t-new/subscriptions')).toHaveLength(
+      0,
+    );
+
+    await page
+      .getByRole('button', { name: t('trainees.sell.confirm') })
+      .click();
+    await expect(page).toHaveURL(/\/trainees\/t-new$/);
     await expect(
       page.getByRole('button', {
         name: t('subscriptions.deleteLabel', { plan: 'Monthly' }),
       }),
     ).toBeVisible();
     expect(api.last('POST', '/api/trainees/t-new/subscriptions')?.body).toEqual(
-      {
-        planId: 'p2',
-        startsAt: '2026-11-02',
-        paidCents: 4050,
-      },
-    );
-    expect(api.calls('GET', '/api/trainees/t-new/subscriptions')).toHaveLength(
-      2,
+      reviewed,
     );
 
-    // 4. Delete it again.
+    // 5. Delete it again.
     page.once('dialog', (dialog) => {
       expect(dialog.message()).toContain('Monthly');
       void dialog.accept();
@@ -191,7 +244,7 @@ test(
     ).toBeVisible();
     expect(api.calls('DELETE', '/api/subscriptions/s-new')).toHaveLength(1);
 
-    // 5. Give them an app account.
+    // 6. Give them an app account.
     await page
       .getByRole('link', { name: t('trainees.details.createAccount') })
       .click();
