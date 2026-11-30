@@ -2,6 +2,10 @@
   <app-holiday-lights />
   <div class="sidebar__brand">
     <app-brand [inShell]="true" />
+    <app-notification-bell
+      variant="nav"
+      (open)="openNotifications.emit($event)"
+    />
   </div>
 
   <nav class="sidebar__nav" [attr.aria-label]="'nav.mainLabel' | transloco">

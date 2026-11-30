@@ -1,0 +1,44 @@
+<ul class="notification-list" [attr.aria-label]="label">
+  @for (notification of notifications; track notification.id) {
+    @let item = view(notification);
+    <li>
+      <a
+        class="notification"
+        [class.is-unread]="!notification.readAt"
+        [routerLink]="item.link"
+        [attr.data-testid]="'notification-' + notification.id"
+        (click)="opened.emit(notification)"
+      >
+        <span
+          class="notification__icon"
+          [class]="'notification__icon--' + item.tone"
+          aria-hidden="true"
+        >
+          <app-icon [name]="item.icon" />
+        </span>
+        <span class="notification__body">
+          <span class="notification__title">
+            @if (!notification.readAt) {
+              <span class="visually-hidden">{{
+                'notifications.unread' | transloco
+              }}</span>
+            }
+            {{ item.title }}
+          </span>
+          @for (line of item.lines; track $index) {
+            <span class="notification__line">{{ line }}</span>
+          }
+          <time
+            class="notification__time"
+            [attr.datetime]="notification.createdAt"
+          >
+            {{ when(notification) }}
+          </time>
+        </span>
+        @if (!notification.readAt) {
+          <span class="notification__dot" aria-hidden="true"></span>
+        }
+      </a>
+    </li>
+  }
+</ul>

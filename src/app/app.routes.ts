@@ -193,6 +193,14 @@ export const routes: Routes = [
         data: { roles: ['ADMIN', 'TRAINER', 'TRAINEE'] },
       },
       {
+        path: 'notifications',
+        title: 'notifications.title',
+        loadComponent: () =>
+          import('./pages/notifications/notifications.component').then(
+            (m) => m.NotificationsComponent,
+          ),
+      },
+      {
         path: 'my-details',
         title: 'myDetails.title',
         loadComponent: () =>

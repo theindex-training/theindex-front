@@ -1,0 +1,240 @@
+import { TranslationParams } from '../../i18n/ui-message';
+import { AppNotification } from '../../services/notifications.service';
+import { timePassLastDay } from '../../utils/time-pass.util';
+import { IconName } from '../icon/icon.component';
+
+/** The icon tile's colour. */
+export type NotificationTone = 'success' | 'warning' | 'danger' | 'accent';
+
+/** A notification as the list shows it: every text already translated. */
+export interface NotificationView {
+  icon: IconName;
+  tone: NotificationTone;
+  title: string;
+  lines: string[];
+  /** Where opening it goes. */
+  link: string;
+}
+
+/** What the view needs: the translator and the locale's date formats (LocaleFormatService). */
+export interface NotificationTexts {
+  t(key: string, params?: TranslationParams): string;
+  date(value: string | Date): string;
+  time(value: string | Date): string;
+}
+
+const str = (value: unknown): string =>
+  typeof value === 'string' ? value : '';
+const num = (value: unknown): number | null =>
+  typeof value === 'number' ? value : null;
+
+/** The day a pass's `endsAt` (exclusive) makes its last day, formatted. */
+function lastDay(endsAt: unknown, texts: NotificationTexts): string {
+  const day = timePassLastDay(str(endsAt) || null);
+  return day ? texts.date(day) : '';
+}
+
+/** Where a notification leads: the trainee's dashboard, or the report / account to act on. */
+export function notificationLink(notification: AppNotification): string {
+  switch (notification.type) {
+    case 'SETTLEMENT_READY':
+      return `/settlements/${notification.subjectId}`;
+    case 'ACCOUNT_WAITING':
+      return `/accounts/${notification.subjectId}`;
+    case 'ATTENDANCE_REGISTERED':
+    case 'SUBSCRIPTION_SOLD':
+    case 'SUBSCRIPTION_ENDING':
+    case 'SUBSCRIPTION_LAST_DAY':
+    case 'SUBSCRIPTION_ENDED':
+    default:
+      return '/home';
+  }
+}
+
+function attendanceView(
+  p: Record<string, unknown>,
+  texts: NotificationTexts,
+): Pick<NotificationView, 'icon' | 'tone' | 'title' | 'lines'> {
+  const { t } = texts;
+  const trainedAt = str(p['trainedAt']);
+  const lines = [
+    t('notifications.types.attendance.training', {
+      date: trainedAt ? texts.date(trainedAt) : '',
+      time: trainedAt ? texts.time(trainedAt) : '',
+      gym: str(p['gymName']),
+      trainer: str(p['trainerName']),
+    }),
+  ];
+  const level = str(p['level']);
+  let tone: NotificationTone = 'success';
+
+  if (level === 'UNPAID' || p['paymentStatus'] === 'UNPAID') {
+    lines.push(t('notifications.types.attendance.unpaid'));
+    tone = 'danger';
+  } else if (p['subscriptionType'] === 'PUNCH') {
+    const left = num(p['creditsLeft']) ?? 0;
+    if (level === 'LAST' || left === 0) {
+      lines.push(t('notifications.types.attendance.punchLast'));
+      tone = 'warning';
+    } else {
+      lines.push(t('notifications.types.attendance.punch', { count: left }));
+      if (level === 'LOW') {
+        lines.push(t('notifications.types.attendance.renewSoon'));
+        tone = 'warning';
+      }
+    }
+  } else if (p['subscriptionType'] === 'TIME') {
+    const date = lastDay(p['endsAt'], texts);
+    if (level === 'ENDED') {
+      lines.push(t('notifications.types.attendance.timeEnded', { date }));
+      tone = 'warning';
+    } else {
+      lines.push(t('notifications.types.attendance.time', { date }));
+      if (level === 'LOW' || level === 'LAST') {
+        lines.push(t('notifications.types.attendance.renewSoon'));
+        tone = 'warning';
+      }
+    }
+  }
+
+  return {
+    icon: 'check',
+    tone,
+    title: t('notifications.types.attendance.title'),
+    lines,
+  };
+}
+
+function soldView(
+  p: Record<string, unknown>,
+  texts: NotificationTexts,
+): Pick<NotificationView, 'icon' | 'tone' | 'title' | 'lines'> {
+  const { t } = texts;
+  const lines =
+    p['subscriptionType'] === 'PUNCH'
+      ? [
+          t('notifications.types.sold.punch', {
+            credits: num(p['credits']) ?? 0,
+            left: num(p['creditsLeft']) ?? 0,
+          }),
+        ]
+      : [
+          t('notifications.types.sold.time', {
+            start: str(p['startsAt']) ? texts.date(str(p['startsAt'])) : '',
+            end: lastDay(p['endsAt'], texts),
+          }),
+        ];
+  const paid = num(p['paidTrainings']) ?? 0;
+  if (paid > 0) {
+    lines.push(t('notifications.types.sold.paid', { count: paid }));
+  }
+  return {
+    icon: 'ticket',
+    tone: 'success',
+    title: t('notifications.types.sold.title', { plan: str(p['planTitle']) }),
+    lines,
+  };
+}
+
+/** The notification's icon, colour, title, text lines and link, in the current language. */
+export function notificationView(
+  notification: AppNotification,
+  texts: NotificationTexts,
+): NotificationView {
+  const { t } = texts;
+  const p = notification.params ?? {};
+  const link = notificationLink(notification);
+  const passText = (key: string) =>
+    t(key, { plan: str(p['planTitle']), date: lastDay(p['endsAt'], texts) });
+
+  switch (notification.type) {
+    case 'ATTENDANCE_REGISTERED':
+      return { ...attendanceView(p, texts), link };
+    case 'SUBSCRIPTION_SOLD':
+      return { ...soldView(p, texts), link };
+    case 'SUBSCRIPTION_ENDING':
+      return {
+        icon: 'timer',
+        tone: 'warning',
+        title: t('notifications.types.ending.title'),
+        lines: [passText('notifications.types.ending.text')],
+        link,
+      };
+    case 'SUBSCRIPTION_LAST_DAY':
+      return {
+        icon: 'timer',
+        tone: 'warning',
+        title: t('notifications.types.lastDay.title'),
+        lines: [passText('notifications.types.lastDay.text')],
+        link,
+      };
+    case 'SUBSCRIPTION_ENDED':
+      return {
+        icon: 'alert',
+        tone: 'danger',
+        title: t('notifications.types.ended.title'),
+        lines: [passText('notifications.types.ended.text')],
+        link,
+      };
+    case 'SETTLEMENT_READY':
+      return {
+        icon: 'wallet',
+        tone: 'accent',
+        title: t('notifications.types.settlement.title'),
+        lines: [
+          t('notifications.types.settlement.text', {
+            from: str(p['periodStart'])
+              ? texts.date(str(p['periodStart']))
+              : '',
+            to: str(p['periodEnd']) ? texts.date(str(p['periodEnd'])) : '',
+          }),
+        ],
+        link,
+      };
+    case 'ACCOUNT_WAITING': {
+      const name = str(p['name']) || str(p['email']);
+      return {
+        icon: 'user-plus',
+        tone: 'accent',
+        title: t('notifications.types.account.title'),
+        lines: [
+          name
+            ? t('notifications.types.account.text', { name })
+            : t('notifications.types.account.textNoName'),
+        ],
+        link,
+      };
+    }
+    default:
+      return {
+        icon: 'bell',
+        tone: 'accent',
+        title: t('notifications.types.unknown.title'),
+        lines: [],
+        link,
+      };
+  }
+}
+
+/**
+ * When it came, as the list says it: "Just now", "5 min ago", "3 h ago" within the last day,
+ * else null (the list shows the date and time).
+ */
+export function relativeTime(
+  createdAt: string,
+  now: Date,
+): { key: string; params?: TranslationParams } | null {
+  const minutes = Math.floor(
+    (now.getTime() - new Date(createdAt).getTime()) / 60_000,
+  );
+  if (Number.isNaN(minutes)) return null;
+  if (minutes < 1) return { key: 'notifications.time.justNow' };
+  if (minutes < 60) {
+    return { key: 'notifications.time.minutesAgo', params: { count: minutes } };
+  }
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) {
+    return { key: 'notifications.time.hoursAgo', params: { count: hours } };
+  }
+  return null;
+}

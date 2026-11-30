@@ -1,0 +1,17 @@
+<button
+  #button
+  type="button"
+  class="bell"
+  [class.bell--nav]="variant === 'nav'"
+  aria-haspopup="dialog"
+  data-testid="notifications-bell"
+  [attr.aria-label]="
+    'notifications.bell' | transloco: { count: notifications.unread() }
+  "
+  (click)="open.emit(button)"
+>
+  <app-icon name="bell" />
+  @if (notifications.unread() > 0) {
+    <span class="bell__badge" aria-hidden="true">{{ badge() }}</span>
+  }
+</button>

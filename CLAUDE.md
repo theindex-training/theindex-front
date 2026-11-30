@@ -84,7 +84,7 @@ They are plain TypeScript with no Vitest globals, because the app build type-che
 
 **E2E layout** (`e2e/`, Playwright, files named `*.e2e.ts` so `ng test` never picks them up):
 - `e2e/support/fixtures.ts` gives every test:
-  - `api`, an `ApiMock`: `api.on(method, path, response)` answers requests, and `api.calls()` / `api.last()` return what was sent. Any `/api` request without a rule fails the test. `GET /api/my-profile` (the navigation's avatar for trainees and trainers) is answered by default with `myProfile()` from `data.ts`, `GET /api/auth/google/config` with no client id (no Google button), and the dashboards' requests (`dashboardDefaults`: today's and tomorrow's trainings, the trainee's gyms, the renewals count, an admin's accounts and reports) with nothing to show; a test's own rule wins.
+  - `api`, an `ApiMock`: `api.on(method, path, response)` answers requests, and `api.calls()` / `api.last()` return what was sent. Any `/api` request without a rule fails the test. `GET /api/my-profile` (the navigation's avatar for trainees and trainers) is answered by default with `myProfile()` from `data.ts`, `GET /api/notifications/unread-count` (the shell's bell) with nothing unread, `GET /api/auth/google/config` with no client id (no Google button), and the dashboards' requests (`dashboardDefaults`: today's and tomorrow's trainings, the trainee's gyms, the renewals count, an admin's accounts and reports) with nothing to show; a test's own rule wins.
   - `signInAs(role, claims?)` / `seedToken(token)`, which seed `localStorage` once per tab, so a reload or logout behaves as in real use.
   - `holidayGreeting` (an option, off by default): from Jan 1 to Jan 6 the сурвачка's modal wish is stored as seen unless a test turns it on (see "Holidays").
 - The UI starts in English. `t(key, params)` and `tBg(...)` in `e2e/support/i18n.ts` give the shown text for a translation key.
@@ -109,6 +109,7 @@ src/
     i18n/                 # LanguageService, Transloco setup, LocaleFormatService, UiMessage, enum labels, key tests
     pages/<feature>/      # one folder per feature: list, -create, -edit, -details, -delete components
     holidays/             # December, Christmas and New Year: the date windows, snow, the Advent calendar; see "Holidays"
+    pages/notifications/  # /notifications, every role's notifications (the bell's "See all"); see "Notifications (in-app)"
     pages/home/           # /home: every role's dashboard (staff-dashboard; trainees get pages/trainee-dashboard); see "Dashboards"
     pages/workouts/       # workouts of the day (ADMIN, TRAINER): week list, workout form with PDF import, exercises/, benchmarks/ (the records catalogue); see "Workouts area"
     pages/exercise-library/ # the trainees' exercise library: the active exercises and an exercise's page; see "Exercise library"
@@ -145,6 +146,15 @@ Every role's start page (`AuthService.defaultRoute()`, `loginGuard`, and where `
   - Then the subscriptions table and the trainings calendar/list, as before.
   - Over the holidays the year in review (Dec 27 – Jan 10) and the Advent calendar (December) come first (see "Holidays").
 - The training lists of both share `pages/home/dashboard-trainings.scss` (each component lists it in `styleUrls`).
+
+## Notifications (in-app)
+Every role's in-app notifications (theindex-api `notifications`, `/api/notifications`, always the signed-in account's own). No email or push yet: Web Push (a service worker, VAPID keys, a manifest; on iOS only once added to the Home Screen) is a possible later channel.
+- **What comes:** trainees: attendance registered (the training and what is left: trainings on the card, the pass's last day, or unpaid), a subscription sold to them, their time pass ending in up to 7 days, its last day, ended. Admins: a settlement report created and waiting, an account registered and waiting to be connected; both are marked read for every admin once the report is finalized or the account connected (the API does it). Trainers: none yet. The API stores a type and its `params`; the front writes the text in the reader's language.
+- **`NotificationsService`** (root): `list(offset, limit)`, `markRead(id)`, `markAllRead()`, and `unread`, a signal every answer updates. `startPolling(destroyRef)` (called by `MainLayoutComponent`): asks `GET /api/notifications/unread-count` at once, every minute while the tab is visible, and once when the tab comes back (`visibilitychange` / `focus`, throttled to one).
+- **`components/notifications/`:** `notification-view.ts` is the pure model: each type's icon, tone, title, text lines and link (`/home` for a trainee's, `/settlements/:id`, `/accounts/:id` for an admin's; an unknown type shows as a plain "Notification"), and `relativeTime` ("Just now", "5 min ago", "3 hours ago", then the date). `app-notification-list` renders them as links (unread ones with an accent bar, a dot and a hidden "Unread:"), testids `notification-<id>`. `app-notification-bell` (`notifications-bell`, its name says how many are unread, a badge up to "99+") sits in the sidebar's brand row (`variant="nav"`) and the phone's top bar. `app-notifications-panel` (`notifications-panel`, in the shell): a modal `<dialog>` with the latest 10, "Mark all as read" and "See all notifications"; the shell closes it on navigation.
+- **Read:** a notification is read when it is opened (clicked: `POST /:id/read`, then it goes where it leads) or with "Mark all as read". Opening the panel or the page marks nothing.
+- **Page** (`/notifications`, every role, no nav item: the bell's "See all"): `pages/notifications/`, 20 at a time with "Show more" (kept 6 months by the API, so a short list), the count, "Mark all as read", the usual states. Texts are `notifications.*`.
+- The E2E fixtures answer the unread count with 0 by default (every shell page asks).
 
 ## Holidays (`holidays/`)
 The app dresses up for December, Christmas and New Year **by itself, from the date**: nothing is deployed or switched on for an occasion, and it comes back every year. Everything works from the gym's calendar day (Europe/Sofia, `sofiaDayKey`), read again every minute, so an open tab changes at midnight.
@@ -493,7 +503,7 @@ Every list page follows the Trainees page; phase 4a applied it to Plans, Gyms, G
 - **`.skeleton`:** pulsing placeholder block.
 - **`.btn`** + `.btn--primary` / `.btn--secondary` / `.btn--ghost` (low emphasis) / `.btn--danger` (soft) / `.btn--danger-solid` (confirming a destructive action): link or button actions in page content. `ui-button` stays the full-width form button.
 
-**Icons** available in `app-icon`: home, rotate-ccw, rotate-cw, image, users, user-plus, check, history, wallet, banknote, clipboard, dumbbell, ticket, trainer, clock, user, chart, trophy, more, settings, key, log-out, close, search, chevron-left, chevron-right, chevrons-left, chevrons-right, plus, alert, trash, arrow-left, eye, eye-off, file-text, renew, chevron-up, chevron-down, timer, pencil, calendar, play, snowflake, lock, smile, lightbulb, star, info, share.
+**Icons** available in `app-icon`: home, rotate-ccw, rotate-cw, image, users, user-plus, check, history, wallet, banknote, clipboard, dumbbell, ticket, trainer, clock, user, chart, trophy, more, settings, key, log-out, close, search, chevron-left, chevron-right, chevrons-left, chevrons-right, plus, alert, trash, arrow-left, eye, eye-off, file-text, renew, chevron-up, chevron-down, timer, pencil, calendar, play, snowflake, lock, smile, lightbulb, star, info, share, bell.
 
 ### Form and detail page pattern (reference: `pages/plans/plan-*.component.html`)
 Create, edit, details and delete pages share one structure. They need no page SCSS. Create/edit pages drop `page-narrow` and use the full width:
