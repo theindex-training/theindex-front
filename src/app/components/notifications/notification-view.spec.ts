@@ -171,7 +171,7 @@ describe('notificationView', () => {
     expect(
       notificationView(notification('SUBSCRIPTION_LAST_DAY', params), texts)
         .title,
-    ).toBe('Last day of your pass');
+    ).toBe('Your pass is about to end');
     expect(
       notificationView(notification('SUBSCRIPTION_ENDED', params), texts),
     ).toMatchObject({

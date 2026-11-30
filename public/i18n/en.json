@@ -2499,7 +2499,7 @@
         "text": "{plan}: the last day is {date}. Renew at the gym to keep training."
       },
       "lastDay": {
-        "title": "Last day of your pass",
+        "title": "Your pass is about to end",
         "text": "{plan}: {date} is the last day. Renew at the gym to keep training."
       },
       "ended": {
