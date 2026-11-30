@@ -1,0 +1,75 @@
+<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a click on the backdrop closes the panel; keyboard users have Escape and the close button -->
+<dialog
+  #dialog
+  class="panel-dialog"
+  aria-labelledby="notifications-panel-title"
+  data-testid="notifications-panel"
+  (close)="handleClose()"
+  (click)="handleDialogClick($event)"
+>
+  <div class="panel-dialog__header">
+    <h2 class="panel-dialog__title" id="notifications-panel-title">
+      {{ 'notifications.title' | transloco }}
+    </h2>
+    <button
+      class="icon-btn"
+      type="button"
+      [attr.aria-label]="'common.close' | transloco"
+      (click)="close()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  <div class="panel-dialog__body">
+    @if (loading && !items.length) {
+      <app-skeleton-list
+        [rows]="3"
+        [label]="'notifications.loading' | transloco"
+      />
+    } @else if (errorMessage && !items.length) {
+      <app-empty-state
+        tone="danger"
+        [title]="'notifications.loadError' | transloco"
+        [message]="errorMessage | uiMessage"
+      >
+        <button class="btn btn--secondary" type="button" (click)="load()">
+          {{ 'common.tryAgain' | transloco }}
+        </button>
+      </app-empty-state>
+    } @else if (!items.length) {
+      <app-empty-state
+        icon="bell"
+        [title]="'notifications.empty.title' | transloco"
+        [message]="'notifications.empty.message' | transloco"
+      />
+    } @else {
+      @if (errorMessage) {
+        <p class="notice notice--danger" role="alert">
+          {{ errorMessage | uiMessage }}
+        </p>
+      }
+      <app-notification-list
+        [notifications]="items"
+        [label]="'notifications.listLabel' | transloco"
+        (opened)="handleOpened($event)"
+      />
+    }
+  </div>
+
+  <div class="panel-dialog__footer">
+    @if (notifications.unread() > 0) {
+      <button
+        class="btn btn--ghost"
+        type="button"
+        data-testid="notifications-mark-all"
+        (click)="markAllRead()"
+      >
+        {{ 'notifications.markAllRead' | transloco }}
+      </button>
+    }
+    <a class="btn btn--secondary" routerLink="/notifications" (click)="close()">
+      {{ 'notifications.seeAll' | transloco }}
+    </a>
+  </div>
+</dialog>

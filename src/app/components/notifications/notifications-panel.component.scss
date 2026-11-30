@@ -1,0 +1,76 @@
+// Phones: a sheet from the top, full width. From 1024px: a panel beside the sidebar.
+.panel-dialog {
+  width: 100%;
+  max-width: 28rem;
+  max-height: min(85dvh, 100% - env(safe-area-inset-top));
+  margin: env(safe-area-inset-top) auto auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+  overscroll-behavior: contain;
+}
+
+.panel-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.panel-dialog__header,
+.panel-dialog__footer {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+}
+
+.panel-dialog__header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+}
+
+.panel-dialog__title {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.panel-dialog__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.panel-dialog__body > app-empty-state,
+.panel-dialog__body > app-skeleton-list,
+.panel-dialog__body > .notice {
+  display: block;
+  margin: var(--space-4);
+}
+
+.panel-dialog__footer {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
+}
+
+// Bulgarian labels are long: on a phone each button takes the line it needs.
+.panel-dialog__footer .btn {
+  flex: 1 1 auto;
+  white-space: normal;
+  text-align: center;
+}
+
+@media (min-width: 1024px) {
+  .panel-dialog {
+    margin: var(--space-4) auto auto calc(17rem + var(--space-4));
+    border-radius: var(--radius-xl);
+  }
+}

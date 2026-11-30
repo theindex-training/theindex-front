@@ -584,6 +584,20 @@ One spec per service, each method asserting method, URL, query and body. These p
 **`app.routes.spec.ts`, `navigation.spec.ts`**
 - [x] `/exercises` and `/exercises/:id` are for trainees only; trainees get Exercises after Schedule, the tabs Profile, Schedule, Exercises, Records, and Stats in the Account sheet. Two deliberate breaks (the Status column on the trainees' list, Stats kept as a tab) were each caught.
 
+### 20. Notifications
+
+**`services/notifications.service.spec.ts`**
+- [x] `GET /api/notifications?offset&limit`, `POST /:id/read`, `POST /read-all`; the unread count follows every answer (one read: one less; all read: 0), and a failed count keeps the last one. Polling asks at once, every minute while the tab is visible, not while hidden, once when the tab comes back (`visibilitychange` and `focus` together), and never after the shell is destroyed.
+
+**`components/notifications/notification-view.spec.ts`**
+- [x] Each type's icon, colour, text and link: attendance with the training and what is left (trainings on the card, low and last warn, unpaid is danger, a pass by its last day, not its exclusive end); a sale's terms and the unpaid trainings it paid; a pass ending, its last day, ended; a report (`/settlements/:id`) and an account (`/accounts/:id`) to act on; an unknown type as a plain notification; the text follows a language switch; "Just now", minutes and hours ago, then the date.
+
+**`components/notifications/notifications-panel.component.spec.ts`, `pages/notifications/notifications.component.spec.ts`**
+- [x] The shell asks for the unread count; both bells (sidebar, phone top bar) show it in their name and badge. The bell opens the panel with the latest ten; opening an unread one marks it read, goes where it leads and closes the panel; a read one asks nothing. "Mark all as read" (panel and page) clears the unread marks and the badge; a failed one keeps the list with an alert. The page shows 20 at a time with "Show more" from where the list ends, the count, the empty and error states.
+
+**`app.routes.spec.ts`**
+- [x] `/notifications` is for every signed-in role.
+
 ## Part B — E2E user journeys (Playwright)
 
 ### B0. Setup ✅ (PR 5, together with J1 and J2)
@@ -910,6 +924,11 @@ Since the trainings calendar, the phone test fixes the clock to 31 Oct 2026 so i
 6. Desktop and phone on Dec 20: the logo wears a hat, the lights are up, the Advent card tells about the gifts, and the gift next to the dashboard's title opens with the day's greeting and is gone after a reload. A booking on Dec 22 gets the Christmas line.
 7. Desktop and phone on Jan 1: the сурвачка's wish opens by itself with the rhyme, closes, stays closed after a reload, and the сурвачка by the logo opens it again. A booking on Dec 31 gets the New Year line.
 8. Desktop and phone on Dec 28: a trainee's dashboard asks for the 2026 year in review and plays it: the slides with Next, a tap on the left of the slide going back, the arrow keys, then the year in numbers; Share your year downloads a 1080×1920 PNG (headless Chromium can't share files) and says so; Done.
+
+### J28. Notifications (P1) [desktop, mobile]
+✅ `e2e/journeys/j28-notifications.e2e.ts`. Unit specs: section 20.
+1. Desktop and phone, trainee: the bell says 1 unread; its panel asks for the latest ten and shows the attendance notification (the trainings left, "10 min ago") and an older, read sale; opening the attendance one goes to `/home`, closes the panel, marks it read (once) and the bell has nothing unread; the read one is never sent.
+2. Desktop and phone, admin: the report's notification links to `/settlements/:id`; "See all notifications" opens `/notifications` (20 at a time) with the count; "Mark all as read" sends `POST /read-all` and the count reads 0 unread.
 
 ---
 

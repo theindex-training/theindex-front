@@ -15,6 +15,9 @@ import { HolidayLightsComponent } from '../../holidays/holiday-lights.component'
 import { SurvachkaDialogComponent } from '../../holidays/survachka-dialog.component';
 import { BrandComponent } from '../brand/brand.component';
 import { NavSheetComponent } from '../nav-sheet/nav-sheet.component';
+import { NotificationBellComponent } from '../notifications/notification-bell.component';
+import { NotificationsPanelComponent } from '../notifications/notifications-panel.component';
+import { NotificationsService } from '../../services/notifications.service';
 import { buildNavigation, isUrlInItems } from '../navigation/navigation';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TabBarComponent } from '../tab-bar/tab-bar.component';
@@ -34,6 +37,8 @@ const DESKTOP_QUERY = '(min-width: 1024px)';
     SidebarComponent,
     TabBarComponent,
     NavSheetComponent,
+    NotificationBellComponent,
+    NotificationsPanelComponent,
   ],
   templateUrl: './main-layout.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -58,6 +63,8 @@ export class MainLayoutComponent {
   );
 
   @ViewChild(NavSheetComponent) private readonly sheet?: NavSheetComponent;
+  @ViewChild(NotificationsPanelComponent)
+  private readonly notificationsPanel?: NotificationsPanelComponent;
   @ViewChild('main') private readonly main?: ElementRef<HTMLElement>;
 
   constructor() {
@@ -68,7 +75,13 @@ export class MainLayoutComponent {
         filter((event) => event instanceof NavigationEnd),
         takeUntilDestroyed(destroyRef),
       )
-      .subscribe(() => this.sheet?.close());
+      .subscribe(() => {
+        this.sheet?.close();
+        this.notificationsPanel?.close();
+      });
+
+    // The bell's unread count, kept fresh while the shell is shown.
+    inject(NotificationsService).startPolling(destroyRef);
 
     // The sheet is mobile-only; close it if the window grows into the desktop layout.
     const desktop = window.matchMedia?.(DESKTOP_QUERY);
@@ -83,6 +96,11 @@ export class MainLayoutComponent {
   /** Highlights the More/Account tab when the current page is one of the sheet's items. */
   isSheetPageActive(): boolean {
     return isUrlInItems(this.url(), this.sheetItems);
+  }
+
+  openNotifications(trigger: HTMLElement): void {
+    this.sheet?.close();
+    this.notificationsPanel?.open(trigger);
   }
 
   openSheet(trigger: HTMLElement): void {

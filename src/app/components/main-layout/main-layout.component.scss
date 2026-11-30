@@ -49,6 +49,10 @@
   color: var(--text);
 }
 
+.topbar__bell {
+  margin-left: auto;
+}
+
 .content {
   padding: var(--space-5) calc(var(--space-4) + env(safe-area-inset-right))
     calc(

@@ -2247,6 +2247,7 @@
       "photo": "A profile photo, if you upload one. We also keep the original photo so you can crop it again; only you see it.",
       "training": "Trainings and subscriptions: your bookings, your attendance (date, time, gym and trainer), the subscriptions you buy and the amounts paid.",
       "results": "The benchmark and heavy lift results you log yourself, with their date and note.",
+      "notifications": "Notifications in the app: what we tell you about your account (attendance registered, subscriptions sold or ending; for administrators, reports and accounts waiting) and whether you have read each one. We don't send them by email or to your phone.",
       "nickname": "Nickname: trainers may give you an internal nickname to tell apart people with the same name. Only trainers see it.",
       "consent": "When you agreed to the processing of your data.",
       "technical": "Technical data: when you open the app, our servers receive your IP address and browser details needed for the connection and for security.",
@@ -2276,6 +2277,7 @@
       "membership": "We keep your account and profile data while you train with us and for up to 2 years after your last training. After that we delete it or make it anonymous.",
       "accounting": "We keep subscriptions, payments and the attendance linked to them for as long as accounting and tax law requires, even if you asked us to delete your account.",
       "yours": "We keep your photo, social profiles and results until you remove them or your profile is deleted.",
+      "notifications": "We delete notifications 6 months after we send them.",
       "technical": "We keep technical server records briefly, as long as security needs them."
     },
     "storage": {
@@ -2450,6 +2452,71 @@
         "kicker": "My {year} at The Index",
         "saved": "The picture is in your downloads.",
         "error": "Couldn’t make the picture. Try again."
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "What happened with your trainings and subscriptions, and what waits for you.",
+    "bell": "{count, plural, =0 {Notifications} one {Notifications, # unread} other {Notifications, # unread}}",
+    "listLabel": "Notifications",
+    "unread": "Unread:",
+    "loading": "Loading notifications",
+    "loadError": "Couldn't load your notifications",
+    "markAllError": "Couldn't mark your notifications as read. Try again.",
+    "markAllRead": "Mark all as read",
+    "seeAll": "See all notifications",
+    "showMore": "Show more",
+    "count": "{total, plural, one {# notification} other {# notifications}} · {unread} unread",
+    "empty": {
+      "title": "No notifications yet",
+      "message": "When something happens with your trainings, your subscriptions or the work waiting for you, you'll see it here."
+    },
+    "time": {
+      "justNow": "Just now",
+      "minutesAgo": "{count} min ago",
+      "hoursAgo": "{count, plural, one {# hour ago} other {# hours ago}}"
+    },
+    "types": {
+      "attendance": {
+        "title": "Attendance registered",
+        "training": "{date}, {time} · {gym} · {trainer}",
+        "unpaid": "Not paid: no subscription of yours covers it. Renew at the gym.",
+        "punch": "{count, plural, one {# training left} other {# trainings left}} on your card.",
+        "punchLast": "That was the last training on your card. Renew at the gym before your next one.",
+        "time": "Your pass runs until {date}.",
+        "timeEnded": "Your pass ended on {date}. Renew at the gym.",
+        "renewSoon": "Time to renew soon."
+      },
+      "sold": {
+        "title": "New subscription: {plan}",
+        "punch": "{credits, plural, one {# training} other {# trainings}}, {left} left.",
+        "time": "Valid from {start} to {end}.",
+        "paid": "{count, plural, one {It paid # unpaid training.} other {It paid # unpaid trainings.}}"
+      },
+      "ending": {
+        "title": "Your pass ends soon",
+        "text": "{plan}: the last day is {date}. Renew at the gym to keep training."
+      },
+      "lastDay": {
+        "title": "Your pass is about to end",
+        "text": "{plan}: {date} is the last day. Renew at the gym to keep training."
+      },
+      "ended": {
+        "title": "Your pass has ended",
+        "text": "{plan} ended on {date}. Renew at the gym before your next training."
+      },
+      "settlement": {
+        "title": "Settlement report ready",
+        "text": "The report for {from} – {to} waits for your review."
+      },
+      "account": {
+        "title": "New account to connect",
+        "text": "{name} registered and waits to be connected to a profile.",
+        "textNoName": "Someone registered and waits to be connected to a profile."
+      },
+      "unknown": {
+        "title": "Notification"
       }
     }
   }

@@ -49,7 +49,8 @@ export type IconName =
   | 'lightbulb'
   | 'star'
   | 'info'
-  | 'share';
+  | 'share'
+  | 'bell';
 
 /**
  * Inline stroke icons in the Lucide style (24px grid, 2px round strokes, currentColor).

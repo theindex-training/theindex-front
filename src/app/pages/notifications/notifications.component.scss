@@ -1,0 +1,6 @@
+// "Mark all as read" is long in Bulgarian: it wraps instead of overflowing a 320px screen.
+.notifications__mark-all {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}

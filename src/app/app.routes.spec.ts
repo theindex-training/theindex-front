@@ -54,6 +54,8 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   'records/:id/log': EVERYONE,
   'records/:id/results/:resultId': EVERYONE,
   'change-password': null,
+  // Every role's own notifications (the bell's "See all").
+  notifications: null,
   'my-details': WITH_PROFILE,
   accounts: ADMIN,
   'accounts/:id': ADMIN,
