@@ -40,11 +40,13 @@
           @for (item of queue.slice(0, 3); track item.id) {
             @if (item.kind === 'month') {
               <app-badge-art
+                [imageUrl]="item.challenge.imageUrl"
                 [month]="item.challenge.month"
                 [year]="item.challenge.year"
               />
             } @else {
               <app-badge-art
+                [imageUrl]="item.level.imageUrl"
                 [material]="item.level.material"
                 [measure]="item.achievement.measure"
                 [level]="item.level.level"
@@ -78,6 +80,7 @@
       >
         <app-badge-art
           class="month__art"
+          [imageUrl]="month.imageUrl"
           [month]="month.month"
           [year]="month.year"
           [locked]="!month.earned"
@@ -165,12 +168,14 @@
             <div class="achievement__head">
               @if (top) {
                 <app-badge-art
+                  [imageUrl]="top.imageUrl"
                   [material]="top.material"
                   [measure]="a.measure"
                   [level]="top.level"
                 />
               } @else {
                 <app-badge-art
+                  [imageUrl]="a.levels[0]?.imageUrl ?? a.imageUrl"
                   [material]="a.levels[0]?.material ?? 'CHALK'"
                   [measure]="a.measure"
                   [level]="1"
@@ -252,6 +257,7 @@
                       : null;
                   <app-badge-art
                     class="level__art"
+                    [imageUrl]="level.imageUrl"
                     [material]="level.material"
                     [measure]="a.measure"
                     [level]="level.level"
@@ -304,6 +310,7 @@
           @for (m of pastMonths; track m.badgeId) {
             <li class="months__item" [class.months__item--won]="m.earned">
               <app-badge-art
+                [imageUrl]="m.imageUrl"
                 [month]="m.month"
                 [year]="m.year"
                 [locked]="!m.earned"

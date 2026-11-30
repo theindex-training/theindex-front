@@ -1,0 +1,145 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'badges.admin.title' | transloco"
+    [subtitle]="'badges.admin.subtitle' | transloco"
+    [action]="
+      tab === 'achievements'
+        ? {
+            label: ('badges.admin.newAchievement' | transloco),
+            link: '/badges/catalogue/achievements/new',
+          }
+        : undefined
+    "
+  />
+
+  <div class="list-toolbar">
+    <app-segmented-control
+      [label]="'badges.admin.tabs.label' | transloco"
+      [options]="tabOptions"
+      [value]="tab"
+      (valueChange)="setTab($event)"
+    />
+  </div>
+
+  @if (loading) {
+    <app-skeleton-list [label]="'badges.admin.loading' | transloco" />
+  } @else if (errorMessage || !catalogue) {
+    <app-empty-state
+      tone="danger"
+      [title]="'badges.admin.loadErrorTitle' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else if (tab === 'achievements') {
+    @if (!catalogue.achievements.length) {
+      <app-empty-state
+        icon="award"
+        [title]="'badges.admin.noAchievements' | transloco"
+        [message]="'badges.admin.noAchievementsText' | transloco"
+      >
+        <a
+          class="btn btn--primary"
+          routerLink="/badges/catalogue/achievements/new"
+          >{{ 'badges.admin.newAchievement' | transloco }}</a
+        >
+      </app-empty-state>
+    } @else {
+      <ul
+        class="cards"
+        [attr.aria-label]="'badges.admin.tabs.achievements' | transloco"
+      >
+        @for (a of catalogue.achievements; track a.id) {
+          <li
+            class="panel card"
+            [attr.data-testid]="'catalogue-achievement-' + a.id"
+          >
+            <app-badge-art
+              [imageUrl]="a.levels[a.levels.length - 1]?.imageUrl ?? a.imageUrl"
+              [material]="a.levels[a.levels.length - 1]?.material ?? 'CHALK'"
+              [measure]="a.measure"
+              [level]="a.levels.length"
+            />
+            <div class="card__body">
+              <a
+                class="record__title"
+                [routerLink]="['/badges/catalogue/achievements', a.id]"
+                >{{ a.name }}</a
+              >
+              <span class="text-muted">{{
+                measureKey(a.measure) + '.description' | transloco
+              }}</span>
+              <span class="card__levels">
+                @for (l of a.levels; track l.level) {
+                  <span
+                    >{{ l.threshold }}
+                    {{ l.material | enumLabel: 'badgeMaterial'
+                    }}{{ $last ? '' : ' ·' }}</span
+                  >
+                }
+              </span>
+            </div>
+            @if (!a.isActive) {
+              <app-chip tone="neutral">{{
+                'common.inactive' | transloco
+              }}</app-chip>
+            }
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <p class="text-muted">{{ 'badges.admin.monthsHint' | transloco }}</p>
+    <ul
+      class="cards"
+      [attr.aria-label]="'badges.admin.tabs.months' | transloco"
+    >
+      @for (m of catalogue.months; track m.id) {
+        <li
+          class="panel card"
+          [attr.data-testid]="'catalogue-month-' + m.year + '-' + m.month"
+        >
+          <app-badge-art
+            [imageUrl]="m.imageUrl"
+            [month]="m.month"
+            [year]="m.year"
+          />
+          <div class="card__body">
+            <a
+              class="record__title"
+              [routerLink]="['/badges/catalogue/months', m.id]"
+              >{{ monthTitle(m) }}</a
+            >
+            <span class="num">{{
+              'badges.admin.rule'
+                | transloco
+                  : {
+                      floor: m.targetFloor,
+                      step: m.targetStep,
+                      ceiling: m.targetCeiling,
+                    }
+            }}</span>
+            @if (m.started) {
+              <span class="text-muted">{{
+                'badges.admin.monthCounts'
+                  | transloco: { targets: m.targets, won: m.earnedCount }
+              }}</span>
+            }
+          </div>
+          @if (!m.imageUrl) {
+            <app-chip tone="warning">{{
+              'badges.admin.noArt' | transloco
+            }}</app-chip>
+          }
+          @if (!m.isActive) {
+            <app-chip tone="neutral">{{
+              'common.inactive' | transloco
+            }}</app-chip>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

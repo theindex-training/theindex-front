@@ -15,6 +15,7 @@ const january = {
   year: 2027,
   month: 1,
   endsAt: '2027-01-31T22:00:00.000Z',
+  imageUrl: null,
   target: 6,
   baseline: 4,
   count: 2,
@@ -84,6 +85,7 @@ describe('BadgesCardComponent', () => {
               isActive: true,
               value: 1,
               current: null,
+              imageUrl: null,
               levels: [
                 {
                   level: 1,
@@ -95,6 +97,7 @@ describe('BadgesCardComponent', () => {
                     claimedAt: null,
                   },
                   earnedByPercent: 50,
+                  imageUrl: null,
                 },
               ],
             },

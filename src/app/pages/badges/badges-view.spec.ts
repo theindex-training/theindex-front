@@ -28,6 +28,7 @@ const grind = (value: number, earnedUpTo: number): Achievement => ({
   isActive: true,
   value,
   current: null,
+  imageUrl: null,
   levels: [
     [1, 'CHALK'],
     [10, 'ROPE'],
@@ -41,6 +42,7 @@ const grind = (value: number, earnedUpTo: number): Achievement => ({
         ? earned(`g${i + 1}`, `2026-0${i + 1}-01T10:00:00Z`)
         : null,
     earnedByPercent: 10,
+    imageUrl: null,
   })),
 });
 
@@ -49,6 +51,7 @@ const january = (count: number, won = false): MonthlyChallenge => ({
   year: 2027,
   month: 1,
   endsAt: '2027-01-31T22:00:00.000Z',
+  imageUrl: null,
   target: 7,
   baseline: 5,
   count,

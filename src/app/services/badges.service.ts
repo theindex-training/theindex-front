@@ -37,6 +37,8 @@ export interface MonthlyChallenge {
   baseline: number;
   count: number;
   earned: EarnedBadge | null;
+  /** The month's artwork; null: drawn by `app-badge-art`. */
+  imageUrl: string | null;
 }
 
 export interface AchievementLevel {
@@ -46,6 +48,8 @@ export interface AchievementLevel {
   earned: EarnedBadge | null;
   /** Share of active trainees who have it, 0–100. */
   earnedByPercent: number;
+  /** The level's artwork, else the achievement's, else null. */
+  imageUrl: string | null;
 }
 
 export interface Achievement {
@@ -57,6 +61,7 @@ export interface Achievement {
   value: number;
   /** Weeks in a row only: the run still going. */
   current: number | null;
+  imageUrl: string | null;
   levels: AchievementLevel[];
 }
 
@@ -76,7 +81,62 @@ export interface ClaimedBadge extends EarnedBadge {
   level: number;
 }
 
-/** Badges: the trainee's own (read and claim), and staff's view of a trainee's. */
+/** An achievement's level as the admin manages it. */
+export interface AdminBadgeLevel {
+  level: number;
+  threshold: number;
+  material: BadgeMaterial;
+  imageUrl: string | null;
+  earnedCount: number;
+}
+
+/** An achievement as the admin manages it (theindex-api `GET /api/badges`). */
+export interface AdminAchievement {
+  id: string;
+  name: string;
+  measure: AchievementMeasure;
+  isActive: boolean;
+  position: number;
+  imageUrl: string | null;
+  levels: AdminBadgeLevel[];
+}
+
+/** A month's challenge as the admin manages it. */
+export interface AdminMonth {
+  id: string;
+  year: number;
+  month: number;
+  targetFloor: number;
+  targetStep: number;
+  targetCeiling: number;
+  isActive: boolean;
+  imageUrl: string | null;
+  /** This month or earlier: its targets are set, so its rule is fixed. */
+  started: boolean;
+  targets: number;
+  earnedCount: number;
+}
+
+export interface BadgeCatalogue {
+  achievements: AdminAchievement[];
+  months: AdminMonth[];
+}
+
+export interface AchievementPayload {
+  name: string;
+  measure?: AchievementMeasure;
+  isActive: boolean;
+  levels: { threshold: number; material: BadgeMaterial }[];
+}
+
+export interface MonthPayload {
+  targetFloor?: number;
+  targetStep?: number;
+  targetCeiling?: number;
+  isActive?: boolean;
+}
+
+/** Badges: the trainee's own (read and claim), staff's view of a trainee's, the admin's catalogue. */
 @Injectable({ providedIn: 'root' })
 export class BadgesService {
   private readonly http = inject(HttpClient);
@@ -101,5 +161,62 @@ export class BadgesService {
     return this.http.get<BadgesOverview>(
       `${this.baseUrl}/trainees/${traineeId}`,
     );
+  }
+
+  // ---- the admin's ----
+
+  catalogue(): Observable<BadgeCatalogue> {
+    return this.http.get<BadgeCatalogue>(this.baseUrl);
+  }
+
+  createAchievement(payload: AchievementPayload): Observable<AdminAchievement> {
+    return this.http.post<AdminAchievement>(
+      `${this.baseUrl}/achievements`,
+      payload,
+    );
+  }
+
+  updateAchievement(
+    id: string,
+    payload: Omit<AchievementPayload, 'measure'>,
+  ): Observable<AdminAchievement> {
+    return this.http.patch<AdminAchievement>(
+      `${this.baseUrl}/achievements/${id}`,
+      payload,
+    );
+  }
+
+  deleteAchievement(id: string): Observable<{ deleted: boolean }> {
+    return this.http.delete<{ deleted: boolean }>(
+      `${this.baseUrl}/achievements/${id}`,
+    );
+  }
+
+  updateMonth(id: string, payload: MonthPayload): Observable<AdminMonth> {
+    return this.http.patch<AdminMonth>(`${this.baseUrl}/months/${id}`, payload);
+  }
+
+  /** Uploads a badge's artwork (`level` for an achievement's level); answers the badge. */
+  setImage<T extends AdminAchievement | AdminMonth>(
+    id: string,
+    level: number | null,
+    file: File,
+  ): Observable<T> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.http.put<T>(this.imageUrl(id, level), body);
+  }
+
+  removeImage<T extends AdminAchievement | AdminMonth>(
+    id: string,
+    level: number | null,
+  ): Observable<T> {
+    return this.http.delete<T>(this.imageUrl(id, level));
+  }
+
+  private imageUrl(id: string, level: number | null): string {
+    return level === null
+      ? `${this.baseUrl}/${id}/image`
+      : `${this.baseUrl}/${id}/levels/${level}/image`;
   }
 }

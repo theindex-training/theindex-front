@@ -48,6 +48,7 @@
           @for (item of earned; track item.achievement.badgeId) {
             <li>
               <app-badge-art
+                [imageUrl]="item.level.imageUrl"
                 [material]="item.level.material"
                 [measure]="item.achievement.measure"
                 [level]="item.level.level"

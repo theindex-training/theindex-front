@@ -23,6 +23,7 @@ const grind = (value: number, earned: [string, string | null][]) => ({
   isActive: true,
   value,
   current: null,
+  imageUrl: null,
   levels: [
     [1, 'CHALK'],
     [10, 'ROPE'],
@@ -39,6 +40,7 @@ const grind = (value: number, earned: [string, string | null][]) => ({
         }
       : null,
     earnedByPercent: [80, 35, 9][i],
+    imageUrl: null,
   })),
 });
 
@@ -47,6 +49,7 @@ const january = {
   year: 2027,
   month: 1,
   endsAt: '2027-01-31T22:00:00.000Z',
+  imageUrl: null,
   target: 7,
   baseline: 5,
   count: 3,

@@ -35,7 +35,7 @@ describe('buildNavigation', () => {
       'People: Trainees, Renewals',
       'Training: Workouts, Records',
       'Money: Settlements, Cash register',
-      'Manage: Plans, Gyms, Gym subscriptions, Trainers, Accounts, Training times, Content',
+      'Manage: Plans, Gyms, Gym subscriptions, Trainers, Accounts, Training times, Content, Badges',
     ]);
   });
 
@@ -59,12 +59,12 @@ describe('buildNavigation', () => {
       'People: Renewals',
       'Training: Workouts, Records',
       'Money: Settlements, Cash register',
-      'Manage: Plans, Gyms, Gym subscriptions, Trainers, Accounts, Training times, Content',
+      'Manage: Plans, Gyms, Gym subscriptions, Trainers, Accounts, Training times, Content, Badges',
     ]);
     expect(english(nav.sheetLabel)).toBe('More');
   });
 
-  it('hides ADMIN-only items (Cash register, Trainers, Accounts, Content) from trainers', () => {
+  it('hides ADMIN-only items (Cash register, Trainers, Accounts, Content, Badges) from trainers', () => {
     const nav = buildNavigation('TRAINER');
     const all = labels([...itemsOf(nav.groups), ...itemsOf(nav.sheetGroups)]);
 
@@ -72,6 +72,7 @@ describe('buildNavigation', () => {
     expect(all).not.toContain('Trainers');
     expect(all).not.toContain('Accounts');
     expect(all).not.toContain('Content');
+    expect(all).not.toContain('Badges');
     expect(outline(nav.sheetGroups)).toEqual([
       'Daily: Attendance history',
       'People: Renewals',

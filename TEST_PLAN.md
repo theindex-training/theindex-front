@@ -610,8 +610,11 @@ One spec per service, each method asserting method, URL, query and body. These p
 **`pages/badges/badges-card.component.spec.ts`, `pages/badges/trainee-badges.component.spec.ts`**
 - [x] The dashboard card links `/badges` with this month's challenge, or the badges to claim first; nothing before the launch or on an error. Staff on a trainee's page (`GET /api/badges/trainees/:id`): the month and each achievement's highest level, nothing before the launch, an alert on an error.
 
+**`pages/badges/admin/badge-admin.spec.ts`, `pages/badges/admin/badge-admin-pages.spec.ts`**
+- [x] The model: thresholds whole, in range and going up; a new level takes the next material and twice the last threshold; the payload; the target preview by the API's rule; artwork type and size. The catalogue lists the achievements (levels, link) and, on the Months tab, each month's rule, counts and artwork. An achievement: create (`POST /api/badges/achievements` with the trimmed name, measure and levels, then its own page), nothing sent while a level isn't above the one before, edit (the measure fixed, earners kept, `PATCH`, back to the list), a level's artwork (a wrong file explained, `PUT …/levels/2/image` multipart, the new picture and Remove), delete after `window.confirm` and a refusal shown. A month: the preview follows the rule, a ceiling under the floor is refused, `PATCH` with the rule, a started month sends only whether it runs. A deliberate break (equal thresholds allowed) failed 2 specs.
+
 **`components/notifications/notification-view.spec.ts`, `app.routes.spec.ts`, `navigation.spec.ts`**
-- [x] `BADGE_EARNED` (a level, or a month won), `BADGES_EARNED` and `MONTHLY_CHALLENGE_STARTED` lead to `/badges`; `/badges` is for trainees only, in the Account sheet with Stats.
+- [x] `BADGE_EARNED` (a level, or a month won), `BADGES_EARNED` and `MONTHLY_CHALLENGE_STARTED` lead to `/badges`; `/badges` is for trainees only, in the Account sheet with Stats; `/badges/catalogue` and its pages are for admins, "Badges" in the Manage group (not for trainers).
 
 ## Part B — E2E user journeys (Playwright)
 
@@ -948,6 +951,10 @@ Since the trainings calendar, the phone test fixes the clock to 31 Oct 2026 so i
 ### J29. Badges (P1) [desktop, mobile]
 ✅ `e2e/journeys/j29-badges.e2e.ts`. Unit specs: section 21.
 1. Desktop and phone, trainee: the dashboard card says 2 new badges and opens `/badges`; the month shows the personal target and the progress bar's value; "Claim all" sends `POST /api/badges/me/claim-all` once and the reveal (a dialog named after the badge) shows them one after another (Chalk, then Rope, Next, Done); the waiting panel goes and a later level stays locked.
+
+### J30. Badge admin (P1) [desktop, mobile]
+✅ `e2e/journeys/j30-badge-admin.e2e.ts`. Unit specs: section 21.
+1. Desktop and phone, admin: `/badges/catalogue`, the Months tab (`?tab=months`), February's page; Upload artwork through the file chooser sends `PUT /api/badges/feb/image` and the button becomes Replace; raising the highest target to 12 updates the preview; Save sends `PATCH /api/badges/months/feb` with the whole rule and returns to the Months tab.
 
 ---
 

@@ -86,7 +86,8 @@
       "training": "Training",
       "money": "Money"
     },
-    "badges": "Badges"
+    "badges": "Badges",
+    "badgeCatalogue": "Badges"
   },
   "enums": {
     "role": {
@@ -2598,19 +2599,23 @@
     "measures": {
       "TRAININGS": {
         "description": "Trainings with your attendance registered.",
-        "count": "{count, plural, one {# training} other {# trainings}}"
+        "count": "{count, plural, one {# training} other {# trainings}}",
+        "unit": "Trainings"
       },
       "WEEK_STREAK": {
         "description": "Weeks in a row with at least one training.",
-        "count": "{count, plural, one {# week in a row} other {# weeks in a row}}"
+        "count": "{count, plural, one {# week in a row} other {# weeks in a row}}",
+        "unit": "Weeks in a row"
       },
       "BOOKINGS_KEPT": {
         "description": "Trainings you booked in the app and then came to.",
-        "count": "{count, plural, one {# booking kept} other {# bookings kept}}"
+        "count": "{count, plural, one {# booking kept} other {# bookings kept}}",
+        "unit": "Bookings kept"
       },
       "MONTHLY_WINS": {
         "description": "Monthly challenges won.",
-        "count": "{count, plural, one {# month won} other {# months won}}"
+        "count": "{count, plural, one {# month won} other {# months won}}",
+        "unit": "Months won"
       }
     },
     "dashboard": {
@@ -2628,6 +2633,98 @@
       "none": "No badges yet.",
       "loadError": "Couldn't load the badges.",
       "levels": "{name}: {level}"
+    },
+    "admin": {
+      "title": "Badges",
+      "subtitle": "The achievements trainees chase and each month's challenge.",
+      "loading": "Loading badges",
+      "loadErrorTitle": "Couldn't load the badges",
+      "loadError": "Something went wrong while loading the badges.",
+      "notFound": "This badge doesn't exist.",
+      "tabs": {
+        "label": "Show",
+        "achievements": "Achievements",
+        "months": "Months"
+      },
+      "newAchievement": "New achievement",
+      "noAchievements": "No achievements yet",
+      "noAchievementsText": "Add one to give trainees something to chase.",
+      "monthsHint": "A month's challenge is created a month ahead with the previous month's rule. Upload its artwork and check the rule before it starts.",
+      "rule": "Target: usual + {step}, between {floor} and {ceiling}",
+      "monthCounts": "{targets, plural, one {# trainee with a target} other {# trainees with a target}}, {won} won",
+      "noArt": "No artwork",
+      "editTitle": "Achievement",
+      "editSubtitle": "Its levels, from the first to the hardest, and their artwork.",
+      "backToList": "Back to badges",
+      "fields": {
+        "name": "Name",
+        "nameHint": "Shown to trainees as it is, in English. Up to 60 characters.",
+        "nameError": "Enter a name of up to 60 characters.",
+        "measure": "What it counts",
+        "measureHint": "Fixed once the achievement is created.",
+        "active": "Active: trainees can earn it",
+        "monthActive": "Active: trainees get this month's challenge",
+        "targetFloor": "Lowest target",
+        "targetFloorHint": "Whole number, 1 or more: for new trainees and those coming back.",
+        "targetFloorError": {
+          "range": "Enter a whole number from 1 to {max}.",
+          "order": "Enter a whole number from 1 to {max}."
+        },
+        "targetStep": "More than usual",
+        "targetStepHint": "Whole number, 0 or more: added to the trainee's usual month.",
+        "targetStepError": {
+          "range": "Enter a whole number from 0 to {max}.",
+          "order": "Enter a whole number from 0 to {max}."
+        },
+        "targetCeiling": "Highest target",
+        "targetCeilingHint": "Whole number: never asks for more, whatever someone trains.",
+        "targetCeilingError": {
+          "range": "Enter a whole number from 1 to {max}.",
+          "order": "Can't be below the lowest target."
+        }
+      },
+      "levels": {
+        "title": "Levels",
+        "hint": "Each level needs more than the one before. Its material colours the badge until it has its own artwork.",
+        "material": "Material",
+        "add": "Add a level",
+        "remove": "Remove level {level}",
+        "required": "Enter a whole number.",
+        "range": "Enter a whole number from 1 to 100,000.",
+        "order": "Needs more than the level before.",
+        "earned": "{count, plural, one {Earned by # trainee} other {Earned by # trainees}}",
+        "artLater": "Save the achievement to add artwork to its levels."
+      },
+      "levelLabel": "{name}, level {level}",
+      "image": {
+        "upload": "Upload artwork",
+        "replace": "Replace artwork",
+        "remove": "Remove artwork",
+        "uploadFor": "Upload artwork for {name}",
+        "replaceFor": "Replace artwork for {name}",
+        "removeFor": "Remove artwork of {name}",
+        "type": "Choose a PNG, WebP or JPEG image.",
+        "size": "Choose an image of up to 15 MB."
+      },
+      "art": "Artwork",
+      "artHint": "A transparent PNG of the badge (1000 × 1120 like the 2027 set). Without one, the app draws the month's badge.",
+      "ruleTitle": "Target rule",
+      "ruleHint": "Each trainee's target is their usual month (the middle of their last 3 months with trainings) plus the step, between the lowest and highest target. It is fixed when the month starts.",
+      "started": "This month has started, so its targets are set and the rule can no longer change.",
+      "preview": {
+        "caption": "Targets this rule gives",
+        "usual": "Usual month",
+        "target": "Target",
+        "new": "New, or back after a break"
+      },
+      "monthTitle": "Month's challenge",
+      "monthSubtitle": "Its artwork, and the rule of its personal targets.",
+      "save": "Save",
+      "delete": "Delete achievement",
+      "confirmDelete": "Delete the achievement “{name}”? This can't be undone.",
+      "saveError": "The badge couldn't be saved.",
+      "deleteError": "The achievement couldn't be deleted.",
+      "imageError": "The artwork couldn't be saved."
     }
   }
 }

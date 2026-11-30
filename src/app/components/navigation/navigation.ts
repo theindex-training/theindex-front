@@ -134,6 +134,12 @@ const STAFF_GROUPS: NavGroup[] = [
         icon: 'file-text',
         roles: ['ADMIN'],
       },
+      {
+        label: 'nav.badgeCatalogue',
+        route: '/badges/catalogue',
+        icon: 'award',
+        roles: ['ADMIN'],
+      },
     ],
   },
 ];

@@ -20,6 +20,7 @@
       } @else if (data.month; as month) {
         <span class="badges-card__art">
           <app-badge-art
+            [imageUrl]="month.imageUrl"
             [month]="month.month"
             [year]="month.year"
             [locked]="!month.earned"

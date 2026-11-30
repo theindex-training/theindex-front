@@ -25,12 +25,14 @@
           @if (current.kind === 'month') {
             <app-badge-art
               class="reveal__art"
+              [imageUrl]="current.challenge.imageUrl"
               [month]="current.challenge.month"
               [year]="current.challenge.year"
             />
           } @else {
             <app-badge-art
               class="reveal__art"
+              [imageUrl]="current.level.imageUrl"
               [material]="current.level.material"
               [measure]="current.achievement.measure"
               [level]="current.level.level"

@@ -46,6 +46,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
           year: 2027,
           month: 1,
           endsAt: '2027-01-31T22:00:00.000Z',
+          imageUrl: null,
           target: 8,
           baseline: 6,
           count: 8,
@@ -64,6 +65,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
             isActive: true,
             value: 60,
             current: null,
+            imageUrl: null,
             levels: [
               {
                 level: 1,
@@ -75,6 +77,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
                   claimedAt: null,
                 },
                 earnedByPercent: 90,
+                imageUrl: null,
               },
               {
                 level: 2,
@@ -86,6 +89,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
                   claimedAt: null,
                 },
                 earnedByPercent: 30,
+                imageUrl: null,
               },
               {
                 level: 3,
@@ -93,6 +97,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
                 material: 'BRONZE',
                 earned: null,
                 earnedByPercent: 10,
+                imageUrl: null,
               },
             ],
           },
@@ -103,6 +108,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
             isActive: true,
             value: 0,
             current: null,
+            imageUrl: null,
             levels: [
               {
                 level: 1,
@@ -110,6 +116,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
                 material: 'CHALK',
                 earned: null,
                 earnedByPercent: 0,
+                imageUrl: null,
               },
             ],
           },
