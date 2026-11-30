@@ -96,7 +96,7 @@
       class="cards"
       [attr.aria-label]="'badges.admin.tabs.months' | transloco"
     >
-      @for (m of catalogue.months; track m.id) {
+      @for (m of months; track m.id) {
         <li
           class="panel card"
           [attr.data-testid]="'catalogue-month-' + m.year + '-' + m.month"

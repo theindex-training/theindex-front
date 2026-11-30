@@ -2649,7 +2649,7 @@
       "newAchievement": "New achievement",
       "noAchievements": "No achievements yet",
       "noAchievementsText": "Add one to give trainees something to chase.",
-      "monthsHint": "A month's challenge is created a month ahead with the previous month's rule. Upload its artwork and check the rule before it starts.",
+      "monthsHint": "The challenges of the rest of the year are ready (from December, the next year's too), each with the previous month's rule. Upload each month's artwork and check its rule before it starts.",
       "rule": "Target: usual + {step}, between {floor} and {ceiling}",
       "monthCounts": "{targets, plural, one {# trainee with a target} other {# trainees with a target}}, {won} won",
       "noArt": "No artwork",

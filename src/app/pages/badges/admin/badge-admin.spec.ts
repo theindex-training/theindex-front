@@ -1,10 +1,11 @@
-import { AdminAchievement } from '../../../services/badges.service';
+import { AdminAchievement, AdminMonth } from '../../../services/badges.service';
 import {
   LevelRow,
   achievementPayload,
   imageProblem,
   levelProblems,
   levelRows,
+  monthsInOrder,
   newLevel,
   previewTarget,
 } from './badge-admin';
@@ -91,5 +92,36 @@ describe('badge admin model', () => {
     const big = new File(['x'], 'a.png', { type: 'image/png' });
     Object.defineProperty(big, 'size', { value: 16 * 1024 * 1024 });
     expect(imageProblem(big)).toBe('size');
+  });
+
+  it('lists this month first, then the coming months in order, then the past ones', () => {
+    const m = (year: number, month: number, started: boolean): AdminMonth => ({
+      id: `${year}-${month}`,
+      year,
+      month,
+      targetFloor: 4,
+      targetStep: 2,
+      targetCeiling: 10,
+      isActive: true,
+      imageUrl: null,
+      started,
+      targets: 0,
+      earnedCount: 0,
+    });
+    const ids = (list: AdminMonth[]) => monthsInOrder(list).map((x) => x.id);
+    expect(
+      ids([
+        m(2027, 4, false),
+        m(2027, 2, false),
+        m(2027, 1, true),
+        m(2027, 3, false),
+        m(2026, 12, true),
+      ]),
+    ).toEqual(['2027-1', '2027-2', '2027-3', '2027-4', '2026-12']);
+    // Before the launch nothing has started: January first.
+    expect(ids([m(2027, 2, false), m(2027, 1, false)])).toEqual([
+      '2027-1',
+      '2027-2',
+    ]);
   });
 });

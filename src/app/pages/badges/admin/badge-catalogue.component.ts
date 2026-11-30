@@ -28,6 +28,7 @@ import {
   BadgesService,
 } from '../../../services/badges.service';
 import { measureKey } from '../badges-view';
+import { monthsInOrder } from './badge-admin';
 
 type Tab = 'achievements' | 'months';
 
@@ -99,6 +100,11 @@ export class BadgeCatalogueComponent implements OnInit {
         this.cdr.detectChanges();
       },
     });
+  }
+
+  /** This month, then the coming ones in order, then the past ones. */
+  get months(): AdminMonth[] {
+    return this.catalogue ? monthsInOrder(this.catalogue.months) : [];
   }
 
   setTab(value: string): void {

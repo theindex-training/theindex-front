@@ -1,6 +1,7 @@
 import {
   AchievementPayload,
   AdminAchievement,
+  AdminMonth,
   BadgeMaterial,
 } from '../../../services/badges.service';
 import { MATERIALS } from '../badges-view';
@@ -102,4 +103,19 @@ export function imageProblem(file: File): 'type' | 'size' | null {
   if (!BADGE_IMAGE_TYPES.includes(file.type)) return 'type';
   if (file.size > BADGE_IMAGE_MAX_BYTES) return 'size';
   return null;
+}
+
+/**
+ * The months as the Months tab lists them: this month first (the latest one started), then the
+ * coming months in order (what the admin prepares next), then the past ones, newest first.
+ */
+export function monthsInOrder(months: AdminMonth[]): AdminMonth[] {
+  const key = (m: AdminMonth) => m.year * 12 + m.month;
+  const started = months
+    .filter((m) => m.started)
+    .sort((a, b) => key(b) - key(a));
+  const coming = months
+    .filter((m) => !m.started)
+    .sort((a, b) => key(a) - key(b));
+  return [...started.slice(0, 1), ...coming, ...started.slice(1)];
 }
