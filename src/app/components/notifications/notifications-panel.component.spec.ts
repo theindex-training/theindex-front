@@ -10,6 +10,7 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { PageDriver, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
 import { AppNotification } from '../../services/notifications.service';
+import { NotificationsComponent } from '../../pages/notifications/notifications.component';
 import { MainLayoutComponent } from '../main-layout/main-layout.component';
 
 @Component({ template: '' })
@@ -54,7 +55,10 @@ describe('Notifications bell and panel', () => {
           {
             path: '',
             component: MainLayoutComponent,
-            children: [{ path: '**', component: PageComponent }],
+            children: [
+              { path: 'notifications', component: NotificationsComponent },
+              { path: '**', component: PageComponent },
+            ],
           },
         ]),
       ],
@@ -149,5 +153,69 @@ describe('Notifications bell and panel', () => {
     expect(
       panel().querySelector('a[href="/notifications"]')?.textContent?.trim(),
     ).toBe('See all notifications');
+  });
+
+  it('closes when the notification leads to the page already shown (no navigation happens)', async () => {
+    http.expectOne('/api/notifications/unread-count').flush({ unread: 1 });
+    const attendance: AppNotification = {
+      ...waiting,
+      id: 'n-2',
+      type: 'ATTENDANCE_REGISTERED',
+      params: {},
+    };
+    bells()[0].click();
+    http.expectOne('/api/notifications?offset=0&limit=10').flush({
+      total: 1,
+      unread: 1,
+      limit: 10,
+      offset: 0,
+      rows: [attendance],
+    });
+    await page.settle();
+
+    panel()
+      .querySelector<HTMLAnchorElement>('[data-testid="notification-n-2"]')!
+      .click();
+    http.expectOne('/api/notifications/n-2/read').flush({});
+    await page.settle();
+
+    expect(router.url).toBe('/home');
+    expect(panel().hasAttribute('open')).toBe(false);
+  });
+
+  it('"Mark all as read" in the panel also clears the Notifications page behind it', async () => {
+    http.expectOne('/api/notifications/unread-count').flush({ unread: 1 });
+    await harness.navigateByUrl('/notifications');
+    http.expectOne('/api/notifications?offset=0&limit=20').flush({
+      total: 1,
+      unread: 1,
+      limit: 20,
+      offset: 0,
+      rows: [waiting],
+    });
+    await page.settle();
+    const main = () => page.query('main')!;
+    expect(main().querySelectorAll('.is-unread')).toHaveLength(1);
+
+    bells()[0].click();
+    http.expectOne('/api/notifications?offset=0&limit=10').flush({
+      total: 1,
+      unread: 1,
+      limit: 10,
+      offset: 0,
+      rows: [waiting],
+    });
+    await page.settle();
+    panel()
+      .querySelector<HTMLButtonElement>(
+        '[data-testid="notifications-mark-all"]',
+      )!
+      .click();
+    http.expectOne('/api/notifications/read-all').flush({ updated: 1 });
+    panel().querySelector<HTMLButtonElement>('.icon-btn')!.click();
+    await page.settle();
+
+    expect(main().querySelectorAll('.is-unread')).toHaveLength(0);
+    expect(main().textContent).not.toContain('Unread:');
   });
 });

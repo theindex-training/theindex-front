@@ -10,7 +10,10 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
-import { AppNotification } from '../../services/notifications.service';
+import {
+  AppNotification,
+  NotificationsService,
+} from '../../services/notifications.service';
 import { IconComponent } from '../icon/icon.component';
 import {
   NotificationTexts,
@@ -21,7 +24,8 @@ import {
 
 /**
  * The notifications as a list (the bell's panel and the Notifications page): each one a link to
- * where it leads, unread ones marked. Opening one emits `opened`; the page marks it read.
+ * where it leads, unread ones marked (`NotificationsService.isUnread`, so every list agrees).
+ * Opening one emits `opened`; the panel or page marks it read.
  */
 @Component({
   selector: 'app-notification-list',
@@ -34,6 +38,7 @@ import {
 export class NotificationListComponent {
   private readonly language = inject(LanguageService);
   private readonly format = inject(LocaleFormatService);
+  readonly readState = inject(NotificationsService);
 
   @Input({ required: true }) notifications: AppNotification[] = [];
   /** The list's accessible name. */

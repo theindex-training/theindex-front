@@ -57,12 +57,42 @@ export class NotificationsService {
   /** How many of the account's notifications are unread, as last heard from the API. */
   readonly unread = this.unreadCount.asReadonly();
 
+  /**
+   * What was read here since the lists were loaded: the ones opened, and everything up to the
+   * newest one any list has shown when "Mark all as read" was used. Every list asks `isUnread`, so
+   * the panel and the page agree whichever of them did it.
+   */
+  private readonly readHere = signal<{
+    ids: ReadonlySet<string>;
+    allUpTo: number | null;
+  }>({ ids: new Set(), allUpTo: null });
+  /** The newest `createdAt` any list answer has had (what "Mark all as read" covers on screen). */
+  private newestSeen: number | null = null;
+
   list(offset = 0, limit = 20): Observable<NotificationPage> {
     return this.http
       .get<NotificationPage>(this.baseUrl, {
         params: buildHttpParams({ offset, limit }),
       })
-      .pipe(tap((page) => this.unreadCount.set(page.unread)));
+      .pipe(
+        tap((page) => {
+          this.unreadCount.set(page.unread);
+          for (const row of page.rows) {
+            const at = Date.parse(row.createdAt);
+            if (this.newestSeen === null || at > this.newestSeen) {
+              this.newestSeen = at;
+            }
+          }
+        }),
+      );
+  }
+
+  /** Whether a listed notification is unread, counting what was read here since it was loaded. */
+  isUnread(notification: AppNotification): boolean {
+    if (notification.readAt) return false;
+    const { ids, allUpTo } = this.readHere();
+    if (ids.has(notification.id)) return false;
+    return allUpTo === null || Date.parse(notification.createdAt) > allUpTo;
   }
 
   getUnreadCount(): Observable<{ unread: number }> {
@@ -80,13 +110,27 @@ export class NotificationsService {
   markRead(id: string): Observable<AppNotification> {
     return this.http
       .post<AppNotification>(`${this.baseUrl}/${id}/read`, {})
-      .pipe(tap(() => this.unreadCount.update((n) => Math.max(0, n - 1))));
+      .pipe(
+        tap(() => {
+          this.unreadCount.update((n) => Math.max(0, n - 1));
+          this.readHere.update(({ ids, allUpTo }) => ({
+            ids: new Set([...ids, id]),
+            allUpTo,
+          }));
+        }),
+      );
   }
 
   markAllRead(): Observable<{ updated: number }> {
     return this.http
       .post<{ updated: number }>(`${this.baseUrl}/read-all`, {})
-      .pipe(tap(() => this.unreadCount.set(0)));
+      .pipe(
+        tap(() => {
+          this.unreadCount.set(0);
+          const allUpTo = this.newestSeen;
+          this.readHere.update(({ ids }) => ({ ids, allUpTo }));
+        }),
+      );
   }
 
   /**
@@ -96,6 +140,8 @@ export class NotificationsService {
    */
   startPolling(destroyRef: DestroyRef): void {
     this.unreadCount.set(0);
+    this.readHere.set({ ids: new Set(), allUpTo: null });
+    this.newestSeen = null;
     this.refreshUnread();
     let askedAt = Date.now();
     const ask = () => {

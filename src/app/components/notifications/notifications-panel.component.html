@@ -68,7 +68,7 @@
         {{ 'notifications.markAllRead' | transloco }}
       </button>
     }
-    <a class="btn btn--secondary" routerLink="/notifications">
+    <a class="btn btn--secondary" routerLink="/notifications" (click)="close()">
       {{ 'notifications.seeAll' | transloco }}
     </a>
   </div>

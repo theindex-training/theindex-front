@@ -102,7 +102,7 @@ export class NotificationsComponent implements OnInit {
   }
 
   handleOpened(notification: AppNotification): void {
-    if (notification.readAt) return;
+    if (!this.notifications.isUnread(notification)) return;
     this.notifications.markRead(notification.id).subscribe({
       error: () => undefined,
     });
@@ -111,13 +111,7 @@ export class NotificationsComponent implements OnInit {
   markAllRead(): void {
     this.actionError = null;
     this.notifications.markAllRead().subscribe({
-      next: () => {
-        const now = new Date().toISOString();
-        this.items = this.items.map((n) =>
-          n.readAt ? n : { ...n, readAt: now },
-        );
-        this.cdr.detectChanges();
-      },
+      next: () => this.cdr.detectChanges(),
       error: (error: unknown) => {
         this.actionError = apiErrorMessage(error, 'notifications.markAllError');
         this.cdr.detectChanges();

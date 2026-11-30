@@ -24,8 +24,8 @@ export const PANEL_SIZE = 10;
 
 /**
  * The bell's panel: a modal <dialog> with the latest notifications, "Mark all as read" and a link
- * to the Notifications page. Opening a notification marks it read and goes where it leads (the
- * shell closes the panel on navigation).
+ * to the Notifications page. Opening a notification (or "See all") closes the panel, marks it
+ * read and goes where it leads.
  */
 @Component({
   selector: 'app-notifications-panel',
@@ -92,7 +92,9 @@ export class NotificationsPanelComponent {
   }
 
   handleOpened(notification: AppNotification): void {
-    if (notification.readAt) return;
+    // Closed here, not only on navigation: a link to the current page doesn't navigate.
+    this.close();
+    if (!this.notifications.isUnread(notification)) return;
     this.notifications.markRead(notification.id).subscribe({
       error: () => undefined,
     });
@@ -100,13 +102,7 @@ export class NotificationsPanelComponent {
 
   markAllRead(): void {
     this.notifications.markAllRead().subscribe({
-      next: () => {
-        const now = new Date().toISOString();
-        this.items = this.items.map((n) =>
-          n.readAt ? n : { ...n, readAt: now },
-        );
-        this.cdr.detectChanges();
-      },
+      next: () => this.cdr.detectChanges(),
       error: (error: unknown) => {
         this.errorMessage = apiErrorMessage(
           error,

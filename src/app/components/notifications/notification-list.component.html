@@ -4,7 +4,7 @@
     <li>
       <a
         class="notification"
-        [class.is-unread]="!notification.readAt"
+        [class.is-unread]="readState.isUnread(notification)"
         [routerLink]="item.link"
         [attr.data-testid]="'notification-' + notification.id"
         (click)="opened.emit(notification)"
@@ -18,7 +18,7 @@
         </span>
         <span class="notification__body">
           <span class="notification__title">
-            @if (!notification.readAt) {
+            @if (readState.isUnread(notification)) {
               <span class="visually-hidden">{{
                 'notifications.unread' | transloco
               }}</span>
@@ -35,7 +35,7 @@
             {{ when(notification) }}
           </time>
         </span>
-        @if (!notification.readAt) {
+        @if (readState.isUnread(notification)) {
           <span class="notification__dot" aria-hidden="true"></span>
         }
       </a>
