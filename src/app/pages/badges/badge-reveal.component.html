@@ -1,0 +1,72 @@
+<dialog
+  #dialog
+  class="reveal"
+  aria-labelledby="badge-reveal-title"
+  data-testid="badge-reveal"
+  (close)="onClosed()"
+>
+  @if (item; as current) {
+    <div class="reveal__body">
+      @if (items.length > 1) {
+        <p class="reveal__count num">
+          {{
+            'badges.reveal.position'
+              | transloco: { index: index + 1, total: items.length }
+          }}
+        </p>
+      }
+      @if (staged) {
+        <div class="reveal__stage">
+          <span class="reveal__confetti" aria-hidden="true">
+            @for (c of confetti; track c) {
+              <i [style.--i]="c"></i>
+            }
+          </span>
+          @if (current.kind === 'month') {
+            <app-badge-art
+              class="reveal__art"
+              [month]="current.challenge.month"
+              [year]="current.challenge.year"
+            />
+          } @else {
+            <app-badge-art
+              class="reveal__art"
+              [material]="current.level.material"
+              [measure]="current.achievement.measure"
+              [level]="current.level.level"
+            />
+          }
+        </div>
+      }
+      <p class="reveal__eyebrow">{{ 'badges.reveal.eyebrow' | transloco }}</p>
+      <h2 class="reveal__title" id="badge-reveal-title">
+        {{ title(current) }}
+      </h2>
+      @if (current.kind === 'level') {
+        <p class="reveal__material">
+          {{ current.level.material | enumLabel: 'badgeMaterial' }}
+        </p>
+      }
+      <p class="reveal__detail">{{ detail(current) }}</p>
+      <p class="reveal__date text-muted">{{ earnedOn(current) }}</p>
+      @if (current.kind === 'level') {
+        <p class="reveal__rarity text-muted">
+          {{
+            'badges.achievements.rarity'
+              | transloco: { percent: current.level.earnedByPercent }
+          }}
+        </p>
+      }
+      <div class="reveal__actions">
+        <button
+          class="btn btn--primary"
+          type="button"
+          (click)="next()"
+          autofocus
+        >
+          {{ (last ? 'badges.reveal.done' : 'badges.reveal.next') | transloco }}
+        </button>
+      </div>
+    </div>
+  }
+</dialog>

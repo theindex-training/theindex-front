@@ -27,6 +27,7 @@ Rules are in `CLAUDE.md` → "Testing". In short:
 - Who booked a training (a feature: the staff's training page and Register attendance opened from it) came with journey J18, `schedule-training.component.spec.ts`, Details links in `schedule-pages.spec.ts` and an "opened from a training" block in `attendance-register.component.spec.ts`. One deliberate break (the chosen gym not kept when the trainer changes) was caught.
 - Self-registration and connecting accounts (a feature: `/register`, `/accounts`, `/accounts/:id`, `/my-details`) came with journey J19 and its own specs (`register.component.spec.ts`, `pages/accounts/*.spec.ts`, `my-details.component.spec.ts`, `contact-form.spec.ts`, `contact.util.spec.ts`, `services/self-registration.services.spec.ts`), plus the login 403, the route table, the nav and the user block. Two deliberate breaks (registering without the consent, a trainer sending a gym subscription from My details) were each caught.
 - The exercise library (a feature: `/exercises` for trainees, with the staff Exercises table shared as `app-exercises-table`) came with section 19 and journey J23; J8 now opens Stats from the Account sheet. Two deliberate breaks (the Status column shown to trainees, Stats kept as a tab) were each caught.
+- Badges (a feature: `/badges` for trainees, a dashboard card, a section on a trainee's page) came with section 21 and journey J29; J8 and J23 now find Badges with Stats in the trainees' navigation and the Account sheet, and J8 counts the dashboard's `GET /api/badges/me`. A deliberate break of `markClaimed` failed 3 specs.
 - The holidays (a feature: the date windows, snow, the effects switch, celebrations, the Advent calendar) came with `holidays/*.spec.ts`, celebration cases in `trainee-training.component.spec.ts` and `records-pages.spec.ts`, and journey J27. Every journey also passed with the holiday clock forced to Dec 10. Two deliberate breaks (the storage kept after Jan 10, today's door locked) were each caught. The year in review (Dec 27 – Jan 10) came later with its own specs and a J27 case; every journey passed with the clock forced to Dec 28, and the year asked for outside the window and a rocket queued in a hidden tab were each caught.
 - The privacy policy (`/privacy`, public) came with `privacy.component.spec.ts`, the route table, the login, Register and account setup link specs, and journey J26.
 - Sign in with Google (a feature: a shortcut into the account with the same email) came with `login-google.component.spec.ts` and journey J25. Two deliberate breaks (Google's error codes shown as the API's English, the Google button rendered with a fixed language) were each caught.
@@ -598,6 +599,20 @@ One spec per service, each method asserting method, URL, query and body. These p
 **`app.routes.spec.ts`**
 - [x] `/notifications` is for every signed-in role.
 
+### 21. Badges
+
+**`pages/badges/badges-view.spec.ts`**
+- [x] Progress from the last level earned to the next (none once all are earned), the highest level; a month's trainings and whole days left; the unclaimed badges oldest first, and marking claimed ones (the count follows).
+
+**`pages/badges/badges.component.spec.ts`**
+- [x] `GET /api/badges/me`: this month's personal target, the count and what is left, the usual month it was set from, the progress bar's value; each achievement's count, the next level ("9 to go for Rubber: 25 trainings"), locked levels and their share; Claim all (`POST /me/claim-all`) reveals the badges one after another, oldest first, then the waiting panel goes; one level's Claim (`POST /me/:id/claim`) reveals it, and a failed claim keeps the page with the API's message; before the launch day a notice says when badges start; the load error with Try again. A deliberate break of `markClaimed` failed 3 specs.
+
+**`pages/badges/badges-card.component.spec.ts`, `pages/badges/trainee-badges.component.spec.ts`**
+- [x] The dashboard card links `/badges` with this month's challenge, or the badges to claim first; nothing before the launch or on an error. Staff on a trainee's page (`GET /api/badges/trainees/:id`): the month and each achievement's highest level, nothing before the launch, an alert on an error.
+
+**`components/notifications/notification-view.spec.ts`, `app.routes.spec.ts`, `navigation.spec.ts`**
+- [x] `BADGE_EARNED` (a level, or a month won), `BADGES_EARNED` and `MONTHLY_CHALLENGE_STARTED` lead to `/badges`; `/badges` is for trainees only, in the Account sheet with Stats.
+
 ## Part B — E2E user journeys (Playwright)
 
 ### B0. Setup ✅ (PR 5, together with J1 and J2)
@@ -929,6 +944,10 @@ Since the trainings calendar, the phone test fixes the clock to 31 Oct 2026 so i
 ✅ `e2e/journeys/j28-notifications.e2e.ts`. Unit specs: section 20.
 1. Desktop and phone, trainee: the bell says 1 unread; its panel asks for the latest ten and shows the attendance notification (the trainings left, "10 min ago") and an older, read sale; opening the attendance one goes to `/home`, closes the panel, marks it read (once) and the bell has nothing unread; the read one is never sent.
 2. Desktop and phone, admin: the report's notification links to `/settlements/:id`; "See all notifications" opens `/notifications` (20 at a time) with the count; "Mark all as read" sends `POST /read-all` and the count reads 0 unread.
+
+### J29. Badges (P1) [desktop, mobile]
+✅ `e2e/journeys/j29-badges.e2e.ts`. Unit specs: section 21.
+1. Desktop and phone, trainee: the dashboard card says 2 new badges and opens `/badges`; the month shows the personal target and the progress bar's value; "Claim all" sends `POST /api/badges/me/claim-all` once and the reveal (a dialog named after the badge) shows them one after another (Chalk, then Rope, Next, Done); the waiting panel goes and a later level stays locked.
 
 ---
 

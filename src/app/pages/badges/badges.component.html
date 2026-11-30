@@ -1,0 +1,346 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'badges.title' | transloco"
+    [subtitle]="'badges.subtitle' | transloco"
+  />
+
+  @if (loading) {
+    <app-skeleton-list [label]="'badges.loading' | transloco" />
+  } @else if (errorMessage || !overview) {
+    <app-empty-state
+      tone="danger"
+      [title]="'badges.loadErrorTitle' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else {
+    @let data = overview;
+    @if (!data.launched) {
+      <p class="notice" role="status" data-testid="badges-not-launched">
+        {{ 'badges.notLaunched' | transloco: { date: date(data.launchDay) } }}
+      </p>
+    }
+
+    @if (claimError) {
+      <p class="notice notice--danger" role="alert">
+        {{ claimError | uiMessage }}
+      </p>
+    }
+
+    @if (queue.length) {
+      <section
+        class="panel to-claim"
+        aria-labelledby="badges-to-claim-title"
+        data-testid="badges-to-claim"
+      >
+        <div class="to-claim__stack" aria-hidden="true">
+          @for (item of queue.slice(0, 3); track item.id) {
+            @if (item.kind === 'month') {
+              <app-badge-art
+                [month]="item.challenge.month"
+                [year]="item.challenge.year"
+              />
+            } @else {
+              <app-badge-art
+                [material]="item.level.material"
+                [measure]="item.achievement.measure"
+                [level]="item.level.level"
+              />
+            }
+          }
+        </div>
+        <div class="to-claim__text">
+          <h2 class="panel__title" id="badges-to-claim-title">
+            {{ 'badges.toClaim.title' | transloco: { count: queue.length } }}
+          </h2>
+          <p class="text-muted">{{ 'badges.toClaim.text' | transloco }}</p>
+        </div>
+        <button
+          class="btn btn--primary"
+          type="button"
+          [disabled]="claiming"
+          (click)="claimAll()"
+        >
+          {{ 'badges.toClaim.claimAll' | transloco }}
+        </button>
+      </section>
+    }
+
+    @if (data.month; as month) {
+      @let p = progress(month);
+      <section
+        class="panel month"
+        aria-labelledby="badges-month-title"
+        data-testid="badges-month"
+      >
+        <app-badge-art
+          class="month__art"
+          [month]="month.month"
+          [year]="month.year"
+          [locked]="!month.earned"
+        />
+        <div class="month__body">
+          <p class="month__eyebrow">{{ 'badges.month.eyebrow' | transloco }}</p>
+          <h2 class="month__title" id="badges-month-title">
+            {{ monthTitle(month) }}
+          </h2>
+          <p class="month__target">
+            {{ 'badges.month.target' | transloco: { count: month.target } }}
+          </p>
+          <div
+            class="bar"
+            role="progressbar"
+            [attr.aria-valuenow]="month.count"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="month.target"
+            [attr.aria-label]="'badges.month.progressLabel' | transloco"
+          >
+            <span class="bar__fill" [style.width.%]="p.percent"></span>
+          </div>
+          <p class="month__count num" data-testid="badges-month-count">
+            {{
+              'badges.month.count'
+                | transloco: { count: month.count, target: month.target }
+            }}
+          </p>
+          @if (month.earned; as earned) {
+            <p class="month__status text-success">
+              {{
+                'badges.month.won' | transloco: { date: date(earned.earnedAt) }
+              }}
+            </p>
+            @if (!earned.claimedAt && itemFor(earned.id); as item) {
+              <button
+                class="btn btn--primary"
+                type="button"
+                [disabled]="claiming"
+                (click)="claimOne(item)"
+              >
+                {{ 'badges.claim' | transloco }}
+              </button>
+            }
+          } @else {
+            <p class="month__status">
+              {{
+                'badges.month.toGo'
+                  | transloco: { count: p.left, days: p.daysLeft }
+              }}
+            </p>
+          }
+          <p class="month__hint text-muted">
+            @if (month.baseline > 0) {
+              {{
+                'badges.month.hintUsual' | transloco: { count: month.baseline }
+              }}
+            } @else {
+              {{ 'badges.month.hintNew' | transloco }}
+            }
+          </p>
+        </div>
+      </section>
+    }
+
+    <section class="page-stack" aria-labelledby="badges-achievements-title">
+      <div class="section-header">
+        <div>
+          <h2 class="panel__title" id="badges-achievements-title">
+            {{ 'badges.achievements.title' | transloco }}
+          </h2>
+          <p class="text-muted section-header__sub">
+            {{ 'badges.achievements.subtitle' | transloco }}
+          </p>
+        </div>
+      </div>
+      <ul class="achievements">
+        @for (a of data.achievements; track a.badgeId) {
+          @let top = topLevel(a);
+          @let next = levelProgress(a);
+          <li
+            class="panel achievement"
+            [attr.data-testid]="'badges-achievement-' + a.measure"
+          >
+            <div class="achievement__head">
+              @if (top) {
+                <app-badge-art
+                  [material]="top.material"
+                  [measure]="a.measure"
+                  [level]="top.level"
+                />
+              } @else {
+                <app-badge-art
+                  [material]="a.levels[0]?.material ?? 'CHALK'"
+                  [measure]="a.measure"
+                  [level]="1"
+                  [locked]="true"
+                />
+              }
+              <div class="achievement__text">
+                <h3 class="achievement__name">{{ a.name }}</h3>
+                <p class="text-muted">
+                  {{ measureKey(a.measure) + '.description' | transloco }}
+                </p>
+                <p class="achievement__value">
+                  {{
+                    measureKey(a.measure) + '.count'
+                      | transloco: { count: a.value }
+                  }}
+                  @if (a.current !== null && a.current !== a.value) {
+                    <span class="text-muted">
+                      ·
+                      {{
+                        'badges.achievements.current'
+                          | transloco: { count: a.current }
+                      }}
+                    </span>
+                  }
+                </p>
+              </div>
+            </div>
+
+            @if (next) {
+              <div
+                class="bar"
+                role="progressbar"
+                [attr.aria-valuenow]="next.value"
+                [attr.aria-valuemin]="next.from"
+                [attr.aria-valuemax]="next.next.threshold"
+                [attr.aria-label]="
+                  'badges.achievements.progressLabel'
+                    | transloco: { name: a.name }
+                "
+              >
+                <span class="bar__fill" [style.width.%]="next.percent"></span>
+              </div>
+              <p class="achievement__next">
+                {{
+                  'badges.achievements.next'
+                    | transloco
+                      : {
+                          left: next.left,
+                          level:
+                            (next.next.material | enumLabel: 'badgeMaterial'),
+                          goal: levelText(a, next.next),
+                        }
+                }}
+              </p>
+            } @else {
+              <p class="achievement__next text-success">
+                {{ 'badges.achievements.complete' | transloco }}
+              </p>
+            }
+
+            <ol
+              class="levels"
+              [attr.aria-label]="
+                'badges.achievements.levels' | transloco: { name: a.name }
+              "
+            >
+              @for (level of a.levels; track level.level) {
+                <li
+                  class="level"
+                  [class.level--earned]="level.earned"
+                  [attr.data-testid]="
+                    'badges-level-' + a.measure + '-' + level.level
+                  "
+                >
+                  @let claimItem =
+                    level.earned && !level.earned.claimedAt
+                      ? itemFor(level.earned.id)
+                      : null;
+                  <app-badge-art
+                    class="level__art"
+                    [material]="level.material"
+                    [measure]="a.measure"
+                    [level]="level.level"
+                    [locked]="!level.earned"
+                  />
+                  <span class="level__name">{{
+                    level.material | enumLabel: 'badgeMaterial'
+                  }}</span>
+                  <span class="level__goal">{{ levelText(a, level) }}</span>
+                  @if (level.earned; as earned) {
+                    <span class="visually-hidden">{{
+                      'badges.achievements.earnedOn'
+                        | transloco: { date: date(earned.earnedAt) }
+                    }}</span>
+                  } @else {
+                    <span class="visually-hidden">{{
+                      'badges.achievements.locked' | transloco
+                    }}</span>
+                  }
+                  <span class="level__rarity text-muted">
+                    {{
+                      'badges.achievements.rarity'
+                        | transloco: { percent: level.earnedByPercent }
+                    }}
+                  </span>
+                  @if (claimItem) {
+                    <button
+                      class="btn btn--primary level__claim"
+                      type="button"
+                      [disabled]="claiming"
+                      (click)="claimOne(claimItem)"
+                    >
+                      {{ 'badges.claim' | transloco }}
+                    </button>
+                  }
+                </li>
+              }
+            </ol>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (pastMonths.length) {
+      <section class="page-stack" aria-labelledby="badges-months-title">
+        <h2 class="panel__title" id="badges-months-title">
+          {{ 'badges.months.title' | transloco }}
+        </h2>
+        <ul class="months" data-testid="badges-months">
+          @for (m of pastMonths; track m.badgeId) {
+            <li class="months__item" [class.months__item--won]="m.earned">
+              <app-badge-art
+                [month]="m.month"
+                [year]="m.year"
+                [locked]="!m.earned"
+              />
+              <span class="months__name">{{ monthTitle(m) }}</span>
+              <span class="months__result num text-muted">
+                @if (m.earned) {
+                  {{
+                    'badges.months.won'
+                      | transloco: { count: m.count, target: m.target }
+                  }}
+                } @else {
+                  {{
+                    'badges.months.missed'
+                      | transloco: { count: m.count, target: m.target }
+                  }}
+                }
+              </span>
+              @if (
+                m.earned && !m.earned.claimedAt && itemFor(m.earned.id);
+                as item
+              ) {
+                <button
+                  class="btn btn--primary"
+                  type="button"
+                  [disabled]="claiming"
+                  (click)="claimOne(item)"
+                >
+                  {{ 'badges.claim' | transloco }}
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+
+  <app-badge-reveal />
+</section>

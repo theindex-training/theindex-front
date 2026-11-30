@@ -49,6 +49,7 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   exercises: TRAINEE,
   'exercises/:id': TRAINEE,
   stats: TRAINEE,
+  badges: TRAINEE,
   records: EVERYONE,
   'records/:id': EVERYONE,
   'records/:id/log': EVERYONE,

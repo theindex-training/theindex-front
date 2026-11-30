@@ -34,6 +34,7 @@ describe('notificationView', () => {
       t: (key, params) => language.t(key, params),
       date: (value) => format.date(value),
       time: (value) => format.time(value),
+      monthYear: (value) => format.monthYear(value),
     };
   });
 
@@ -211,6 +212,63 @@ describe('notificationView', () => {
     ).toMatchObject({
       lines: ['Ivan Petrov registered and waits to be connected to a profile.'],
       link: '/accounts/a-3',
+    });
+  });
+
+  it('badges: a new level, a month won, several at once and a new month lead to Badges', () => {
+    expect(
+      notificationView(
+        notification('BADGE_EARNED', {
+          kind: 'ACHIEVEMENT',
+          name: 'The Grind',
+          level: 4,
+          material: 'IRON',
+          threshold: 50,
+          measure: 'TRAININGS',
+          year: null,
+          month: null,
+        }),
+        texts,
+      ),
+    ).toEqual({
+      icon: 'award',
+      tone: 'success',
+      title: 'New badge: The Grind',
+      lines: ['Iron · 50 trainings', 'Open Badges to claim it.'],
+      link: '/badges',
+    });
+    expect(
+      notificationView(
+        notification('BADGE_EARNED', {
+          kind: 'MONTHLY',
+          year: 2027,
+          month: 1,
+          level: 1,
+        }),
+        texts,
+      ).title,
+    ).toBe('January 2027: challenge won');
+    expect(
+      notificationView(notification('BADGES_EARNED', { count: 7 }), texts),
+    ).toMatchObject({
+      title: '7 new badges',
+      lines: ['Open Badges to claim them.'],
+      link: '/badges',
+    });
+    expect(
+      notificationView(
+        notification('MONTHLY_CHALLENGE_STARTED', {
+          year: 2027,
+          month: 2,
+          target: 6,
+        }),
+        texts,
+      ),
+    ).toMatchObject({
+      icon: 'flame',
+      title: 'The February 2027 challenge is on',
+      lines: ['Your target: 6 trainings this month.'],
+      link: '/badges',
     });
   });
 

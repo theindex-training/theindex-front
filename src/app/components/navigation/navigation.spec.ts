@@ -81,11 +81,11 @@ describe('buildNavigation', () => {
     ]);
   });
 
-  it('gives trainees Home first, four tabs and an Account sheet with Stats', () => {
+  it('gives trainees Home first, four tabs and an Account sheet with Stats and Badges', () => {
     const nav = buildNavigation('TRAINEE');
 
     expect(outline(nav.groups)).toEqual([
-      '—: Home, Schedule, Exercises, Stats, Records',
+      '—: Home, Schedule, Exercises, Stats, Records, Badges',
     ]);
     expect(nav.groups[0].items[0].route).toBe('/home');
     expect(labels(nav.tabs)).toEqual([
@@ -95,10 +95,11 @@ describe('buildNavigation', () => {
       'Records',
     ]);
     expect(nav.tabs.some((tab) => tab.primary)).toBe(false);
-    expect(outline(nav.sheetGroups)).toEqual(['—: Stats']);
+    expect(outline(nav.sheetGroups)).toEqual(['—: Stats, Badges']);
     expect(english(nav.sheetLabel)).toBe('Account');
     const sheet = itemsOf(nav.sheetGroups);
     expect(isUrlInItems('/stats', sheet)).toBe(true);
+    expect(isUrlInItems('/badges', sheet)).toBe(true);
     expect(isUrlInItems('/exercises/e1', sheet)).toBe(false);
   });
 

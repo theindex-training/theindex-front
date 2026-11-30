@@ -12,7 +12,10 @@ export type NotificationType =
   | 'SUBSCRIPTION_LAST_DAY'
   | 'SUBSCRIPTION_ENDED'
   | 'SETTLEMENT_READY'
-  | 'ACCOUNT_WAITING';
+  | 'ACCOUNT_WAITING'
+  | 'BADGE_EARNED'
+  | 'BADGES_EARNED'
+  | 'MONTHLY_CHALLENGE_STARTED';
 
 /**
  * One notification of the signed-in account (theindex-api `GET /api/notifications`). `params`

@@ -10,6 +10,7 @@ import {
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TraineeSubscriptionsTableComponent } from '../../components/trainee-subscriptions-table/trainee-subscriptions-table.component';
 import { TraineeTrainingsComponent } from '../../components/trainee-trainings/trainee-trainings.component';
+import { TraineeBadgesComponent } from '../badges/trainee-badges.component';
 import { AuthService } from '../../services/auth.service';
 import {
   AttendanceService,
@@ -59,6 +60,7 @@ import { LocaleFormatService } from '../../i18n/locale-format.service';
     RouterLink,
     TraineeSubscriptionsTableComponent,
     TraineeTrainingsComponent,
+    TraineeBadgesComponent,
     PageHeaderComponent,
     SkeletonListComponent,
     AvatarComponent,

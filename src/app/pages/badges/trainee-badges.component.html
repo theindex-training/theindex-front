@@ -1,0 +1,72 @@
+@if (failed) {
+  <section class="page-stack" aria-labelledby="trainee-badges-title">
+    <h2 class="panel__title" id="trainee-badges-title">
+      {{ 'badges.staff.title' | transloco }}
+    </h2>
+    <p class="notice notice--danger" role="alert">
+      {{ 'badges.staff.loadError' | transloco }}
+    </p>
+  </section>
+} @else if (overview?.launched) {
+  <section
+    class="page-stack"
+    aria-labelledby="trainee-badges-title"
+    data-testid="trainee-badges"
+  >
+    <div class="section-header">
+      <div>
+        <h2 class="panel__title" id="trainee-badges-title">
+          {{ 'badges.staff.title' | transloco }}
+        </h2>
+        <p class="text-muted section-header__sub">
+          {{ 'badges.staff.subtitle' | transloco }}
+        </p>
+      </div>
+    </div>
+    <div class="panel trainee-badges">
+      @if (overview?.month; as month) {
+        <p class="trainee-badges__month" data-testid="trainee-badges-month">
+          {{
+            'badges.staff.month'
+              | transloco
+                : {
+                    month: monthTitle(month),
+                    count: month.count,
+                    target: month.target,
+                  }
+          }}
+          @if (month.earned) {
+            ·
+            <strong class="text-success">{{
+              'badges.staff.won' | transloco
+            }}</strong>
+          }
+        </p>
+      }
+      @if (earned.length) {
+        <ul class="trainee-badges__list">
+          @for (item of earned; track item.achievement.badgeId) {
+            <li>
+              <app-badge-art
+                [material]="item.level.material"
+                [measure]="item.achievement.measure"
+                [level]="item.level.level"
+              />
+              <span>{{
+                'badges.staff.levels'
+                  | transloco
+                    : {
+                        name: item.achievement.name,
+                        level:
+                          (item.level.material | enumLabel: 'badgeMaterial'),
+                      }
+              }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-muted">{{ 'badges.staff.none' | transloco }}</p>
+      }
+    </div>
+  </section>
+}

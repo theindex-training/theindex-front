@@ -85,7 +85,8 @@
       "people": "People",
       "training": "Training",
       "money": "Money"
-    }
+    },
+    "badges": "Badges"
   },
   "enums": {
     "role": {
@@ -151,6 +152,16 @@
       "ROUNDS_REPS": "AMRAP (rounds + reps)",
       "REPS": "Max reps",
       "LOAD": "Max load (1RM)"
+    },
+    "badgeMaterial": {
+      "CHALK": "Chalk",
+      "ROPE": "Rope",
+      "RUBBER": "Rubber",
+      "IRON": "Iron",
+      "BRONZE": "Bronze",
+      "SILVER": "Silver",
+      "GOLD": "Gold",
+      "DIAMOND": "Diamond"
     }
   },
   "trainees": {
@@ -2248,6 +2259,7 @@
       "training": "Trainings and subscriptions: your bookings, your attendance (date, time, gym and trainer), the subscriptions you buy and the amounts paid.",
       "results": "The benchmark and heavy lift results you log yourself, with their date and note.",
       "notifications": "Notifications in the app: what we tell you about your account (attendance registered, subscriptions sold or ending; for administrators, reports and accounts waiting) and whether you have read each one. We don't send them by email or to your phone.",
+      "badges": "Badges: the badges you earn from your trainings and bookings, when you earned and opened them, and your monthly challenge target, which we work out from your trainings of the last months. Only you, the trainers and the administrators see them, and we keep them with your profile.",
       "nickname": "Nickname: trainers may give you an internal nickname to tell apart people with the same name. Only trainers see it.",
       "consent": "When you agreed to the processing of your data.",
       "technical": "Technical data: when you open the app, our servers receive your IP address and browser details needed for the connection and for security.",
@@ -2517,7 +2529,105 @@
       },
       "unknown": {
         "title": "Notification"
+      },
+      "badge": {
+        "title": "New badge: {name}",
+        "level": "{material} · {goal}",
+        "monthTitle": "{month}: challenge won",
+        "claim": "Open Badges to claim it."
+      },
+      "badges": {
+        "title": "{count, plural, one {# new badge} other {# new badges}}",
+        "text": "Open Badges to claim them."
+      },
+      "challenge": {
+        "title": "The {month} challenge is on",
+        "text": "{count, plural, one {Your target: # training this month.} other {Your target: # trainings this month.}}"
       }
+    }
+  },
+  "badges": {
+    "title": "Badges",
+    "subtitle": "Monthly challenges and achievements you earn by training.",
+    "loading": "Loading badges",
+    "loadErrorTitle": "Couldn't load your badges",
+    "loadError": "Something went wrong while loading your badges.",
+    "claimError": "The badge couldn't be claimed. Try again.",
+    "notLaunched": "Badges start on {date}. Everything you've done until then will count.",
+    "claim": "Claim",
+    "toClaim": {
+      "title": "{count, plural, one {# badge to claim} other {# badges to claim}}",
+      "text": "You've earned them. Open them to add them to your collection.",
+      "claimAll": "Claim all"
+    },
+    "month": {
+      "eyebrow": "This month's challenge",
+      "target": "{count, plural, one {Your target: # training} other {Your target: # trainings}}",
+      "progressLabel": "Trainings this month",
+      "count": "{count} of {target}",
+      "won": "Won on {date}",
+      "toGo": "{count, plural, one {# more to go} other {# more to go}}, {days, plural, one {# day left} other {# days left}}",
+      "hintUsual": "{count, plural, one {Set from your usual month (# training): a little more, never out of reach.} other {Set from your usual month (# trainings): a little more, never out of reach.}}",
+      "hintNew": "A first target: about one training a week."
+    },
+    "achievements": {
+      "title": "Achievements",
+      "subtitle": "Each level is a new material, from chalk to diamond.",
+      "current": "{count, plural, one {now # week} other {now # weeks}}",
+      "progressLabel": "Progress of {name}",
+      "next": "{left} to go for {level}: {goal}",
+      "complete": "Every level earned. Legend.",
+      "levels": "Levels of {name}",
+      "earnedOn": "Earned on {date}",
+      "locked": "Not earned yet",
+      "rarity": "{percent}% have it"
+    },
+    "months": {
+      "title": "Monthly badges",
+      "won": "{count} of {target} · won",
+      "missed": "{count} of {target}"
+    },
+    "reveal": {
+      "eyebrow": "New badge",
+      "position": "{index} of {total}",
+      "monthDetail": "{count, plural, one {# training in the month} other {# trainings in the month}}",
+      "earnedOn": "Earned on {date}",
+      "next": "Next",
+      "done": "Done"
+    },
+    "measures": {
+      "TRAININGS": {
+        "description": "Trainings with your attendance registered.",
+        "count": "{count, plural, one {# training} other {# trainings}}"
+      },
+      "WEEK_STREAK": {
+        "description": "Weeks in a row with at least one training.",
+        "count": "{count, plural, one {# week in a row} other {# weeks in a row}}"
+      },
+      "BOOKINGS_KEPT": {
+        "description": "Trainings you booked in the app and then came to.",
+        "count": "{count, plural, one {# booking kept} other {# bookings kept}}"
+      },
+      "MONTHLY_WINS": {
+        "description": "Monthly challenges won.",
+        "count": "{count, plural, one {# month won} other {# months won}}"
+      }
+    },
+    "dashboard": {
+      "title": "Badges",
+      "toClaim": "{count, plural, one {You have # new badge} other {You have # new badges}}",
+      "month": "{month}: {count} of {target} trainings",
+      "won": "{month}: challenge won",
+      "open": "Open badges"
+    },
+    "staff": {
+      "title": "Badges",
+      "subtitle": "What this trainee has earned so far.",
+      "month": "{month}: {count} of {target} trainings",
+      "won": "won",
+      "none": "No badges yet.",
+      "loadError": "Couldn't load the badges.",
+      "levels": "{name}: {level}"
     }
   }
 }

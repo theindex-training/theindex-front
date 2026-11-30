@@ -153,6 +153,16 @@ export const routes: Routes = [
         data: { roles: ['TRAINEE'] },
       },
       {
+        path: 'badges',
+        title: 'badges.title',
+        loadComponent: () =>
+          import('./pages/badges/badges.component').then(
+            (m) => m.BadgesComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['TRAINEE'] },
+      },
+      {
         path: 'records',
         title: 'nav.records',
         loadComponent: () =>

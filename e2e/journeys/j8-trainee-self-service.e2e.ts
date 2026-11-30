@@ -274,8 +274,8 @@ test.describe('J8 trainee self-service', () => {
         page.getByText(t('traineeDashboard.missingProfile')),
       ).toHaveCount(0);
       // The page loads none of the trainee's lists; only the navigation asks for the avatar (name,
-      // photo) and the bell's unread count, and the dashboard for today's and tomorrow's trainings,
-      // which need no profile id.
+      // photo) and the bell's unread count, and the dashboard for today's and tomorrow's trainings
+      // and the badges card, which need no profile id in the address.
       await expect
         .poll(() => api.calls('GET', '/api/bookings/trainings').length)
         .toBe(1);
@@ -289,7 +289,11 @@ test.describe('J8 trainee self-service', () => {
           )
           .map((request) => request.path)
           .sort(),
-      ).toEqual(['/api/bookings/gyms', '/api/bookings/trainings']);
+      ).toEqual([
+        '/api/badges/me',
+        '/api/bookings/gyms',
+        '/api/bookings/trainings',
+      ]);
     },
   );
 
@@ -308,6 +312,7 @@ test.describe('J8 trainee self-service', () => {
         t('nav.exercises'),
         t('nav.stats'),
         t('nav.records'),
+        t('nav.badges'),
       ]);
     },
   );

@@ -1,0 +1,186 @@
+p {
+  margin: 0;
+}
+
+.to-claim {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--space-4);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.to-claim__stack {
+  display: flex;
+
+  app-badge-art {
+    --badge-size: 3.5rem;
+
+    & + app-badge-art {
+      margin-inline-start: calc(-1 * var(--space-5));
+    }
+  }
+}
+
+.to-claim__text {
+  flex: 1 1 14rem;
+}
+
+.month {
+  display: flex;
+  flex-flow: row wrap;
+  gap: var(--space-5);
+  align-items: center;
+}
+
+.month__art {
+  --badge-size: 7.5rem;
+}
+
+.month__body {
+  display: grid;
+  flex: 1 1 16rem;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.month__eyebrow,
+.level__name {
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.month__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+}
+
+.month__target,
+.achievement__value {
+  font-weight: 600;
+}
+
+.month__hint {
+  font-size: var(--text-sm);
+}
+
+.bar {
+  inline-size: 100%;
+  block-size: 0.625rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+
+.bar__fill {
+  display: block;
+  block-size: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--transition-fast);
+}
+
+.achievements {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.achievement {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+.achievement__head {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+
+  app-badge-art {
+    --badge-size: 4.5rem;
+  }
+}
+
+.achievement__text {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.achievement__name {
+  margin: 0;
+  font-size: var(--text-xl);
+}
+
+.achievement__next {
+  font-size: var(--text-sm);
+}
+
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-3) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level,
+.months__item {
+  display: grid;
+  flex: none;
+  align-content: start;
+  justify-items: center;
+  gap: 2px;
+  text-align: center;
+}
+
+.level {
+  inline-size: 5rem;
+}
+
+.level__art {
+  --badge-size: 3rem;
+}
+
+.level__goal,
+.level__rarity,
+.months__result {
+  font-size: var(--text-xs);
+}
+
+.level__claim {
+  min-block-size: var(--touch-target);
+  padding-inline: var(--space-2);
+  font-size: var(--text-xs);
+}
+
+.months {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  app-badge-art {
+    --badge-size: 5rem;
+  }
+}
+
+.months__name {
+  font-weight: 600;
+}

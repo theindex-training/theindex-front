@@ -23,6 +23,16 @@ export const ENUM_VALUES = {
   saleUncoveredReason: ['BEFORE_START', 'AFTER_END', 'NO_CREDITS_LEFT'],
   benchmarkKind: ['BENCHMARK', 'LIFT'],
   scoreType: ['TIME', 'ROUNDS_REPS', 'REPS', 'LOAD'],
+  badgeMaterial: [
+    'CHALK',
+    'ROPE',
+    'RUBBER',
+    'IRON',
+    'BRONZE',
+    'SILVER',
+    'GOLD',
+    'DIAMOND',
+  ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type EnumGroup = keyof typeof ENUM_VALUES;

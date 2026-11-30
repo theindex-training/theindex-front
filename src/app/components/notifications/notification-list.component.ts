@@ -49,6 +49,7 @@ export class NotificationListComponent {
     t: (key, params) => this.language.t(key, params),
     date: (value) => this.format.date(value),
     time: (value) => this.format.time(value),
+    monthYear: (value) => this.format.monthYear(value),
   };
 
   view(notification: AppNotification): NotificationView {

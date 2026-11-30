@@ -1,0 +1,99 @@
+@use 'sass:string';
+
+:host {
+  --badge-size: 6rem;
+  --face: var(--badge-chalk-face);
+  --rim: var(--badge-chalk-rim);
+  --ink: var(--badge-chalk-ink);
+
+  position: relative;
+  display: inline-block;
+  flex: none;
+  inline-size: var(--badge-size);
+  aspect-ratio: 1000 / 1120;
+  color: var(--ink);
+  transition:
+    filter var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
+@each $m in 'chalk', 'rope', 'rubber', 'iron', 'bronze', 'silver', 'gold',
+  'diamond'
+{
+  :host([data-material='#{string.to-upper-case($m)}']) {
+    --face: var(--badge-#{$m}-face);
+    --rim: var(--badge-#{$m}-rim);
+    --ink: var(--badge-#{$m}-ink);
+  }
+}
+
+:host(.badge-art--month) {
+  --face: var(--badge-month-face);
+  --rim: var(--badge-month-rim);
+  --ink: var(--badge-month-ink);
+}
+
+:host(.badge-art--locked) {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.badge-art__img,
+.badge-art__shield {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.badge-art__rim {
+  fill: var(--rim);
+}
+
+.badge-art__face {
+  fill: var(--face);
+}
+
+.badge-art__shine {
+  fill: var(--badge-sheen);
+  opacity: 0.35;
+}
+
+.badge-art__band {
+  fill: var(--badge-month-accent);
+}
+
+.badge-art__icon {
+  --icon-size: 40%;
+
+  position: absolute;
+  inset-block-start: 24%;
+  inset-inline-start: 30%;
+  inline-size: 40%;
+}
+
+.badge-art__level,
+.badge-art__number,
+.badge-art__year {
+  position: absolute;
+  inset-inline: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.badge-art__level {
+  inset-block-start: 64%;
+  font-size: calc(var(--badge-size) * 0.18);
+}
+
+.badge-art__number {
+  inset-block-start: 26%;
+  font-size: calc(var(--badge-size) * 0.36);
+}
+
+.badge-art__year {
+  inset-block-start: 64.5%;
+  font-size: calc(var(--badge-size) * 0.1);
+  letter-spacing: var(--label-tracking);
+}

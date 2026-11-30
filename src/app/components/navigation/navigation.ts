@@ -152,9 +152,10 @@ const TRAINEE_ITEMS: NavItem[] = [
   { label: 'nav.exercises', route: '/exercises', icon: 'dumbbell' },
   { label: 'nav.stats', route: '/stats', icon: 'chart' },
   { label: 'nav.records', route: '/records', icon: 'trophy' },
+  { label: 'nav.badges', route: '/badges', icon: 'award' },
 ];
 
-/** Stats is used least, so on phones it is the one in the Account sheet. */
+/** Stats and Badges are used least, so on phones they are in the Account sheet. */
 const TRAINEE_TAB_ROUTES = ['/home', '/schedule', '/exercises', '/records'];
 
 function visibleTo(items: NavItem[], role: string | null): NavItem[] {
