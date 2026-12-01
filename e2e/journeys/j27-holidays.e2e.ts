@@ -179,20 +179,48 @@ test.describe('J27 holidays', () => {
   );
 
   test(
-    'staff get the Advent calendar too',
+    'staff get the Advent calendar at the top, with the countdown and the tree',
     { tag: '@desktop' },
     async ({ page, api, signInAs }) => {
       await page.clock.setFixedTime(DEC_5);
       await signInAs('TRAINER');
       await page.goto('/home');
-      // Below the trainings, which work comes first for.
       await expect
         .poll(() => api.calls('GET', '/api/schedules/slots').length)
         .toBe(1);
       await expect(advent(page)).toBeVisible();
-      await expect(door(page, 5)).toHaveAccessibleName(
-        t('holidays.advent.doorToday', { day: '5 December' }),
+      // Above the trainings: it is the holidays.
+      const calendarTop = (await advent(page).boundingBox())!.y;
+      const trainingsTop = (await page
+        .getByRole('heading', { name: t('dashboard.trainings.title') })
+        .boundingBox())!.y;
+      expect(calendarTop).toBeLessThan(trainingsTop);
+
+      await expect(advent(page).getByTestId('advent-countdown')).toHaveText(
+        t('holidays.advent.countdown.days', { count: 20 }),
       );
+      const tree = advent(page).getByTestId('advent-tree');
+      await expect(tree.locator('[data-day]')).toHaveCount(0);
+      await door(page, 5).click();
+      await page.getByRole('button', { name: t('common.close') }).click();
+      // The opened door hangs an ornament on the tree.
+      await expect(tree.locator('[data-day="5"]')).toHaveCount(1);
+    },
+  );
+
+  test(
+    'a snowdrift lies on the phone’s tab bar while it snows',
+    { tag: '@mobile' },
+    async ({ page, api, signInAs }) => {
+      await page.clock.setFixedTime(DEC_5);
+      await signInAs('TRAINEE');
+      traineeHome(api);
+      await page.goto('/home');
+      await expect(
+        page
+          .getByRole('navigation', { name: t('nav.mainLabel') })
+          .getByTestId('holiday-snowdrift'),
+      ).toBeVisible();
     },
   );
 
@@ -457,4 +485,97 @@ test.describe('J27 holidays', () => {
       await expect(story).toBeHidden();
     },
   );
+
+  test(
+    'Santa’s sleigh flies across once a day over Christmas',
+    { tag: '@desktop' },
+    async ({ page, api, signInAs }) => {
+      await page.clock.setFixedTime('2026-12-22T10:00:00+02:00');
+      await signInAs('TRAINEE');
+      traineeHome(api, '2026-12-22');
+      await page.goto('/home');
+      await expect(page.getByTestId('santa-sleigh')).toBeAttached({
+        timeout: 8000,
+      });
+      expect(JSON.parse((await stored(page))!)).toMatchObject({
+        sleigh: '2026-12-22',
+      });
+
+      // Back later the same day: it has flown already.
+      await page.reload();
+      await page.waitForTimeout(3500);
+      await expect(page.getByTestId('santa-sleigh')).toHaveCount(0);
+    },
+  );
+
+  test.describe('the new year', () => {
+    /** The сурвачка's wish was seen (the fixture's seeding goes by the real date). */
+    async function wishSeen(page: Page): Promise<void> {
+      await page.addInitScript(() => {
+        if (!sessionStorage.getItem('e2e-seeded-wish')) {
+          localStorage.setItem(
+            'holidays',
+            JSON.stringify({
+              season: 2026,
+              survachka: true,
+              show: '2027-01-02',
+            }),
+          );
+          sessionStorage.setItem('e2e-seeded-wish', '1');
+        }
+      });
+    }
+
+    test(
+      'the banitsa gives everyone a fortune a day',
+      { tag: ['@desktop', '@mobile'] },
+      async ({ page, api, signInAs }) => {
+        await page.clock.setFixedTime('2027-01-02T10:00:00+02:00');
+        await wishSeen(page);
+        await signInAs('TRAINEE');
+        traineeHome(api, '2027-01-02');
+        await page.goto('/home');
+
+        const banitsa = page.getByTestId('banitsa');
+        await expect(banitsa).toContainText(t('holidays.banitsa.title'));
+        await banitsa
+          .getByRole('button', { name: t('holidays.banitsa.pull') })
+          .click();
+        const fortune = banitsa.getByTestId('banitsa-fortune');
+        await expect(fortune).toBeVisible();
+        const pulled = await fortune.textContent();
+
+        // The same slip all day; no second one.
+        await page.reload();
+        await expect(fortune).toHaveText(pulled!);
+        await expect(
+          banitsa.getByRole('button', { name: t('holidays.banitsa.pull') }),
+        ).toHaveCount(0);
+      },
+    );
+
+    test(
+      'the first training booked in the new year gets champagne',
+      { tag: '@desktop' },
+      async ({ page, api, signInAs }) => {
+        await page.clock.setFixedTime('2027-01-02T10:00:00+02:00');
+        await wishSeen(page);
+        await signInAs('TRAINEE');
+        traineeHome(api, '2027-01-02');
+        await page.goto('/home');
+
+        await page
+          .getByRole('button', { name: /^Book / })
+          .filter({ visible: true })
+          .first()
+          .click();
+        await expect(page.getByTestId('holiday-celebration')).toHaveText(
+          t('holidays.celebrate.firstBookingNewYear', { year: '2027' }),
+        );
+        expect(JSON.parse((await stored(page))!)).toMatchObject({
+          cheers: true,
+        });
+      },
+    );
+  });
 });

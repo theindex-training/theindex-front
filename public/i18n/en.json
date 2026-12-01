@@ -2295,7 +2295,7 @@
     },
     "storage": {
       "heading": "Cookies and data in your browser",
-      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, and whether you switched the holiday effects off), and deletes them by itself after 10 January."
+      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, the gifts you found, the banitsa fortunes you pulled, and whether you switched the holiday effects off), and deletes them by itself after 10 January."
     },
     "rights": {
       "heading": "Your rights",
@@ -2328,7 +2328,8 @@
       "bookChristmas": "Ho-ho-ho! Santa saw that booking. Nice list, confirmed.",
       "personalBestChristmas": "New personal best! The reindeer want your program.",
       "bookNewYear": "Booked! Strong start to the new year.",
-      "personalBestNewYear": "New personal best! The new year is going to be heavy. In a good way."
+      "personalBestNewYear": "New personal best! The new year is going to be heavy. In a good way.",
+      "firstBookingNewYear": "Cheers to your first training of {year}!"
     },
     "advent": {
       "title": "Advent calendar",
@@ -2377,7 +2378,12 @@
         "d23": "Check the Schedule before the holidays and book early. Spots go fast around Christmas.",
         "d24": "Christmas Eve. Holiday fact: only the strongest train between Christmas and New Year. Everyone else is training their sofa. Be one of the strongest! Merry Christmas from all the coaches!"
       },
-      "giftHint": "Until 27 December a gift hides somewhere in the app every day. Can you find it?"
+      "giftHint": "Until 27 December a gift hides somewhere in the app every day. Can you find it?",
+      "countdown": {
+        "days": "{count, plural, one {# day} other {# days}} to Christmas",
+        "eve": "Christmas Eve: Christmas is tomorrow!",
+        "christmas": "Merry Christmas!"
+      }
     },
     "gift": {
       "label": "A gift is hiding here. Open it",
@@ -2401,7 +2407,7 @@
       "open": "The сурвачка: read its New Year wish",
       "thanks": "Thank you!",
       "custom": "On New Year’s Day, Bulgarian children tap people on the back with a сурвачка, a decorated cornel branch, wishing them health and luck.",
-      "wish": "Surva, surva, happy year,\na merry year is finally here!\n\nA loaded barbell on the rack,\na brand-new number, no looking back!\nA gym that’s full of athletes keen,\nand extra pork chops in between,\n\nNew personal records, one by one,\nand coaches proud of what you’ve done,\na little less around the belly,\nmore strength on the bar, legs not jelly!\n\nLots of squats, all deep and low,\nmuscles big and broad to show,\nburpees done without complaining,\nno excuses, just more training!\n\nHale and hearty all year through,\ntill next year, and amen to you!"
+      "wish": "Surva, surva, happy year,\na merry year is finally here!\n\nA loaded barbell on the rack,\na brand-new number, no looking back!\nA gym that’s full of athletes keen,\nand extra pork chops in between,\n\nNew personal records, one by one,\nand coaches proud of what you’ve done,\na little less around the belly,\nmore strength on the bar, legs not jelly!\n\nLots of squats, all deep and low,\nmuscles big and broad to show,\nburpees with no excuses, ever,\ntraining with regrets? Never!\n\nHale and hearty all year through,\ntill next year, and amen to you!"
     },
     "yearInReview": {
       "card": {
@@ -2465,6 +2471,49 @@
         "kicker": "My {year} at The Index",
         "saved": "The picture is in your downloads.",
         "error": "Couldn’t make the picture. Try again."
+      }
+    },
+    "banitsa": {
+      "title": "Banitsa with fortunes",
+      "intro": "A New Year’s banitsa with a fortune for everyone, as tradition says. Pull yours: one a day until 6 January.",
+      "pull": "Pull a fortune",
+      "yours": "Your fortune for today",
+      "tomorrow": "Come back tomorrow for another piece.",
+      "luck": {
+        "health": "Health",
+        "strength": "Strength",
+        "love": "Love",
+        "road": "The road",
+        "money": "Money",
+        "success": "Success",
+        "friendship": "Friendship",
+        "patience": "Patience"
+      },
+      "fortunes": {
+        "f1": "Your joints will thank you for every warm-up this year.",
+        "f2": "A new personal best is waiting for you before spring.",
+        "f3": "You’ll fall in love with burpees. Well, almost.",
+        "f4": "Your road leads to the gym, at least three times a week.",
+        "f5": "You’ll save a fortune on excuses.",
+        "f6": "This is the year of your first muscle-up.",
+        "f7": "Your training partner will push you to one more round. Every time.",
+        "f8": "Your double-unders will finally stop hitting your calves.",
+        "f9": "Eight hours of sleep and a full water bottle: the cheapest supplements of the year.",
+        "f10": "The bar will feel lighter. The plates won’t, but the bar will.",
+        "f11": "Your name will climb the leaderboard. Log your results!",
+        "f12": "A long road awaits you: 5 km on the rower.",
+        "f13": "Your subscription will never run out on you by surprise. Home always shows what’s left.",
+        "f14": "Someone at the gym admires your technique. Probably the coach.",
+        "f15": "“Mobility” will become your favourite word. Not today, but soon.",
+        "f16": "Your deadlift will go up. So will your appetite.",
+        "f17": "You’ll make a new friend in the 7:00 class.",
+        "f18": "The Fran you dread will become the Fran you beat.",
+        "f19": "Every rep counts this year. Especially the last one.",
+        "f20": "Your road ends at the chalk bucket. And starts there too.",
+        "f21": "Your best investment this year: a good pair of lifting shoes.",
+        "f22": "Your back will stay straight, on the deadlift and at your desk.",
+        "f23": "You’ll love the bell at the end of an AMRAP more than ever.",
+        "f24": "Pull-ups: at least one more than last year."
       }
     }
   },

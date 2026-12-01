@@ -1,0 +1,62 @@
+@if (flying()) {
+  <svg
+    class="sleigh"
+    viewBox="0 0 260 90"
+    role="presentation"
+    focusable="false"
+    data-testid="santa-sleigh"
+    (animationend)="landed()"
+  >
+    <g class="sleigh__trail">
+      <circle cx="4" cy="70" r="1.6" />
+      <circle cx="12" cy="64" r="1.2" />
+      <circle cx="2" cy="58" r="1" />
+    </g>
+    <!-- The reins, Santa's arm holding them. -->
+    <path class="sleigh__rein" d="M66 36 96 46 165 48M96 46l124-3" />
+    <!-- The sack of gifts, the sleigh and its runner. -->
+    <ellipse class="sleigh__sack" cx="30" cy="38" rx="12" ry="13" />
+    <!-- Santa. -->
+    <ellipse class="sleigh__coat" cx="62" cy="38" rx="10" ry="12" />
+    <circle class="sleigh__face" cx="66" cy="22" r="6" />
+    <path class="sleigh__beard" d="M60 23q6 12 12 0q-6 3-12 0Z" />
+    <path class="sleigh__coat" d="M59 18h14l4-11Z" />
+    <path class="sleigh__trim" d="M58 17h16v3H58Z" />
+    <circle class="sleigh__trim" cx="77" cy="7" r="2.4" />
+    <path
+      class="sleigh__body"
+      d="M18 68h72q8 0 6-10l-4-18-32 4-20-8-18 2q-6 14-4 30Z"
+    />
+    <path class="sleigh__runner" d="M10 74h84q10 0 10-10" />
+    <!-- The reindeer: the near one carries a barbell on its antlers, the lead one has a red nose. -->
+    @for (deer of reindeer; track deer.x) {
+      <g
+        class="deer"
+        [attr.transform]="'translate(' + deer.x + ' ' + deer.y + ')'"
+      >
+        <path
+          class="deer__legs"
+          d="M10 4l6 12M6 4l2 13M-12 4l-7 11M-8 4l-2 13"
+        />
+        <ellipse class="deer__body" rx="16" ry="7" />
+        <path class="deer__body" d="M10-3 18-12l4 2-8 11Z" />
+        <ellipse class="deer__body" cx="23" cy="-12" rx="6" ry="4" />
+        <path class="deer__antlers" d="M20-15l-3-9m2 4-5-2m8-2 1-9m0 5 4-3" />
+        <circle
+          class="deer__nose"
+          [class.deer__nose--red]="deer.lead"
+          cx="29"
+          cy="-12"
+          r="2"
+        />
+        @if (!deer.lead) {
+          <g class="deer__barbell">
+            <path d="M6-27h28" />
+            <rect x="6" y="-32" width="3.5" height="10" rx="1" />
+            <rect x="30.5" y="-32" width="3.5" height="10" rx="1" />
+          </g>
+        }
+      </g>
+    }
+  </svg>
+}

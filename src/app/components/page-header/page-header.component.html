@@ -8,7 +8,9 @@
     }
     <div class="page-header__title-row">
       <h1 class="page-header__title">
-        <span class="page-header__title-text">{{ title }}</span>
+        <span class="page-header__title-text" [attr.data-snow]="title">{{
+          title
+        }}</span>
       </h1>
       <app-holiday-gift />
     </div>

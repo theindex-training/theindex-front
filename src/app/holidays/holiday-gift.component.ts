@@ -101,15 +101,12 @@ export class HolidayGiftComponent {
     this.dialog()?.nativeElement.close();
   }
 
-  /** The dialog closed (its button, Escape or the backdrop): the gift is gone. */
+  /**
+   * The dialog closed (its button, or Escape for keyboards; a click outside doesn't close it, so
+   * the greeting gets read): the gift is gone.
+   */
   handleClose(): void {
     this.opening.set(false);
-  }
-
-  handleDialogClick(event: MouseEvent): void {
-    if (event.target === this.dialog()?.nativeElement) {
-      this.close();
-    }
   }
 
   private showDialog(): void {

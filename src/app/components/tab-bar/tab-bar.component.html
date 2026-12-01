@@ -1,4 +1,5 @@
 <nav class="tab-bar" [attr.aria-label]="'nav.mainLabel' | transloco">
+  <app-holiday-snowdrift class="tab-bar__drift" />
   <ul class="tab-bar__list">
     @for (tab of tabs; track tab.route) {
       <li>

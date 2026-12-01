@@ -48,7 +48,11 @@
   --apple-tile-text: #1d1d1f;
   // The holidays' snow (December): the caps on page titles and the falling flakes (decorative).
   --snow-fill: #ffffff;
-  --snow-edge: #a9b6c3;
+  --snow-edge: #8d9aa8;
+  // The falling flakes: a touch of blue-grey and a darker rim, so they show on white cards too.
+  --snow-flake: #dbe4ee;
+  --snow-flake-edge: #7b8a9b;
+  --frost: #8fb0cf;
   // Christmas (decorative): the hat on the logo, the lights and the confetti. The same in both
   // themes, like the nav shell they mostly sit on.
   --holiday-red: #d93a2f;
@@ -143,6 +147,9 @@
   --apple-tile-text: #1d1d1f;
   --snow-fill: #eef1f4;
   --snow-edge: #7d8a97;
+  --snow-flake: #eef1f4;
+  --snow-flake-edge: #5f6b77;
+  --frost: #a9c4dd;
   --holiday-red: #d93a2f;
   --holiday-red-dark: #9e1b13;
   --holiday-green: #2f8f57;
@@ -1155,4 +1162,26 @@ a.record__title:hover {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+// The holidays' frost (December, while it snows): ice ferns creeping in from two corners of the
+// dashboard cards marked `.holiday-frost`, thicker as the snow deepens. Decorative; the pattern is
+// a static file, fetched only in December.
+html[data-holiday-snow] .holiday-frost {
+  position: relative;
+}
+
+html[data-holiday-snow] .holiday-frost::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--frost);
+  opacity: calc(0.35 + 0.4 * var(--holiday-snow-depth, 0));
+  mask:
+    url('/holidays/frost-top-left.svg') top left /
+      calc(3rem + 3rem * var(--holiday-snow-depth, 0)) no-repeat,
+    url('/holidays/frost-bottom-right.svg') bottom right /
+      calc(2.5rem + 2.5rem * var(--holiday-snow-depth, 0)) no-repeat;
+  pointer-events: none;
 }

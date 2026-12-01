@@ -1,4 +1,9 @@
-import { holidayState, parseDayKey, sofiaDayKey } from './holiday-calendar';
+import {
+  christmasCountdown,
+  holidayState,
+  parseDayKey,
+  sofiaDayKey,
+} from './holiday-calendar';
 
 describe('holidayState', () => {
   it('is off outside Dec 1 – Jan 10', () => {
@@ -104,5 +109,47 @@ describe('parseDayKey', () => {
     expect(parseDayKey('2026-02-30')).toBeNull();
     expect(parseDayKey('24.12.2026')).toBeNull();
     expect(parseDayKey(null)).toBeNull();
+  });
+});
+
+describe('christmasCountdown', () => {
+  it('counts the days to Christmas through Advent, then names the eve and the day', () => {
+    expect(christmasCountdown('2026-12-01')).toEqual({
+      kind: 'days',
+      count: 24,
+    });
+    expect(christmasCountdown('2026-12-23')).toEqual({
+      kind: 'days',
+      count: 2,
+    });
+    expect(christmasCountdown('2026-12-24')).toEqual({ kind: 'eve' });
+    expect(christmasCountdown('2026-12-25')).toEqual({ kind: 'christmas' });
+  });
+
+  it('says nothing after Christmas or outside December', () => {
+    expect(christmasCountdown('2026-12-26')).toBeNull();
+    expect(christmasCountdown('2026-11-30')).toBeNull();
+    expect(christmasCountdown('2027-01-01')).toBeNull();
+  });
+});
+
+describe('the January windows', () => {
+  it('bakes the banitsa Jan 1 – 6 and counts January to Jan 10', () => {
+    expect(holidayState('2026-12-31')).toMatchObject({
+      banitsa: false,
+      january: false,
+    });
+    expect(holidayState('2027-01-01')).toMatchObject({
+      banitsa: true,
+      january: true,
+    });
+    expect(holidayState('2027-01-07')).toMatchObject({
+      banitsa: false,
+      january: true,
+    });
+    expect(holidayState('2027-01-11')).toMatchObject({
+      banitsa: false,
+      january: false,
+    });
   });
 });

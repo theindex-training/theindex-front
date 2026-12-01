@@ -1,4 +1,3 @@
-<!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a click on the backdrop closes it; keyboard users have Escape and the button -->
 <dialog
   #dialog
   class="survachka-dialog"
@@ -6,7 +5,6 @@
   aria-describedby="survachka-wish"
   data-testid="survachka-dialog"
   (close)="handleClose()"
-  (click)="handleDialogClick($event)"
 >
   <div class="survachka-dialog__scene" aria-hidden="true">
     <img

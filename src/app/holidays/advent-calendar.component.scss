@@ -16,13 +16,35 @@
 }
 
 .advent__count,
+.advent__countdown,
 .advent__intro,
 .advent__hint {
   margin: 0;
 }
 
+.advent__countdown {
+  color: var(--accent-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
 .advent__hint:empty {
   display: none;
+}
+
+// The tree above the doors on phones, beside them from 768px.
+.advent__body {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.advent__tree {
+  justify-self: center;
+  width: 7rem;
+  height: 9.5rem;
 }
 
 // Phones: 5 columns, 24 is double at the end of the 5th row. From 768px: 9 columns × 3 rows,
@@ -136,6 +158,17 @@
 }
 
 @media (min-width: 768px) {
+  .advent__body {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .advent__tree {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
   .advent__grid {
     grid-template-columns: repeat(9, minmax(0, 1fr));
   }
