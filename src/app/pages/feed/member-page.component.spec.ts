@@ -119,6 +119,28 @@ describe('MemberPageComponent', () => {
     expect(page.query('[data-testid="feed-post-post-joined"]')).not.toBeNull();
   });
 
+  it('a pending "Show more" is dropped when another member\u2019s page opens (Codex review)', async () => {
+    await open(ana(), 'next-1');
+    Array.from(page.root().querySelectorAll('button'))
+      .find((b) => b.textContent?.trim() === 'Show more')!
+      .click();
+    const pending = http.expectOne(
+      `/api/feed?member=account-ana&before=next-1&limit=${FEED_PAGE_SIZE}`,
+    );
+
+    await harness.navigateByUrl('/members/account-boris', MemberPageComponent);
+    expect(pending.cancelled).toBe(true);
+    http
+      .expectOne('/api/members/account-boris')
+      .flush(ana({ member: member('Boris') }));
+    http
+      .expectOne(`/api/feed?member=account-boris&limit=${FEED_PAGE_SIZE}`)
+      .flush({ posts: [joinedPost()], nextCursor: null });
+    await page.settle();
+    expect(page.query('[data-testid="feed-post-post-record"]')).toBeNull();
+    expect(page.query('[data-testid="feed-post-post-joined"]')).not.toBeNull();
+  });
+
   it('one’s own page links to what one shares', async () => {
     await open(ana({ isMe: true, trainings: null, personalBests: null }));
     expect(page.query('[data-testid="member-shares-nothing"]')).toBeNull();

@@ -114,6 +114,26 @@ describe('FeedListComponent', () => {
     expect(button('2 reactions: see who')).toBeDefined();
   });
 
+  it('one reaction change at a time per post: a second tap waits for the first (Codex review)', async () => {
+    await render([recordPost()]);
+    button('👍 Like')!.click();
+    await page.settle();
+    expect(button('👍 Like')!.disabled).toBe(true);
+    button('👍 Like')!.click();
+    const [put] = http.match('/api/feed/posts/post-record/reaction');
+    expect(http.match('/api/feed/posts/post-record/reaction')).toEqual([]);
+    put.flush(
+      summary({
+        counts: { ...noReactions().counts, LIKE: 1 },
+        total: 1,
+        top: ['LIKE'],
+        mine: 'LIKE',
+      }),
+    );
+    await page.settle();
+    expect(button('👍 Like')!.disabled).toBe(false);
+  });
+
   it('the picker gives another reaction; a refused one is set back and says so', async () => {
     await render([recordPost()]);
     button('Choose a reaction')!.click();

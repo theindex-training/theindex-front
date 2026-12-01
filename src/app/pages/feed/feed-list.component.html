@@ -15,7 +15,7 @@
         [post]="post"
         [myAccountId]="myAccountId"
         [detail]="detail"
-        [busy]="busyId === post.id"
+        [busy]="busyId === post.id || reacting.has(post.id)"
         (hide)="hide($event)"
         (show)="show($event)"
         (remove)="remove($event)"

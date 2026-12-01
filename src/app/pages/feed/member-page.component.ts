@@ -73,6 +73,8 @@ export class MemberPageComponent implements OnInit {
   errorMessage: UiMessage | null = null;
   moreError: UiMessage | null = null;
   private request?: Subscription;
+  /** A pending "Show more": dropped when another member's page opens (the page is reused). */
+  private more?: Subscription;
 
   ngOnInit(): void {
     this.route.paramMap
@@ -85,6 +87,9 @@ export class MemberPageComponent implements OnInit {
 
   load(): void {
     this.request?.unsubscribe();
+    this.more?.unsubscribe();
+    this.loadingMore = false;
+    this.moreError = null;
     this.loading = true;
     this.errorMessage = null;
     this.cdr.detectChanges();
@@ -112,7 +117,7 @@ export class MemberPageComponent implements OnInit {
     this.loadingMore = true;
     this.moreError = null;
     this.cdr.detectChanges();
-    this.feed
+    this.more = this.feed
       .memberPosts(this.accountId, this.nextCursor, FEED_PAGE_SIZE)
       .subscribe({
         next: (page) => {

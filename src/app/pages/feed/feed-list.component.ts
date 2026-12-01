@@ -65,12 +65,16 @@ export class FeedListComponent {
 
   readonly emoji = REACTION_EMOJI;
   busyId: string | null = null;
+  /** Posts whose reaction is being saved: one change at a time, so answers can't cross. */
+  readonly reacting = new Set<string>();
   actionError: UiMessage | null = null;
   actionNotice: UiMessage | null = null;
   who: FeedReaction[] | null = null;
   whoError: UiMessage | null = null;
 
   react(post: FeedPost, type: ReactionType | null): void {
+    if (this.reacting.has(post.id)) return;
+    this.reacting.add(post.id);
     const before = post.reactions;
     this.replace({ ...post, reactions: withMyReaction(before, type) });
     this.clearMessages();
@@ -78,8 +82,12 @@ export class FeedListComponent {
       ? this.feed.react(post.id, type)
       : this.feed.unreact(post.id);
     request.subscribe({
-      next: (reactions) => this.patch(post.id, { reactions }),
+      next: (reactions) => {
+        this.reacting.delete(post.id);
+        this.patch(post.id, { reactions });
+      },
       error: (error: unknown) => {
+        this.reacting.delete(post.id);
         this.patch(post.id, { reactions: before });
         this.failed(error);
       },
