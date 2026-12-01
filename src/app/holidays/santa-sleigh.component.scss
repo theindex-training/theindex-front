@@ -1,0 +1,110 @@
+// Across the top of the window, over the pages (as the snow), under modal dialogs.
+:host {
+  position: fixed;
+  top: 0.5rem;
+  left: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.sleigh {
+  display: block;
+  width: clamp(10rem, 22vw, 16rem);
+  overflow: visible;
+  animation: sleigh-fly 10s linear both;
+}
+
+// Left to right, rising and dipping a little as it goes.
+@keyframes sleigh-fly {
+  from {
+    transform: translate(-20rem, 2rem) rotate(-4deg);
+  }
+
+  25% {
+    transform: translate(20vw, 0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translate(48vw, 1.5rem) rotate(2deg);
+  }
+
+  75% {
+    transform: translate(76vw, -0.5rem) rotate(-3deg);
+  }
+
+  to {
+    transform: translate(calc(100vw + 4rem), -2rem) rotate(-6deg);
+  }
+}
+
+.sleigh__trail {
+  fill: var(--holiday-gold);
+}
+
+.sleigh__rein {
+  fill: none;
+  stroke: var(--holiday-gold);
+  stroke-width: 1.4;
+}
+
+.sleigh__sack {
+  fill: var(--holiday-green);
+}
+
+.sleigh__body {
+  fill: var(--holiday-red-dark);
+  stroke: var(--holiday-gold);
+  stroke-width: 1.2;
+}
+
+.sleigh__coat {
+  fill: var(--holiday-red);
+}
+
+.sleigh__runner {
+  fill: none;
+  stroke: var(--holiday-gold);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.sleigh__face {
+  fill: var(--survachka-popcorn);
+}
+
+.sleigh__beard,
+.sleigh__trim {
+  fill: var(--snow-fill);
+  stroke: var(--snow-edge);
+  stroke-width: 0.6;
+}
+
+.deer__body {
+  fill: var(--survachka-wood);
+}
+
+.deer__legs,
+.deer__antlers {
+  fill: none;
+  stroke: var(--survachka-wood);
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.deer__antlers {
+  stroke-width: 1.8;
+}
+
+.deer__nose {
+  fill: var(--survachka-wood);
+}
+
+.deer__nose--red {
+  fill: var(--holiday-red);
+}
+
+.deer__barbell {
+  fill: var(--holiday-red-dark);
+  stroke: var(--holiday-gold);
+  stroke-width: 1.6;
+}

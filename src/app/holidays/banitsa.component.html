@@ -1,0 +1,67 @@
+@if (holidays.state().banitsa) {
+  <section
+    class="banitsa panel holiday-frost"
+    aria-labelledby="banitsa-title"
+    data-testid="banitsa"
+  >
+    <svg
+      class="banitsa__art"
+      [class.is-pulled]="!!fortune()"
+      [class.is-pulling]="pulledNow()"
+      viewBox="0 0 120 100"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <!-- The slip of paper, tucked in until it is pulled. -->
+      <g class="banitsa__slip">
+        <rect x="64" y="22" width="14" height="34" rx="1.5" />
+        <path d="M67 28h8M67 33h8M67 38h6" />
+      </g>
+      <!-- The round tray and the coiled pastry, golden from the oven. -->
+      <ellipse class="banitsa__tray" cx="60" cy="66" rx="56" ry="28" />
+      <ellipse class="banitsa__pastry" cx="60" cy="62" rx="48" ry="22" />
+      <path
+        class="banitsa__coil"
+        d="M60 62c4 0 6-3 3-5-4-3-12 0-11 5 1 7 16 8 21 2 6-7-4-16-17-15-15 1-23 13-14 22 10 10 33 8 41-3 8-11-1-25-21-27-21-2-38 10-35 24 3 15 31 21 49 13"
+      />
+    </svg>
+
+    <div class="banitsa__text">
+      <h2 class="panel__title" id="banitsa-title">
+        {{ 'holidays.banitsa.title' | transloco }}
+      </h2>
+      <div aria-live="polite">
+        @if (fortune(); as fortune) {
+          <p class="banitsa__yours text-muted">
+            {{ 'holidays.banitsa.yours' | transloco }}
+          </p>
+          <p
+            class="banitsa__fortune"
+            [class.is-new]="pulledNow()"
+            data-testid="banitsa-fortune"
+          >
+            <strong class="banitsa__luck">{{
+              luckLabels[fortune.luck] | transloco
+            }}</strong>
+            {{ fortune.text | transloco }}
+          </p>
+          <p class="banitsa__note text-muted">
+            {{ 'holidays.banitsa.tomorrow' | transloco }}
+          </p>
+        } @else {
+          <p class="banitsa__intro text-muted">
+            {{ 'holidays.banitsa.intro' | transloco }}
+          </p>
+          <button
+            class="btn btn--primary"
+            type="button"
+            data-testid="banitsa-pull"
+            (click)="pull()"
+          >
+            {{ 'holidays.banitsa.pull' | transloco }}
+          </button>
+        }
+      </div>
+    </div>
+  </section>
+}

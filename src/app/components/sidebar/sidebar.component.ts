@@ -1,3 +1,4 @@
+import { HolidaySnowdriftComponent } from '../../holidays/holiday-snowdrift.component';
 import {
   Component,
   EventEmitter,
@@ -22,6 +23,7 @@ import { UserBlockComponent } from '../user-block/user-block.component';
   selector: 'app-sidebar',
   standalone: true,
   imports: [
+    HolidaySnowdriftComponent,
     NgTemplateOutlet,
     RouterLink,
     TranslocoPipe,

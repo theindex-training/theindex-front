@@ -137,6 +137,69 @@ export class Snowfall {
     this.kick();
   }
 
+  /**
+   * A champagne bottle opened at (x, y): the cork shoots up spinning in a spray of fizz, then three
+   * fireworks burst above it.
+   */
+  champagne(x: number, y: number): void {
+    if (this.view.document.hidden) {
+      return;
+    }
+    this.readColors();
+    const style = this.view.getComputedStyle(
+      this.view.document.documentElement,
+    );
+    const cork = style.getPropertyValue('--survachka-wood').trim();
+    const fizz = [
+      style.getPropertyValue('--holiday-gold').trim(),
+      this.fill,
+    ].filter(Boolean);
+    if (cork) {
+      this.particles.push({
+        x,
+        y,
+        vx: (Math.random() - 0.5) * 2,
+        vy: -15,
+        r: 7,
+        life: 110,
+        max: 110,
+        color: cork,
+        turn: 0,
+        spin: 0.35,
+      });
+    }
+    for (let i = 0; i < 110 && fizz.length; i++) {
+      const angle = -Math.PI / 2 + (Math.random() - 0.5) * 0.7;
+      const speed = 6 + Math.random() * 8;
+      const max = 45 + Math.random() * 35;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        r: 1.6 + Math.random() * 1.6,
+        life: max,
+        max,
+        color: fizz[i % fizz.length],
+        turn: Math.random() * Math.PI,
+        spin: (Math.random() - 0.5) * 0.4,
+      });
+    }
+    this.kick();
+    [550, 950, 1350].forEach((delay, index) =>
+      this.timers.push(
+        setTimeout(
+          () =>
+            this.fireworks(
+              x + (index - 1) * this.width * 0.18,
+              Math.max(80, y - 260 - Math.random() * 140),
+            ),
+          delay,
+        ),
+      ),
+    );
+  }
+
   /** A rocket from the bottom of the window at x, bursting `top` pixels from the top. */
   rocket(x: number, top: number): void {
     // Nothing runs while the tab is hidden: a rocket queued then would wait and burst with the

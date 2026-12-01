@@ -1,0 +1,117 @@
+:host {
+  display: block;
+}
+
+.banitsa {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+
+  @media (min-width: 768px) {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.banitsa__art {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.banitsa__tray {
+  fill: var(--border-strong);
+}
+
+.banitsa__pastry {
+  fill: var(--holiday-gold);
+}
+
+.banitsa__coil {
+  fill: none;
+  stroke: var(--survachka-wood);
+  stroke-linecap: round;
+  stroke-width: 2.2;
+  opacity: 0.7;
+}
+
+.banitsa__slip rect {
+  fill: var(--survachka-popcorn);
+  stroke: var(--survachka-wood);
+  stroke-width: 0.8;
+}
+
+.banitsa__slip path {
+  stroke: var(--holiday-red);
+  stroke-width: 1.2;
+}
+
+// Pulled: the slip stands out of the pastry (sliding up when pulled just now).
+.banitsa__slip {
+  transform: translateY(14px);
+}
+
+.is-pulled .banitsa__slip {
+  transform: translateY(-6px) rotate(8deg);
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.is-pulling .banitsa__slip {
+  animation: slip-out 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+@keyframes slip-out {
+  from {
+    transform: translateY(14px);
+  }
+}
+
+.banitsa__text {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.banitsa__intro,
+.banitsa__yours,
+.banitsa__note,
+.banitsa__fortune {
+  margin: 0;
+}
+
+.banitsa__intro {
+  margin-bottom: var(--space-2);
+}
+
+.banitsa__fortune {
+  font-size: var(--text-lg);
+}
+
+.banitsa__fortune.is-new {
+  animation: fortune-in 0.6s ease 0.3s both;
+}
+
+@keyframes fortune-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+.banitsa__luck {
+  display: block;
+  color: var(--accent-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-pulling .banitsa__slip,
+  .banitsa__fortune.is-new {
+    animation: none;
+  }
+}

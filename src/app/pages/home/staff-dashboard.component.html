@@ -4,6 +4,10 @@
     [subtitle]="'dashboard.subtitle' | transloco"
   />
 
+  <app-banitsa />
+
+  <app-advent-calendar />
+
   @if (isAdmin && (waitingAccounts || finalizable)) {
     <section aria-labelledby="dashboard-attention-title">
       <h2 class="visually-hidden" id="dashboard-attention-title">
@@ -100,7 +104,7 @@
           </h3>
           @if (day.trainings.length) {
             <ul
-              class="trainings"
+              class="trainings holiday-frost"
               [attr.aria-label]="
                 'schedules.days.trainingsOf'
                   | transloco: { day: dayLabel(day.date) }
@@ -227,13 +231,11 @@
     }
   </section>
 
-  <app-advent-calendar />
-
   <nav
     class="shortcuts"
     [attr.aria-label]="'dashboard.shortcuts.label' | transloco"
   >
-    <a class="shortcut" routerLink="/workouts/schedule">
+    <a class="shortcut holiday-frost" routerLink="/workouts/schedule">
       <span class="shortcut__icon"><app-icon name="calendar" /></span>
       <span class="shortcut__text">
         <span class="shortcut__title">{{ 'nav.schedule' | transloco }}</span>
@@ -242,7 +244,7 @@
         }}</span>
       </span>
     </a>
-    <a class="shortcut" routerLink="/renewals">
+    <a class="shortcut holiday-frost" routerLink="/renewals">
       <span class="shortcut__icon"><app-icon name="renew" /></span>
       <span class="shortcut__text">
         <span class="shortcut__title">{{ 'nav.renewals' | transloco }}</span>
@@ -260,7 +262,7 @@
         }
       </span>
     </a>
-    <a class="shortcut" routerLink="/attendance/new">
+    <a class="shortcut holiday-frost" routerLink="/attendance/new">
       <span class="shortcut__icon"><app-icon name="check" /></span>
       <span class="shortcut__text">
         <span class="shortcut__title">{{
@@ -271,7 +273,7 @@
         }}</span>
       </span>
     </a>
-    <a class="shortcut" routerLink="/settlements">
+    <a class="shortcut holiday-frost" routerLink="/settlements">
       <span class="shortcut__icon"><app-icon name="wallet" /></span>
       <span class="shortcut__text">
         <span class="shortcut__title">{{ 'nav.settlements' | transloco }}</span>

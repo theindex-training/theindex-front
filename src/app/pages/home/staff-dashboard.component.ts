@@ -46,6 +46,7 @@ import {
   trainingStatus,
 } from './staff-dashboard';
 import { AdventCalendarComponent } from '../../holidays/advent-calendar.component';
+import { BanitsaComponent } from '../../holidays/banitsa.component';
 
 /**
  * The staff's dashboard (`/home`, ADMIN and TRAINER): today's and tomorrow's trainings of every
@@ -67,6 +68,7 @@ import { AdventCalendarComponent } from '../../holidays/advent-calendar.componen
     SegmentedControlComponent,
     SkeletonListComponent,
     AdventCalendarComponent,
+    BanitsaComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './staff-dashboard.component.html',

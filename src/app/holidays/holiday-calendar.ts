@@ -34,6 +34,10 @@ export interface HolidayState {
   newYear: boolean;
   /** Jan 1 – Jan 6. */
   survachka: boolean;
+  /** Jan 1 – Jan 6: the banitsa with fortunes on the dashboards. */
+  banitsa: boolean;
+  /** Jan 1 – Jan 10: the new year has begun (the first booking of it gets a toast). */
+  january: boolean;
   /** How much snow lies on the headings, 0–1: it builds up to Christmas Eve and melts by Jan 7. */
   snowDepth: number;
 }
@@ -48,6 +52,8 @@ const NONE: HolidayState = {
   yearInReview: false,
   newYear: false,
   survachka: false,
+  banitsa: false,
+  january: false,
   snowDepth: 0,
 };
 
@@ -106,10 +112,32 @@ export function holidayState(dayKey: string): HolidayState {
     yearInReview: (inDecember && day >= 27) || january(10),
     newYear: (inDecember && day === 31) || january(2),
     survachka: january(6),
+    banitsa: january(6),
+    january: inEarlyJanuary,
     snowDepth: inDecember
       ? Math.min(day, 24) / 24
       : january(6)
         ? (7 - day) / 7
         : 0,
   };
+}
+
+/** What the Advent calendar says about Christmas (Dec 25) on a day: days to go, its eve, the day. */
+export type ChristmasCountdown =
+  { kind: 'days'; count: number } | { kind: 'eve' } | { kind: 'christmas' };
+
+/** Dec 1 – 23: the days left to Christmas; Dec 24: its eve; Dec 25: Christmas; else nothing. */
+export function christmasCountdown(dayKey: string): ChristmasCountdown | null {
+  const match = DAY_KEY.exec(dayKey);
+  if (!match || Number(match[2]) !== 12) {
+    return null;
+  }
+  const day = Number(match[3]);
+  if (day < 24) {
+    return { kind: 'days', count: 25 - day };
+  }
+  if (day === 24) {
+    return { kind: 'eve' };
+  }
+  return day === 25 ? { kind: 'christmas' } : null;
 }

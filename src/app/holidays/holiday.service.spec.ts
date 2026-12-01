@@ -296,4 +296,107 @@ describe('HolidayService', () => {
       );
     });
   });
+
+  describe('Santa’s sleigh', () => {
+    it('flies once a day over Christmas, remembered for the day', () => {
+      const service = serviceOn('2026-12-22T10:00:00+02:00');
+      expect(service.takeSleighFlight()).toBe(true);
+      expect(service.takeSleighFlight()).toBe(false);
+      expect(stored()).toEqual({ season: 2026, sleigh: '2026-12-22' });
+
+      TestBed.resetTestingModule();
+      expect(serviceOn('2026-12-23T10:00:00+02:00').takeSleighFlight()).toBe(
+        true,
+      );
+    });
+
+    it('doesn’t fly before Dec 20, after Dec 27 or with the effects off', () => {
+      expect(serviceOn('2026-12-19T10:00:00+02:00').takeSleighFlight()).toBe(
+        false,
+      );
+      TestBed.resetTestingModule();
+      expect(serviceOn('2026-12-28T10:00:00+02:00').takeSleighFlight()).toBe(
+        false,
+      );
+      TestBed.resetTestingModule();
+      localStorage.clear();
+      const off = serviceOn('2026-12-22T10:00:00+02:00');
+      off.setEffects(false);
+      expect(off.takeSleighFlight()).toBe(false);
+    });
+  });
+
+  describe('the banitsa with fortunes (Jan 1 – 6)', () => {
+    it('pulls one fortune a day and keeps it for the day', () => {
+      const service = serviceOn('2027-01-02T10:00:00+02:00');
+      expect(service.todaysFortune()).toBeNull();
+      expect(service.drawFortune(0.5)).toBe(12);
+      expect(service.todaysFortune()).toBe(12);
+      // Pulling again today gives the same slip.
+      expect(service.drawFortune(0)).toBe(12);
+      expect(stored()).toEqual({
+        season: 2026,
+        fortunes: [12],
+        fortune: { day: '2027-01-02', index: 12 },
+      });
+    });
+
+    it('brings a new fortune the next day, never one drawn before', () => {
+      localStorage.setItem(
+        HOLIDAY_STORAGE_KEY,
+        JSON.stringify({
+          season: 2026,
+          fortunes: [0, 1],
+          fortune: { day: '2027-01-02', index: 1 },
+        }),
+      );
+      const service = serviceOn('2027-01-03T10:00:00+02:00');
+      expect(service.todaysFortune()).toBeNull();
+      expect(service.drawFortune(0)).toBe(2);
+      expect(stored()).toMatchObject({ fortunes: [0, 1, 2] });
+    });
+
+    it('is out of the oven only Jan 1 – 6, effects on or off', () => {
+      expect(serviceOn('2026-12-31T20:00:00+02:00').drawFortune(0)).toBeNull();
+      TestBed.resetTestingModule();
+      expect(serviceOn('2027-01-07T10:00:00+02:00').drawFortune(0)).toBeNull();
+      TestBed.resetTestingModule();
+      localStorage.setItem(
+        HOLIDAY_STORAGE_KEY,
+        JSON.stringify({ season: 2026, effects: false }),
+      );
+      expect(serviceOn('2027-01-06T10:00:00+02:00').drawFortune(0)).toBe(0);
+    });
+  });
+
+  describe('the first training booked in the new year', () => {
+    it('gets champagne once, then the usual lines', () => {
+      const service = serviceOn('2027-01-02T10:00:00+02:00');
+      service.celebrate('personalBest');
+      expect(service.celebration()?.burst).toBe('fireworks');
+
+      service.celebrate('book');
+      expect(service.celebration()).toEqual({
+        id: 2,
+        key: 'holidays.celebrate.firstBookingNewYear',
+        params: { year: '2027' },
+        burst: 'champagne',
+      });
+      expect(stored()).toEqual({ season: 2026, cheers: true });
+
+      service.celebrate('book');
+      expect(service.celebration()).toEqual({
+        id: 3,
+        key: 'holidays.celebrate.bookNewYear',
+        burst: 'fireworks',
+      });
+    });
+
+    it('waits for January: a booking on New Year’s Eve gets the usual line', () => {
+      const service = serviceOn('2026-12-31T20:00:00+02:00');
+      service.celebrate('book');
+      expect(service.celebration()?.key).toBe('holidays.celebrate.bookNewYear');
+      expect(stored()).toBeNull();
+    });
+  });
 });

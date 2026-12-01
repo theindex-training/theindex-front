@@ -167,4 +167,65 @@ describe('AdventCalendarComponent', () => {
       (fixture.nativeElement as HTMLElement).querySelector('.is-today'),
     ).toBeNull();
   });
+
+  describe('the tree and the countdown', () => {
+    const ornaments = (fixture: ComponentFixture<unknown>) =>
+      Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+          '[data-testid="advent-tree"] [data-day]',
+        ),
+      ).map((ornament) => Number(ornament.getAttribute('data-day')));
+    const star = (fixture: ComponentFixture<unknown>) =>
+      (fixture.nativeElement as HTMLElement).querySelector('.tree__star')!;
+
+    it('counts the days to Christmas', async () => {
+      const fixture = await render('2026-12-05T08:00:00+02:00');
+      expect(text(fixture, 'advent-countdown')).toBe('20 days to Christmas');
+    });
+
+    it('names Christmas Eve and Christmas Day, then says nothing', async () => {
+      const eve = await render('2026-12-24T08:00:00+02:00');
+      expect(text(eve, 'advent-countdown')).toBe(
+        'Christmas Eve: Christmas is tomorrow!',
+      );
+      TestBed.resetTestingModule();
+      const christmas = await render('2026-12-25T08:00:00+02:00');
+      expect(text(christmas, 'advent-countdown')).toBe('Merry Christmas!');
+      TestBed.resetTestingModule();
+      const after = await render('2026-12-26T08:00:00+02:00');
+      expect(text(after, 'advent-countdown')).toBeUndefined();
+    });
+
+    it('hangs an ornament for every opened door, and a new one when a door opens', async () => {
+      localStorage.setItem(
+        HOLIDAY_STORAGE_KEY,
+        JSON.stringify({ season: 2026, doors: [2, 4] }),
+      );
+      const fixture = await render('2026-12-05T08:00:00+02:00');
+      expect(ornaments(fixture)).toEqual([2, 4]);
+      expect(star(fixture).classList).not.toContain('is-on');
+
+      door(fixture, 5).click();
+      await fixture.whenStable();
+      expect(ornaments(fixture)).toEqual([2, 4, 5]);
+      const hung = (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-day="5"]',
+      )!;
+      expect(hung.classList).toContain('is-new');
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector('[data-day="2"]')!
+          .classList,
+      ).not.toContain('is-new');
+    });
+
+    it('puts the star on top once door 24 is open', async () => {
+      localStorage.setItem(
+        HOLIDAY_STORAGE_KEY,
+        JSON.stringify({ season: 2026, doors: [1, 24] }),
+      );
+      const fixture = await render('2026-12-24T18:00:00+02:00');
+      expect(ornaments(fixture)).toEqual([1]);
+      expect(star(fixture).classList).toContain('is-on');
+    });
+  });
 });

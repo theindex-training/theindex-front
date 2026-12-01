@@ -97,6 +97,12 @@
   margin-top: auto;
 }
 
+// The holidays' snowdrift at the foot of the sidebar, edge to edge (nothing shows outside them).
+.sidebar__drift:not(:empty) {
+  margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4))
+    calc(-1 * var(--space-6));
+}
+
 :focus-visible {
   outline-color: var(--nav-accent);
 }

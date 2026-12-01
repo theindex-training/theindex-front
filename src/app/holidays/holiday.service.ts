@@ -13,6 +13,7 @@ import {
   parseDayKey,
   sofiaDayKey,
 } from './holiday-calendar';
+import { pickFortune } from './banitsa';
 import { HOLIDAY_CLOCK } from './holiday-clock.token';
 
 /**
@@ -35,18 +36,31 @@ interface StoredHolidays {
   show?: string;
   /** The сурвачка's New Year wish was seen (it opens by itself once a season). */
   survachka?: true;
+  /** The last day ('YYYY-MM-DD') Santa's sleigh flew across (once a day over Christmas). */
+  sleigh?: string;
+  /** The banitsa's fortunes drawn this season (their numbers), so none comes twice. */
+  fortunes?: number[];
+  /** Today's fortune: the day it was drawn and its number (one a day). */
+  fortune?: { day: string; index: number };
+  /** The first training booked in the new year got its champagne. */
+  cheers?: true;
 }
 
 export type CelebrationKind = 'book' | 'personalBest';
 
-/** How a celebration bursts: a puff of snow (December), confetti (Christmas), fireworks (New Year). */
-export type BurstStyle = 'snow' | 'confetti' | 'fireworks';
+/**
+ * How a celebration bursts: a puff of snow (December), confetti (Christmas), fireworks (New Year),
+ * or a champagne cork popping, then fireworks (the first training booked in the new year).
+ */
+export type BurstStyle = 'snow' | 'confetti' | 'fireworks' | 'champagne';
 
 /** A moment worth celebrating, shown once by the holiday layer. */
 export interface Celebration {
   id: number;
   /** Translation key of the line shown; none when the moment shows its own text (a gift). */
   key: string | null;
+  /** The line's parameters (the new year's number). */
+  params?: Record<string, string>;
   burst: BurstStyle;
   /** Where the burst starts (window coordinates); the bottom middle when left out. */
   origin?: { x: number; y: number };
@@ -170,6 +184,12 @@ export class HolidayService {
       (this.state().survachka && !!this.stored() && !this.stored()?.survachka),
   );
 
+  /** Today's banitsa fortune (its number in FORTUNES), or null until it is pulled. */
+  readonly todaysFortune = computed(() => {
+    const fortune = this.stored()?.fortune;
+    return fortune && fortune.day === this.day() ? fortune.index : null;
+  });
+
   /** Whether today's gift was found already. */
   readonly giftFound = computed(() => {
     const day = this.giftDay();
@@ -254,13 +274,26 @@ export class HolidayService {
 
   /**
    * Shows a line for a booking or a personal best while the effects are on, with a puff of snow
-   * (confetti over Christmas).
+   * (confetti over Christmas, fireworks at New Year). The first booking in January gets the
+   * champagne instead, once a season.
    */
   celebrate(kind: CelebrationKind): void {
     if (!this.effects()) {
       return;
     }
     const state = this.state();
+    const current = this.stored();
+    // The first training booked in the new year: champagne, once a season.
+    if (kind === 'book' && state.january && current && !current.cheers) {
+      this.write({ ...current, cheers: true });
+      this.celebrationSignal.set({
+        id: this.nextCelebration++,
+        key: 'holidays.celebrate.firstBookingNewYear',
+        params: { year: String((state.season ?? 0) + 1) },
+        burst: 'champagne',
+      });
+      return;
+    }
     const occasion: Occasion = state.newYear
       ? 'newYear'
       : state.christmas
@@ -290,6 +323,43 @@ export class HolidayService {
     }
     this.write({ ...current, show: day });
     return true;
+  }
+
+  /**
+   * Whether Santa's sleigh flies across now: once a day over Christmas (Dec 20 – 27, effects on).
+   * Answering yes remembers the day.
+   */
+  takeSleighFlight(): boolean {
+    const current = this.stored();
+    const day = this.day();
+    if (!current || !this.christmas() || current.sleigh === day) {
+      return false;
+    }
+    this.write({ ...current, sleigh: day });
+    return true;
+  }
+
+  /**
+   * Pulls today's fortune from the banitsa (Jan 1 – 6): one a day, none twice in a season.
+   * Answers its number in FORTUNES (today's, if it was already pulled), or null outside the days.
+   */
+  drawFortune(random: number = Math.random()): number | null {
+    const current = this.stored();
+    if (!current || !this.state().banitsa) {
+      return null;
+    }
+    const today = this.todaysFortune();
+    if (today !== null) {
+      return today;
+    }
+    const drawn = current.fortunes ?? [];
+    const index = pickFortune(drawn, random);
+    this.write({
+      ...current,
+      fortunes: [...drawn, index],
+      fortune: { day: this.day(), index },
+    });
+    return index;
   }
 
   /** Opens the сурвачка's wish again (the сурвачка on the logo). */
@@ -401,7 +471,23 @@ function isStored(value: unknown): value is StoredHolidays {
     typeof stored['season'] === 'number' &&
     isDayList(stored['doors']) &&
     isDayList(stored['gifts']) &&
-    (stored['show'] === undefined || typeof stored['show'] === 'string')
+    isOptionalDay(stored['show']) &&
+    isOptionalDay(stored['sleigh']) &&
+    isDayList(stored['fortunes']) &&
+    (stored['fortune'] === undefined || isFortune(stored['fortune']))
+  );
+}
+
+function isOptionalDay(value: unknown): boolean {
+  return value === undefined || typeof value === 'string';
+}
+
+function isFortune(value: unknown): boolean {
+  const fortune = value as Record<string, unknown> | null;
+  return (
+    !!fortune &&
+    typeof fortune['day'] === 'string' &&
+    typeof fortune['index'] === 'number'
   );
 }
 

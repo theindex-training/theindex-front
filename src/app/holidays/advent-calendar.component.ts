@@ -22,6 +22,8 @@ import {
   AdventDoor,
   AdventDoorAction,
 } from './advent-doors';
+import { christmasCountdown } from './holiday-calendar';
+import { AdventTreeComponent } from './advent-tree.component';
 import { HolidayService } from './holiday.service';
 
 /** How long a door takes to swing open before what is behind it shows (specs use 0). */
@@ -39,7 +41,7 @@ export const ADVENT_OPEN_DELAY = new InjectionToken<number>(
 @Component({
   selector: 'app-advent-calendar',
   standalone: true,
-  imports: [TranslocoPipe, IconComponent, RouterLink],
+  imports: [TranslocoPipe, IconComponent, RouterLink, AdventTreeComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './advent-calendar.component.html',
   styleUrl: './advent-calendar.component.scss',
@@ -69,6 +71,9 @@ export class AdventCalendarComponent {
     const [, month, day] = this.holidays.day().split('-').map(Number);
     return month === 12 && day <= 24 ? day : null;
   });
+
+  /** "N days to Christmas", Christmas Eve or Christmas Day, in the card's heading. */
+  readonly countdown = computed(() => christmasCountdown(this.holidays.day()));
 
   readonly openedCount = computed(
     () =>
