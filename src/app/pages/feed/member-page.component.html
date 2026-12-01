@@ -1,0 +1,139 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="page?.member?.name || ('feed.member.title' | transloco)"
+    [back]="{ label: 'feed.postPage.back' | transloco, link: '/feed' }"
+  />
+
+  @if (loading) {
+    <app-skeleton-list [label]="'feed.member.loading' | transloco" />
+  } @else if (errorMessage || !page) {
+    <app-empty-state
+      tone="danger"
+      [title]="'feed.member.loadError' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <a class="btn btn--secondary" routerLink="/feed">{{
+        'feed.postPage.back' | transloco
+      }}</a>
+    </app-empty-state>
+  } @else {
+    <section class="panel member" aria-labelledby="member-about">
+      <div class="member__head">
+        <app-avatar
+          class="member__avatar"
+          [name]="page.member.name"
+          [photoUrl]="page.member.photoUrl"
+        />
+        <div>
+          <h2 class="panel__title" id="member-about">
+            {{ 'feed.member.about' | transloco }}
+          </h2>
+          <p class="member__since">
+            {{ 'feed.member.since' | transloco: { date: since(page) } }}
+          </p>
+        </div>
+      </div>
+
+      @if (page.trainings !== null || page.badges !== null) {
+        <dl class="stats">
+          @if (page.trainings !== null) {
+            <div class="stat">
+              <dt class="stat__label">
+                {{ 'feed.member.trainings' | transloco }}
+              </dt>
+              <dd class="stat__value num" data-testid="member-trainings">
+                {{ page.trainings }}
+              </dd>
+            </div>
+          }
+          @if (page.badges !== null) {
+            <div class="stat">
+              <dt class="stat__label">
+                {{ 'feed.member.badges' | transloco }}
+              </dt>
+              <dd class="stat__value num" data-testid="member-badges">
+                {{ page.badges }}
+              </dd>
+            </div>
+          }
+        </dl>
+      }
+
+      @if (sharesNothing(page)) {
+        <p class="notice" data-testid="member-shares-nothing">
+          {{
+            'feed.member.sharesNothing' | transloco: { name: page.member.name }
+          }}
+        </p>
+      }
+      @if (page.isMe) {
+        <p class="member__own">
+          {{ 'feed.member.ownHint' | transloco }}
+          <a routerLink="/feed/settings">{{
+            'feed.settingsLink' | transloco
+          }}</a>
+        </p>
+      }
+
+      @if (page.personalBests; as bests) {
+        <section class="panel-section" aria-labelledby="member-bests">
+          <h3 class="panel__title" id="member-bests">
+            {{ 'feed.member.bests' | transloco }}
+          </h3>
+          @if (bests.length) {
+            <ul class="member__bests" data-testid="member-bests">
+              @for (best of bests; track best.benchmark.id + best.scaled) {
+                <li class="member__best">
+                  <a [routerLink]="['/records', best.benchmark.id]">{{
+                    best.benchmark.name
+                  }}</a>
+                  @if (best.scaled) {
+                    <app-chip tone="neutral">{{
+                      'records.scaled' | transloco
+                    }}</app-chip>
+                  }
+                  <span class="member__score num">{{ score(best) }}</span>
+                  <span class="text-muted">{{ day(best) }}</span>
+                </li>
+              }
+            </ul>
+          } @else {
+            <p class="text-muted">{{ 'feed.member.noBests' | transloco }}</p>
+          }
+        </section>
+      }
+    </section>
+
+    <h2 class="member__posts-title">{{ 'feed.member.posts' | transloco }}</h2>
+    @if (posts.length) {
+      <app-feed-list
+        [(posts)]="posts"
+        [myAccountId]="myAccountId"
+        [label]="'feed.member.posts' | transloco"
+      />
+      @if (moreError) {
+        <p class="notice notice--danger" role="alert">
+          {{ moreError | uiMessage }}
+        </p>
+      }
+      @if (nextCursor) {
+        <div class="form-actions">
+          <button
+            class="btn btn--secondary"
+            type="button"
+            [disabled]="loadingMore"
+            (click)="showMore()"
+          >
+            {{ (loadingMore ? 'common.loading' : 'feed.showMore') | transloco }}
+          </button>
+        </div>
+      }
+    } @else {
+      <app-empty-state
+        icon="feed"
+        [title]="'feed.member.noPosts' | transloco"
+        [message]="'feed.member.noPostsMessage' | transloco"
+      />
+    }
+  }
+</section>

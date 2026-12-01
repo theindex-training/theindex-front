@@ -5,6 +5,8 @@ import {
   FeedRecord,
   FeedSettings,
   FeedSettingsChange,
+  ReactionSummary,
+  ReactionType,
 } from '../../services/feed.service';
 import { clock, ScoreFormat, scoreText } from '../records/score-format';
 
@@ -171,4 +173,48 @@ export function participantNames(
     ...(mine.length ? [texts.t('feed.post.you')] : []),
     ...others.map((p) => p.name),
   ].join(', ');
+}
+
+/** Each reaction's emoji (content, not UI icons: an agreed exception to the icon rule). */
+export const REACTION_EMOJI: Record<ReactionType, string> = {
+  LIKE: '👍',
+  LOVE: '❤️',
+  FIRE: '🔥',
+  STRONG: '💪',
+  CLAP: '👏',
+  HAHA: '😂',
+  SAD: '😢',
+};
+
+/**
+ * The summary after the viewer's reaction changed to `mine` (null: taken back), as the API will
+ * count it, so the post shows it at once.
+ */
+export function withMyReaction(
+  summary: ReactionSummary,
+  mine: ReactionType | null,
+): ReactionSummary {
+  const counts = { ...summary.counts };
+  if (summary.mine)
+    counts[summary.mine] = Math.max(0, counts[summary.mine] - 1);
+  if (mine) counts[mine] += 1;
+  const types = Object.keys(counts) as ReactionType[];
+  return {
+    counts,
+    total: types.reduce((sum, t) => sum + counts[t], 0),
+    top: types
+      .filter((t) => counts[t] > 0)
+      .sort((a, b) => counts[b] - counts[a])
+      .slice(0, 3),
+    mine,
+  };
+}
+
+/** The length a comment may have, after trimming (theindex-api's limit). */
+export const COMMENT_MAX_LENGTH = 500;
+
+/** Whether a comment's text can be sent: 1–500 characters once trimmed. */
+export function commentValid(body: string): boolean {
+  const length = body.trim().length;
+  return length > 0 && length <= COMMENT_MAX_LENGTH;
 }

@@ -9,6 +9,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import {
+  actions,
   joinedPost,
   member,
   recordPost,
@@ -254,7 +255,7 @@ describe('FeedComponent', () => {
   it('takes a post off the feed and back', async () => {
     signInAs('TRAINEE', { sub: 'account-ana' });
     const mine = recordPost({
-      can: { hide: true, show: false, remove: false },
+      can: actions({ hide: true, show: false, remove: false }),
     });
     await open(
       { posts: [mine], nextCursor: null },
@@ -267,7 +268,7 @@ describe('FeedComponent', () => {
     hide.flush({
       ...mine,
       hidden: true,
-      can: { hide: false, show: true, remove: false },
+      can: actions({ hide: false, show: true, remove: false }),
     });
     await page.settle();
     expect(page.text()).toContain("Only you see this: it's off the feed.");
@@ -284,7 +285,7 @@ describe('FeedComponent', () => {
     signInAs('ADMIN', { trainerProfileId: 'coach-1' });
     const post = joinedPost({
       actor: member('Ivan'),
-      can: { hide: false, show: false, remove: true },
+      can: actions({ hide: false, show: false, remove: true }),
     });
     await open({ posts: [post, trainingPost()], nextCursor: null });
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);

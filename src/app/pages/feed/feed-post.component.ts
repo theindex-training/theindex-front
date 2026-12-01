@@ -14,7 +14,8 @@ import { ChipComponent } from '../../components/chip/chip.component';
 import { relativeTime } from '../../components/notifications/notification-view';
 import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
-import { FeedBadge, FeedPost } from '../../services/feed.service';
+import { FeedBadge, FeedPost, ReactionType } from '../../services/feed.service';
+import { FeedReactionsComponent } from './feed-reactions.component';
 import {
   FeedTexts,
   badgeTitle,
@@ -32,8 +33,9 @@ export const CARD_AVATARS = 6;
 /**
  * One post of the feed: who or what it is about, when, and its body by type (a class with its
  * coach and who trained, a welcome, claimed badges, a personal best), then the viewer's actions:
- * Remove from feed / Show again (their own post, or themselves off a class's card) and, for
- * admins, Remove (for everyone). The page does the requests.
+ * Remove from feed / Show again (their own post, or themselves off a class's card), Report and, for
+ * admins, Remove (for everyone) and Dismiss reports. Then its reactions and, in a list, the newest
+ * comment and a link to the post's page with its comments. The list does the requests.
  */
 @Component({
   selector: 'app-feed-post',
@@ -44,6 +46,7 @@ export const CARD_AVATARS = 6;
     AvatarComponent,
     BadgeArtComponent,
     ChipComponent,
+    FeedReactionsComponent,
   ],
   templateUrl: './feed-post.component.html',
   styleUrl: './feed-post.component.scss',
@@ -62,6 +65,13 @@ export class FeedPostComponent {
   @Output() readonly hide = new EventEmitter<FeedPost>();
   @Output() readonly show = new EventEmitter<FeedPost>();
   @Output() readonly remove = new EventEmitter<FeedPost>();
+  /** The viewer's new reaction, or null to take theirs back. */
+  @Output() readonly react = new EventEmitter<ReactionType | null>();
+  @Output() readonly showReactions = new EventEmitter<FeedPost>();
+  @Output() readonly report = new EventEmitter<FeedPost>();
+  @Output() readonly dismiss = new EventEmitter<FeedPost>();
+  /** On the post's own page: no comment preview or link (its comments follow). */
+  @Input() detail = false;
 
   readonly avatarLimit = CARD_AVATARS;
 

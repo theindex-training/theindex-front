@@ -4,13 +4,16 @@ import { recordPost, settings, trainingPost } from '../../../testing/feed';
 import {
   FeedTexts,
   badgeTitle,
+  commentValid,
   inviteState,
   participantNames,
   postTitle,
   previousBestText,
   recordImprovement,
   shareAllChange,
+  withMyReaction,
 } from './feed-view';
+import { noReactions } from '../../../testing/feed';
 
 /** English texts with `{param}` filled in and ICU plurals picked by `count`. */
 function translate(key: string, params: Record<string, unknown> = {}): string {
@@ -173,5 +176,36 @@ describe('post texts', () => {
     expect(
       badgeTitle(badge({ kind: 'YEARLY', name: 'Grand Slam 2027' }), texts),
     ).toBe('Grand Slam 2027');
+  });
+});
+
+describe('withMyReaction', () => {
+  it("counts the viewer's new reaction, moves a changed one and takes one back", () => {
+    const start = {
+      ...noReactions(),
+      counts: { ...noReactions().counts, FIRE: 2 },
+      total: 2,
+      top: ['FIRE' as const],
+    };
+    const liked = withMyReaction(start, 'LIKE');
+    expect(liked).toMatchObject({
+      total: 3,
+      mine: 'LIKE',
+      top: ['FIRE', 'LIKE'],
+    });
+    const changed = withMyReaction(liked, 'FIRE');
+    expect(changed).toMatchObject({ total: 3, mine: 'FIRE', top: ['FIRE'] });
+    expect(changed.counts.FIRE).toBe(3);
+    const back = withMyReaction(changed, null);
+    expect(back).toMatchObject({ total: 2, mine: null });
+  });
+});
+
+describe('commentValid', () => {
+  it('takes 1–500 characters once trimmed', () => {
+    expect(commentValid('   ')).toBe(false);
+    expect(commentValid(' x ')).toBe(true);
+    expect(commentValid(` ${'x'.repeat(500)} `)).toBe(true);
+    expect(commentValid('x'.repeat(501))).toBe(false);
   });
 });

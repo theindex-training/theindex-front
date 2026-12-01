@@ -119,20 +119,11 @@
       "
     />
   } @else {
-    <ol class="feed__list" [attr.aria-label]="'feed.listLabel' | transloco">
-      @for (post of posts; track post.id) {
-        <li>
-          <app-feed-post
-            [post]="post"
-            [myAccountId]="myAccountId"
-            [busy]="busyId === post.id"
-            (hide)="hidePost($event)"
-            (show)="showPost($event)"
-            (remove)="removePost($event)"
-          />
-        </li>
-      }
-    </ol>
+    <app-feed-list
+      [(posts)]="posts"
+      [myAccountId]="myAccountId"
+      [label]="'feed.listLabel' | transloco"
+    />
     @if (nextCursor) {
       <div #sentinel class="feed__sentinel" aria-hidden="true"></div>
       <div class="form-actions">

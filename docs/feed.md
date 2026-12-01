@@ -4,7 +4,9 @@ The members' community feed: what people at The Index train and achieve, with re
 comments, then friends. It is built across both repos (theindex-api first, then theindex-front)
 in phases, aiming to go live around **Dec 18–20, 2026**, before the badges launch on Jan 1, 2027.
 
-Status: **agreed** (Dec 1, 2026). Phase 1 is built (theindex-api and theindex-front, branch `claude/blissful-brown-y82fut`); phase 2 is next.
+Status: **agreed** (Dec 1, 2026). Phases 1 and 2 are built (theindex-api and theindex-front, branch `claude/blissful-brown-y82fut`); phase 3 (friends) is next.
+
+Built as specified, with these refinements: a post's page is `/feed/posts/:postId`; reporting the same item again after a dismissal reopens the report; an admin without a profile can read reactions and comments, remove comments and dismiss reports, but not react, comment or report.
 
 ## Decisions so far
 

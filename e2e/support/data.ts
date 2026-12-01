@@ -331,6 +331,34 @@ export const feedMember = (name: string, accountId: string | null) => ({
   profileType: 'TRAINEE',
 });
 
+/** What a viewer may do with a feed post: a member's defaults, changed by `over`. */
+export const feedActions = (over: object = {}) => ({
+  hide: false,
+  show: false,
+  remove: false,
+  react: true,
+  comment: true,
+  report: true,
+  ...over,
+});
+
+/** A post's reactions: none, changed by `over`. */
+export const feedReactions = (over: object = {}) => ({
+  counts: { LIKE: 0, LOVE: 0, FIRE: 0, STRONG: 0, CLAP: 0, HAHA: 0, SAD: 0 },
+  total: 0,
+  top: [],
+  mine: null,
+  ...over,
+});
+
+/** What every feed post carries besides its own fields. */
+const quietPost = () => ({
+  reactions: feedReactions(),
+  commentCount: 0,
+  latestComment: null,
+  reportCount: null,
+});
+
 /** A class's card in the feed: Coach Petar's 18:30 at Lozenets, the viewer and four others. */
 export const feedTrainingPost = (over: object = {}) => ({
   id: 'post-class',
@@ -351,7 +379,8 @@ export const feedTrainingPost = (over: object = {}) => ({
   },
   badges: null,
   record: null,
-  can: { hide: true, show: false, remove: false },
+  ...quietPost(),
+  can: feedActions({ hide: true, report: false }),
   ...over,
 });
 
@@ -366,7 +395,8 @@ export const feedJoinedPost = (over: object = {}) => ({
   training: null,
   badges: null,
   record: null,
-  can: { hide: false, show: false, remove: false },
+  ...quietPost(),
+  can: feedActions(),
   ...over,
 });
 

@@ -14,6 +14,76 @@ export type FeedTab = 'everyone' | 'mine';
 export type FeedPostType = 'TRAINING' | 'JOINED' | 'BADGES' | 'RECORD';
 export type FeedSettingKey = 'trainings' | 'badges' | 'records' | 'joined';
 
+/** The reactions, in the picker's order (theindex-api `REACTION_TYPES`). */
+export const REACTION_TYPES = [
+  'LIKE',
+  'LOVE',
+  'FIRE',
+  'STRONG',
+  'CLAP',
+  'HAHA',
+  'SAD',
+] as const;
+export type ReactionType = (typeof REACTION_TYPES)[number];
+
+/** A post's reactions: every type's count, the total, the three most given, the viewer's. */
+export interface ReactionSummary {
+  counts: Record<ReactionType, number>;
+  total: number;
+  top: ReactionType[];
+  mine: ReactionType | null;
+}
+
+export interface FeedReaction {
+  member: FeedMember;
+  type: ReactionType;
+  createdAt: string;
+}
+
+export interface FeedCommentPreview {
+  id: string;
+  author: FeedMember;
+  body: string;
+  createdAt: string;
+}
+
+/** A comment on a post's page (replies are one level deep). */
+export interface FeedComment {
+  id: string;
+  parentId: string | null;
+  /** Null once the comment is gone (deleted or removed). */
+  author: FeedMember | null;
+  body: string | null;
+  createdAt: string;
+  editedAt: string | null;
+  deleted: boolean;
+  removed: boolean;
+  /** Admins: reports waiting on it; null for everyone else. */
+  reportCount: number | null;
+  can: { edit: boolean; delete: boolean; remove: boolean; report: boolean };
+  replies: FeedComment[];
+}
+
+/** A member's best of a benchmark, on their page. */
+export interface MemberPersonalBest {
+  benchmark: FeedRecord['benchmark'];
+  scaled: boolean;
+  score: Score;
+  performedOn: string;
+}
+
+/** A member's page (theindex-api `GET /api/members/:accountId`). */
+export interface MemberPage {
+  member: FeedMember;
+  isMe: boolean;
+  memberSince: string;
+  shares: Partial<Record<FeedSettingKey, boolean>>;
+  /** Null unless they share it (everything on one's own page). */
+  trainings: number | null;
+  badges: number | null;
+  personalBests: MemberPersonalBest[] | null;
+}
+
 /** Someone in the feed: their name (never a nickname) and photo. */
 export interface FeedMember {
   /** Their member account; null for a coach without one. */
@@ -83,7 +153,20 @@ export interface FeedPost {
   training: FeedTraining | null;
   badges: FeedBadge[] | null;
   record: FeedRecord | null;
-  can: { hide: boolean; show: boolean; remove: boolean };
+  reactions: ReactionSummary;
+  /** Comments on the post's page. */
+  commentCount: number;
+  latestComment: FeedCommentPreview | null;
+  /** Admins: reports waiting on the post and its comments; null for everyone else. */
+  reportCount: number | null;
+  can: {
+    hide: boolean;
+    show: boolean;
+    remove: boolean;
+    react: boolean;
+    comment: boolean;
+    report: boolean;
+  };
 }
 
 export interface FeedPage {
@@ -125,6 +208,100 @@ export class FeedService {
         limit,
       }),
     });
+  }
+
+  /** A member's posts as the viewer sees them (their page). */
+  memberPosts(
+    accountId: string,
+    before?: string | null,
+    limit?: number,
+  ): Observable<FeedPage> {
+    return this.http.get<FeedPage>(this.baseUrl, {
+      params: buildHttpParams({ member: accountId, before, limit }),
+    });
+  }
+
+  post(id: string): Observable<FeedPost> {
+    return this.http.get<FeedPost>(`${this.baseUrl}/posts/${id}`);
+  }
+
+  react(id: string, type: ReactionType): Observable<ReactionSummary> {
+    return this.http.put<ReactionSummary>(
+      `${this.baseUrl}/posts/${id}/reaction`,
+      { type },
+    );
+  }
+
+  unreact(id: string): Observable<ReactionSummary> {
+    return this.http.delete<ReactionSummary>(
+      `${this.baseUrl}/posts/${id}/reaction`,
+    );
+  }
+
+  reactions(id: string): Observable<FeedReaction[]> {
+    return this.http.get<FeedReaction[]>(
+      `${this.baseUrl}/posts/${id}/reactions`,
+    );
+  }
+
+  comments(id: string): Observable<FeedComment[]> {
+    return this.http.get<FeedComment[]>(`${this.baseUrl}/posts/${id}/comments`);
+  }
+
+  addComment(
+    id: string,
+    body: string,
+    parentId?: string | null,
+  ): Observable<FeedComment> {
+    return this.http.post<FeedComment>(`${this.baseUrl}/posts/${id}/comments`, {
+      body,
+      ...(parentId ? { parentId } : {}),
+    });
+  }
+
+  editComment(commentId: string, body: string): Observable<FeedComment> {
+    return this.http.patch<FeedComment>(
+      `${this.baseUrl}/comments/${commentId}`,
+      { body },
+    );
+  }
+
+  /** The author deletes their comment; an admin removes anyone's. */
+  deleteComment(commentId: string): Observable<{ deleted: true }> {
+    return this.http.delete<{ deleted: true }>(
+      `${this.baseUrl}/comments/${commentId}`,
+    );
+  }
+
+  reportPost(id: string): Observable<{ reported: true }> {
+    return this.http.post<{ reported: true }>(
+      `${this.baseUrl}/posts/${id}/report`,
+      {},
+    );
+  }
+
+  reportComment(commentId: string): Observable<{ reported: true }> {
+    return this.http.post<{ reported: true }>(
+      `${this.baseUrl}/comments/${commentId}/report`,
+      {},
+    );
+  }
+
+  /** An admin leaves a reported post (or one of its comments) as it is. */
+  dismissReports(
+    postId: string,
+    commentId?: string | null,
+  ): Observable<{ dismissed: true }> {
+    return this.http.post<{ dismissed: true }>(
+      `${this.baseUrl}/reports/dismiss`,
+      { postId, ...(commentId ? { commentId } : {}) },
+    );
+  }
+
+  member(accountId: string): Observable<MemberPage> {
+    return this.http.get<MemberPage>(
+      `${environment.apiUrl}/members/${accountId}`,
+    );
   }
 
   /** Posts newer than the one at `after` (its `cursor`). */

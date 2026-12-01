@@ -267,6 +267,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'feed/posts/:postId',
+        title: 'feed.postPage.title',
+        loadComponent: () =>
+          import('./pages/feed/feed-post-page.component').then(
+            (m) => m.FeedPostPageComponent,
+          ),
+      },
+      {
+        path: 'members/:accountId',
+        title: 'feed.member.title',
+        loadComponent: () =>
+          import('./pages/feed/member-page.component').then(
+            (m) => m.MemberPageComponent,
+          ),
+      },
+      {
         path: 'notifications',
         title: 'notifications.title',
         loadComponent: () =>

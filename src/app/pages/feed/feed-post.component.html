@@ -5,13 +5,20 @@
   [attr.aria-labelledby]="'feed-post-title-' + post.id"
 >
   <header class="feed-post__head">
-    @if (post.training) {
-      <app-avatar
-        [name]="post.training.coach.name"
-        [photoUrl]="post.training.coach.photoUrl"
-      />
-    } @else if (post.actor) {
-      <app-avatar [name]="post.actor.name" [photoUrl]="post.actor.photoUrl" />
+    @if (post.training?.coach ?? post.actor; as person) {
+      @if (person.accountId) {
+        <a
+          class="feed-post__person"
+          [routerLink]="['/members', person.accountId]"
+          [attr.aria-label]="
+            'feed.post.openMember' | transloco: { name: person.name }
+          "
+        >
+          <app-avatar [name]="person.name" [photoUrl]="person.photoUrl" />
+        </a>
+      } @else {
+        <app-avatar [name]="person.name" [photoUrl]="person.photoUrl" />
+      }
     }
     <div class="feed-post__heading">
       <h2 class="feed-post__title" [id]="'feed-post-title-' + post.id">
@@ -145,8 +152,62 @@
     </p>
   }
 
-  @if (post.can.hide || post.can.show || post.can.remove) {
+  <app-feed-reactions
+    [summary]="post.reactions"
+    [canReact]="post.can.react"
+    [postId]="post.id"
+    [busy]="busy"
+    (react)="react.emit($event)"
+    (showWho)="showReactions.emit(post)"
+  />
+
+  @if (!detail) {
+    @if (post.latestComment; as latest) {
+      <p class="feed-post__comment">
+        <strong>{{ latest.author.name }}</strong>
+        {{ latest.body }}
+      </p>
+    }
+    <a
+      class="feed-post__comments"
+      [routerLink]="['/feed/posts', post.id]"
+      [attr.data-testid]="'feed-comments-' + post.id"
+    >
+      {{
+        (post.commentCount ? 'feed.comments.count' : 'feed.comments.first')
+          | transloco: { count: post.commentCount }
+      }}
+    </a>
+  }
+
+  @if (post.reportCount) {
+    <p class="notice notice--warning feed-post__reports">
+      <span>{{
+        'feed.reports.count' | transloco: { count: post.reportCount }
+      }}</span>
+      <button
+        class="btn btn--secondary"
+        type="button"
+        [disabled]="busy"
+        (click)="dismiss.emit(post)"
+      >
+        {{ 'feed.reports.dismiss' | transloco }}
+      </button>
+    </p>
+  }
+
+  @if (post.can.hide || post.can.show || post.can.remove || post.can.report) {
     <div class="feed-post__actions">
+      @if (post.can.report) {
+        <button
+          class="btn btn--ghost"
+          type="button"
+          [disabled]="busy"
+          (click)="report.emit(post)"
+        >
+          {{ 'feed.reports.report' | transloco }}
+        </button>
+      }
       @if (post.can.hide) {
         <button
           class="btn btn--ghost"

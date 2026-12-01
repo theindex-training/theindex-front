@@ -1,5 +1,7 @@
 import {
+  feedActions,
   feedJoinedPost,
+  feedReactions,
   feedSettings,
   feedTrainingPost,
   mockTraineeHome,
@@ -83,7 +85,12 @@ test.describe('J31 feed', () => {
       api.on('POST', '/api/feed/posts/post-class/hide', {
         body: feedTrainingPost({
           hidden: true,
-          can: { hide: false, show: true, remove: false },
+          can: feedActions({
+            hide: false,
+            show: true,
+            remove: false,
+            report: false,
+          }),
           training: {
             ...feedTrainingPost().training,
             participants: [],
@@ -134,9 +141,21 @@ test.describe('J31 feed', () => {
       api.on('GET', '/api/feed', {
         body: {
           posts: [
-            feedJoinedPost({ can: { hide: false, show: false, remove: true } }),
+            feedJoinedPost({
+              can: feedActions({
+                hide: false,
+                show: false,
+                remove: true,
+                report: false,
+              }),
+            }),
             feedTrainingPost({
-              can: { hide: false, show: false, remove: true },
+              can: feedActions({
+                hide: false,
+                show: false,
+                remove: true,
+                report: false,
+              }),
             }),
           ],
           nextCursor: null,
@@ -169,6 +188,139 @@ test.describe('J31 feed', () => {
         .toBe(1);
       await expect(welcome).toHaveCount(0);
       await expect(page.getByTestId('feed-post-post-class')).toBeVisible();
+    },
+  );
+
+  test(
+    "a trainee reacts, comments on a post and opens a member's page",
+    { tag: ['@desktop', '@mobile'] },
+    async ({ page, api, signInAs }) => {
+      await page.clock.setFixedTime(NOW);
+      await signInAs('TRAINEE');
+      const welcome = feedJoinedPost();
+      api.on('GET', '/api/feed/settings', {
+        body: feedSettings({
+          trainings: true,
+          decidedAt: '2026-11-01T10:00:00Z',
+        }),
+      });
+      api.on('GET', '/api/feed', {
+        body: { posts: [welcome], nextCursor: null },
+      });
+      api.on('GET', '/api/feed/new-count', { body: { count: 0 } });
+      api.on('PUT', '/api/feed/posts/post-joined/reaction', (request) => ({
+        body: feedReactions({
+          counts: { ...feedReactions().counts, FIRE: 1 },
+          total: 1,
+          top: ['FIRE'],
+          mine: (request.body as { type: string }).type,
+        }),
+      }));
+
+      await page.goto('/feed');
+      const card = page.getByTestId('feed-post-post-joined');
+      await card
+        .getByRole('button', { name: t('feed.reactions.choose') })
+        .click();
+      await card
+        .getByRole('group', { name: t('feed.reactions.picker') })
+        .getByRole('button', { name: t('feed.reactions.types.FIRE') })
+        .click();
+      await expect
+        .poll(
+          () => api.last('PUT', '/api/feed/posts/post-joined/reaction')?.body,
+        )
+        .toEqual({ type: 'FIRE' });
+      await expect(
+        card.getByRole('button', {
+          name: t('feed.reactions.who', { count: 1 }),
+        }),
+      ).toBeVisible();
+
+      // The post's page, its comments and a new one.
+      api.on('GET', '/api/feed/posts/post-joined', {
+        body: {
+          ...welcome,
+          reactions: feedReactions({ total: 1, mine: 'FIRE' }),
+        },
+      });
+      api.on('GET', '/api/feed/posts/post-joined/comments', { body: [] });
+      api.on('POST', '/api/feed/posts/post-joined/comments', (request) => ({
+        status: 201,
+        body: {
+          id: 'c1',
+          parentId: null,
+          author: {
+            accountId: 'account-trainee',
+            name: 'Ana',
+            photoUrl: null,
+            profileType: 'TRAINEE',
+          },
+          body: (request.body as { body: string }).body.trim(),
+          createdAt: '2026-12-01T18:00:00.000Z',
+          editedAt: null,
+          deleted: false,
+          removed: false,
+          reportCount: null,
+          can: { edit: true, delete: true, remove: false, report: false },
+          replies: [],
+        },
+      }));
+      await card.getByTestId('feed-comments-post-joined').click();
+      await expect(page).toHaveURL(/\/feed\/posts\/post-joined$/);
+      await page
+        .getByLabel(t('feed.comments.label'), { exact: true })
+        .fill('Welcome, Ivan!');
+      await page.getByRole('button', { name: t('feed.comments.post') }).click();
+      await expect
+        .poll(
+          () => api.last('POST', '/api/feed/posts/post-joined/comments')?.body,
+        )
+        .toEqual({ body: 'Welcome, Ivan!' });
+      await expect(page.getByTestId('feed-comment-c1')).toContainText(
+        'Welcome, Ivan!',
+      );
+
+      // Ivan's page, from his avatar.
+      api.on('GET', '/api/members/account-ivan', {
+        body: {
+          member: {
+            accountId: 'account-ivan',
+            name: 'Ivan',
+            photoUrl: null,
+            profileType: 'TRAINEE',
+          },
+          isMe: false,
+          memberSince: '2026-12-01T09:00:00.000Z',
+          shares: {
+            trainings: false,
+            badges: false,
+            records: false,
+            joined: true,
+          },
+          trainings: null,
+          badges: null,
+          personalBests: null,
+        },
+      });
+      api.on('GET', '/api/feed', (request) => ({
+        body: {
+          posts: request.query['member'] === 'account-ivan' ? [welcome] : [],
+          nextCursor: null,
+        },
+      }));
+      await page
+        .getByTestId('feed-post-post-joined')
+        .getByRole('link', {
+          name: t('feed.post.openMember', { name: 'Ivan' }),
+        })
+        .click();
+      await expect(page).toHaveURL(/\/members\/account-ivan$/);
+      await expect(
+        page.getByRole('heading', { level: 1, name: 'Ivan' }),
+      ).toBeVisible();
+      await expect(page.getByTestId('member-shares-nothing')).toBeVisible();
+      await expect(page.getByTestId('feed-post-post-joined')).toBeVisible();
     },
   );
 });

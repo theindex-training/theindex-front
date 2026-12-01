@@ -19,7 +19,6 @@ import {
   SegmentedOption,
 } from '../../components/segmented-control/segmented-control.component';
 import { SkeletonListComponent } from '../../components/skeleton-list/skeleton-list.component';
-import { LanguageService } from '../../i18n/language.service';
 import { UiMessage, apiErrorMessage } from '../../i18n/ui-message';
 import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import { AuthService } from '../../services/auth.service';
@@ -29,7 +28,7 @@ import {
   FeedSettings,
   FeedTab,
 } from '../../services/feed.service';
-import { FeedPostComponent } from './feed-post.component';
+import { FeedListComponent } from './feed-list.component';
 import { inviteState, shareAllChange } from './feed-view';
 
 /** Posts per request; the next ones load as the end of the list comes into view. */
@@ -56,7 +55,7 @@ export const NEW_POSTS_POLL_MS = 60_000;
     PageHeaderComponent,
     SegmentedControlComponent,
     SkeletonListComponent,
-    FeedPostComponent,
+    FeedListComponent,
   ],
   templateUrl: './feed.component.html',
   styleUrl: './feed.component.scss',
@@ -64,7 +63,6 @@ export const NEW_POSTS_POLL_MS = 60_000;
 })
 export class FeedComponent implements OnInit {
   private readonly feed = inject(FeedService);
-  private readonly language = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -78,9 +76,8 @@ export class FeedComponent implements OnInit {
   loading = true;
   loadingMore = false;
   errorMessage: UiMessage | null = null;
-  /** A failed "Show more" or action: the list stays. */
+  /** A failed "Show more" or invitation answer: the list stays. */
   actionError: UiMessage | null = null;
-  busyId: string | null = null;
 
   settings: FeedSettings | null = null;
   invite: 'full' | 'reminder' | null = null;
@@ -221,48 +218,6 @@ export class FeedComponent implements OnInit {
 
   notNow(): void {
     this.saveInvite({}, false);
-  }
-
-  hidePost(post: FeedPost): void {
-    this.act(post, this.feed.hide(post.id));
-  }
-
-  showPost(post: FeedPost): void {
-    this.act(post, this.feed.show(post.id));
-  }
-
-  removePost(post: FeedPost): void {
-    if (!window.confirm(this.language.t('feed.actions.removeConfirm'))) return;
-    this.busyId = post.id;
-    this.actionError = null;
-    this.feed.remove(post.id).subscribe({
-      next: () => {
-        this.posts = this.posts.filter((p) => p.id !== post.id);
-        this.busyId = null;
-        this.cdr.detectChanges();
-      },
-      error: (error: unknown) => this.failed(error),
-    });
-  }
-
-  private act(post: FeedPost, request: ReturnType<FeedService['hide']>): void {
-    this.busyId = post.id;
-    this.actionError = null;
-    this.cdr.detectChanges();
-    request.subscribe({
-      next: (updated) => {
-        this.posts = this.posts.map((p) => (p.id === updated.id ? updated : p));
-        this.busyId = null;
-        this.cdr.detectChanges();
-      },
-      error: (error: unknown) => this.failed(error),
-    });
-  }
-
-  private failed(error: unknown): void {
-    this.actionError = apiErrorMessage(error, 'feed.actions.error');
-    this.busyId = null;
-    this.cdr.detectChanges();
   }
 
   private saveInvite(

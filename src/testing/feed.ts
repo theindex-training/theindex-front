@@ -1,4 +1,5 @@
 import {
+  FeedComment,
   FeedMember,
   FeedPost,
   FeedSettings,
@@ -21,7 +22,47 @@ export function member(
   };
 }
 
-const NO_ACTIONS = { hide: false, show: false, remove: false };
+const NO_ACTIONS = {
+  hide: false,
+  show: false,
+  remove: false,
+  react: true,
+  comment: true,
+  report: true,
+};
+
+/** What the viewer may do with a post: a member's defaults, changed by `over`. */
+export function actions(over: Partial<FeedPost['can']> = {}): FeedPost['can'] {
+  return { ...NO_ACTIONS, ...over };
+}
+
+/** No reactions yet. */
+export function noReactions(): FeedPost['reactions'] {
+  return {
+    counts: {
+      LIKE: 0,
+      LOVE: 0,
+      FIRE: 0,
+      STRONG: 0,
+      CLAP: 0,
+      HAHA: 0,
+      SAD: 0,
+    },
+    total: 0,
+    top: [],
+    mine: null,
+  };
+}
+
+/** What every post carries besides its own fields: no reactions, no comments, no reports. */
+function quiet() {
+  return {
+    reactions: noReactions(),
+    commentCount: 0,
+    latestComment: null,
+    reportCount: null,
+  };
+}
 
 export function trainingPost(extra: Partial<FeedPost> = {}): FeedPost {
   return {
@@ -43,6 +84,7 @@ export function trainingPost(extra: Partial<FeedPost> = {}): FeedPost {
     },
     badges: null,
     record: null,
+    ...quiet(),
     can: NO_ACTIONS,
     ...extra,
   };
@@ -86,6 +128,7 @@ export function recordPost(extra: Partial<FeedPost> = {}): FeedPost {
         loadKg: 97.5,
       },
     },
+    ...quiet(),
     can: NO_ACTIONS,
     ...extra,
   };
@@ -102,6 +145,7 @@ export function joinedPost(extra: Partial<FeedPost> = {}): FeedPost {
     training: null,
     badges: null,
     record: null,
+    ...quiet(),
     can: NO_ACTIONS,
     ...extra,
   };
@@ -116,6 +160,29 @@ export function settings(extra: Partial<FeedSettings> = {}): FeedSettings {
     records: false,
     joined: false,
     decidedAt: null,
+    ...extra,
+  };
+}
+
+/** A comment on a post's page. */
+export function comment(
+  id: string,
+  author: string,
+  body: string,
+  extra: Partial<FeedComment> = {},
+): FeedComment {
+  return {
+    id,
+    parentId: null,
+    author: member(author),
+    body,
+    createdAt: '2026-12-01T18:00:00.000Z',
+    editedAt: null,
+    deleted: false,
+    removed: false,
+    reportCount: null,
+    can: { edit: false, delete: false, remove: false, report: true },
+    replies: [],
     ...extra,
   };
 }

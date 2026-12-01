@@ -2610,6 +2610,27 @@
         "BOOKED_SHARE": "Book your next trainings: {percent}% need to be booked.",
         "STEADY_WEEKS": "{left, plural, one {# more week} other {# more weeks}} with at least {weekly} trainings win it.",
         "grandSlam": "It keeps {name} in reach."
+      },
+      "feedReactions": {
+        "title": "{others, plural, =0 {{name} reacted to your post} one {{name} and # other reacted to your post} other {{name} and # others reacted to your post}}"
+      },
+      "feedComments": {
+        "OWNER": "{others, plural, =0 {{name} commented on your post} one {{name} and # other commented on your post} other {{name} and # others commented on your post}}",
+        "COACH": "{others, plural, =0 {{name} commented on your class} one {{name} and # other commented on your class} other {{name} and # others commented on your class}}",
+        "COMMENTER": "{name} also commented on a post you commented on",
+        "REPLY": "{name} replied to your comment"
+      },
+      "feedReported": {
+        "post": "A post was reported",
+        "comment": "A comment was reported",
+        "text": "Open it to remove it or dismiss the report."
+      },
+      "feedPost": {
+        "RECORD": "Your personal best in {benchmark}",
+        "TRAINING": "Your class",
+        "JOINED": "Your welcome to The Index",
+        "BADGES": "Your badges",
+        "OTHER": "Your post"
       }
     }
   },
@@ -2949,7 +2970,8 @@
         "first": "{name} logged their first {benchmark}",
         "logged": "{name} logged {benchmark}",
         "previous": "Previous best: {score}"
-      }
+      },
+      "openMember": "Open {name}'s page"
     },
     "actions": {
       "hide": "Remove from feed",
@@ -2987,6 +3009,77 @@
         "label": "That I joined",
         "hint": "A welcome when your account starts."
       }
+    },
+    "reactions": {
+      "who": "{count, plural, one {# reaction: see who} other {# reactions: see who}}",
+      "choose": "Choose a reaction",
+      "picker": "Reactions",
+      "title": "Reactions",
+      "loading": "Loading reactions...",
+      "loadError": "Couldn't load the reactions.",
+      "types": {
+        "LIKE": "Like",
+        "LOVE": "Love",
+        "FIRE": "Fire",
+        "STRONG": "Strong",
+        "CLAP": "Respect",
+        "HAHA": "Haha",
+        "SAD": "Sad"
+      }
+    },
+    "comments": {
+      "count": "{count, plural, one {# comment} other {# comments}}",
+      "first": "Comment",
+      "title": "{count, plural, =0 {Comments} one {# comment} other {# comments}}",
+      "empty": "No comments yet. Be the first!",
+      "label": "Write a comment",
+      "hint": "{count} of {max} characters.",
+      "post": "Post comment",
+      "reply": "Reply",
+      "replyLabel": "Reply to {name}",
+      "edit": "Edit",
+      "editLabel": "Edit your comment",
+      "save": "Save",
+      "delete": "Delete",
+      "remove": "Remove",
+      "deleteConfirm": "Delete your comment?",
+      "removeConfirm": "Remove this comment for everyone?",
+      "edited": "edited",
+      "deleted": "Comment deleted",
+      "removed": "Comment removed",
+      "by": "Comment by {name}",
+      "gone": "A comment that is gone",
+      "error": "Couldn't do that. Please try again."
+    },
+    "reports": {
+      "report": "Report",
+      "count": "{count, plural, one {# report waiting} other {# reports waiting}}",
+      "dismiss": "Dismiss reports",
+      "confirmPost": "Report this post to the admins?",
+      "confirmComment": "Report this comment to the admins?",
+      "thanks": "Thanks. The admins will have a look."
+    },
+    "postPage": {
+      "title": "Post",
+      "back": "Back to the feed",
+      "loading": "Loading the post...",
+      "loadError": "Couldn't load the post"
+    },
+    "member": {
+      "title": "Member",
+      "loading": "Loading the member",
+      "loadError": "Couldn't load this member",
+      "about": "About",
+      "since": "Member since {date}",
+      "trainings": "Trainings",
+      "badges": "Badges",
+      "sharesNothing": "{name} doesn't share their activity yet.",
+      "ownHint": "This is how the others see your page, plus what you don't share.",
+      "bests": "Personal bests",
+      "noBests": "No personal bests yet.",
+      "posts": "Posts",
+      "noPosts": "No posts to show",
+      "noPostsMessage": "Their trainings, badges and personal bests appear here when they share them."
     }
   }
 }
