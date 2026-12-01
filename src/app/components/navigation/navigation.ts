@@ -67,6 +67,7 @@ const STAFF_GROUPS: NavGroup[] = [
         route: '/home',
         icon: 'home',
       },
+      { label: 'nav.feed', route: '/feed', icon: 'feed' },
       { label: 'nav.schedule', route: SCHEDULE_ROUTE, icon: 'calendar' },
       {
         label: 'nav.registerAttendance',
@@ -157,7 +158,10 @@ const STAFF_GROUPS: NavGroup[] = [
   },
 ];
 
-/** What staff use every day; Settlements (twice a month) lives in the More sheet. */
+/**
+ * What staff use every day; Settlements (twice a month) lives in the More sheet, where the Feed
+ * comes first.
+ */
 const STAFF_TAB_ROUTES = [
   '/home',
   SCHEDULE_ROUTE,
@@ -168,6 +172,7 @@ const STAFF_TAB_ROUTES = [
 const TRAINEE_ITEMS: NavItem[] = [
   { label: 'nav.home', route: '/home', icon: 'home' },
   { label: 'nav.schedule', route: '/schedule', icon: 'calendar' },
+  { label: 'nav.feed', route: '/feed', icon: 'feed' },
   { label: 'nav.exercises', route: '/exercises', icon: 'dumbbell' },
   { label: 'nav.stats', route: '/stats', icon: 'chart' },
   { label: 'nav.records', route: '/records', icon: 'trophy' },
@@ -179,8 +184,8 @@ const TRAINEE_ITEMS: NavItem[] = [
   },
 ];
 
-/** Stats and Badges are used least, so on phones they are in the Account sheet. */
-const TRAINEE_TAB_ROUTES = ['/home', '/schedule', '/exercises', '/records'];
+/** Exercises, Stats and Badges are used least, so on phones they are in the Account sheet. */
+const TRAINEE_TAB_ROUTES = ['/home', '/schedule', '/feed', '/records'];
 
 function visibleTo(
   items: NavItem[],

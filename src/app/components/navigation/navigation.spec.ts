@@ -31,7 +31,7 @@ describe('buildNavigation', () => {
     const nav = buildNavigation('ADMIN');
 
     expect(outline(nav.groups)).toEqual([
-      'Daily: Dashboard, Schedule, Register attendance, Attendance history',
+      'Daily: Dashboard, Feed, Schedule, Register attendance, Attendance history',
       'People: Trainees, Renewals',
       'Training: Workouts, Records',
       'Money: Settlements, Cash register',
@@ -39,7 +39,7 @@ describe('buildNavigation', () => {
     ]);
   });
 
-  it('gives staff the daily pages as tabs, with Register as the primary one, and the rest in More', () => {
+  it('gives staff the daily pages as tabs, with Register as the primary one, and the rest in More (the Feed first)', () => {
     const nav = buildNavigation('ADMIN');
 
     expect(nav.tabs.map((tab) => english(tab.tabLabel ?? tab.label))).toEqual([
@@ -55,7 +55,7 @@ describe('buildNavigation', () => {
       '/workouts/schedule',
     );
     expect(outline(nav.sheetGroups)).toEqual([
-      'Daily: Attendance history',
+      'Daily: Feed, Attendance history',
       'People: Renewals',
       'Training: Workouts, Records',
       'Money: Settlements, Cash register',
@@ -74,7 +74,7 @@ describe('buildNavigation', () => {
     expect(all).not.toContain('Content');
     expect(all).not.toContain('Badges');
     expect(outline(nav.sheetGroups)).toEqual([
-      'Daily: Attendance history',
+      'Daily: Feed, Attendance history',
       'People: Renewals',
       'Training: Workouts, Records',
       'Money: Settlements',
@@ -85,26 +85,22 @@ describe('buildNavigation', () => {
   /** The first day of badges, just after midnight in Sofia (still Dec 31 in UTC). */
   const LAUNCH = new Date('2026-12-31T22:30:00Z');
 
-  it('gives trainees Home first, four tabs and an Account sheet with Stats and Badges', () => {
+  it('gives trainees Home first, four tabs with the Feed, and an Account sheet with Exercises, Stats and Badges', () => {
     const nav = buildNavigation('TRAINEE', LAUNCH);
 
     expect(outline(nav.groups)).toEqual([
-      '—: Home, Schedule, Exercises, Stats, Records, Badges',
+      '—: Home, Schedule, Feed, Exercises, Stats, Records, Badges',
     ]);
     expect(nav.groups[0].items[0].route).toBe('/home');
-    expect(labels(nav.tabs)).toEqual([
-      'Home',
-      'Schedule',
-      'Exercises',
-      'Records',
-    ]);
+    expect(labels(nav.tabs)).toEqual(['Home', 'Schedule', 'Feed', 'Records']);
     expect(nav.tabs.some((tab) => tab.primary)).toBe(false);
-    expect(outline(nav.sheetGroups)).toEqual(['—: Stats, Badges']);
+    expect(outline(nav.sheetGroups)).toEqual(['—: Exercises, Stats, Badges']);
     expect(english(nav.sheetLabel)).toBe('Account');
     const sheet = itemsOf(nav.sheetGroups);
     expect(isUrlInItems('/stats', sheet)).toBe(true);
     expect(isUrlInItems('/badges', sheet)).toBe(true);
-    expect(isUrlInItems('/exercises/e1', sheet)).toBe(false);
+    expect(isUrlInItems('/exercises/e1', sheet)).toBe(true);
+    expect(isUrlInItems('/feed', sheet)).toBe(false);
   });
 
   it("hides the trainees' Badges until badges start on Jan 1, 2027 (Sofia), not the admin's catalogue", () => {
@@ -112,9 +108,9 @@ describe('buildNavigation', () => {
     const eve = new Date('2026-12-31T21:59:00Z');
     const before = buildNavigation('TRAINEE', eve);
     expect(outline(before.groups)).toEqual([
-      '—: Home, Schedule, Exercises, Stats, Records',
+      '—: Home, Schedule, Feed, Exercises, Stats, Records',
     ]);
-    expect(outline(before.sheetGroups)).toEqual(['—: Stats']);
+    expect(outline(before.sheetGroups)).toEqual(['—: Exercises, Stats']);
     expect(isUrlInItems('/badges', itemsOf(before.sheetGroups))).toBe(false);
     expect(
       labels(itemsOf(buildNavigation('TRAINEE', LAUNCH).groups)),

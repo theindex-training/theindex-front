@@ -53,7 +53,8 @@ export type IconName =
   | 'bell'
   | 'award'
   | 'flame'
-  | 'calendar-check';
+  | 'calendar-check'
+  | 'feed';
 
 /**
  * Inline stroke icons in the Lucide style (24px grid, 2px round strokes, currentColor).

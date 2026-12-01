@@ -322,3 +322,62 @@ export const batchPreview = (trainees: object[]) => ({
   count: trainees.length,
   trainees,
 });
+
+/** A member as the feed shows them (theindex-api `feed`). */
+export const feedMember = (name: string, accountId: string | null) => ({
+  accountId,
+  name,
+  photoUrl: null,
+  profileType: 'TRAINEE',
+});
+
+/** A class's card in the feed: Coach Petar's 18:30 at Lozenets, the viewer and four others. */
+export const feedTrainingPost = (over: object = {}) => ({
+  id: 'post-class',
+  cursor: 'cursor-class',
+  type: 'TRAINING',
+  postedAt: '2026-12-01T17:30:00.000Z',
+  actor: null,
+  hidden: false,
+  training: {
+    gym: { id: 'gym-1', name: 'Lozenets' },
+    startsAt: '2026-12-01T16:30:00.000Z',
+    endsAt: '2026-12-01T17:30:00.000Z',
+    workoutTitle: 'Fran Friday',
+    coach: { ...feedMember('Petar', null), profileType: 'TRAINER' },
+    participants: [feedMember('Ana', 'account-trainee')],
+    othersCount: 4,
+    includesMe: true,
+  },
+  badges: null,
+  record: null,
+  can: { hide: true, show: false, remove: false },
+  ...over,
+});
+
+/** A welcome post in the feed. */
+export const feedJoinedPost = (over: object = {}) => ({
+  id: 'post-joined',
+  cursor: 'cursor-joined',
+  type: 'JOINED',
+  postedAt: '2026-12-01T09:00:00.000Z',
+  actor: feedMember('Ivan', 'account-ivan'),
+  hidden: false,
+  training: null,
+  badges: null,
+  record: null,
+  can: { hide: false, show: false, remove: false },
+  ...over,
+});
+
+/** `GET /api/feed/settings`: a member who hasn't answered the invitation, sharing nothing. */
+export const feedSettings = (over: object = {}) => ({
+  member: true,
+  applicable: ['trainings', 'badges', 'records', 'joined'],
+  trainings: false,
+  badges: false,
+  records: false,
+  joined: false,
+  decidedAt: null,
+  ...over,
+});

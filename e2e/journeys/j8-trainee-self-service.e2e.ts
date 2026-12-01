@@ -204,14 +204,14 @@ test.describe('J8 trainee self-service', () => {
       await expect(
         page
           .getByRole('navigation', { name: tBg('nav.mainLabel') })
-          .getByRole('link', { name: tBg('nav.exercises') }),
+          .getByRole('link', { name: tBg('nav.feed') }),
       ).toBeVisible();
       await page.reload();
       await expect(page.locator('html')).toHaveAttribute('lang', 'bg');
       await expect(
         page
           .getByRole('navigation', { name: tBg('nav.mainLabel') })
-          .getByRole('link', { name: tBg('nav.exercises') }),
+          .getByRole('link', { name: tBg('nav.feed') }),
       ).toBeVisible();
       await page.getByRole('button', { name: tBg('nav.account') }).click();
       await choose(page.getByRole('dialog'), tBg('common.language'), 'EN');
@@ -311,6 +311,7 @@ test.describe('J8 trainee self-service', () => {
       await expect(nav.getByRole('link')).toHaveText([
         t('nav.home'),
         t('nav.schedule'),
+        t('nav.feed'),
         t('nav.exercises'),
         t('nav.stats'),
         t('nav.records'),
@@ -321,6 +322,7 @@ test.describe('J8 trainee self-service', () => {
       await expect(nav.getByRole('link')).toHaveText([
         t('nav.home'),
         t('nav.schedule'),
+        t('nav.feed'),
         t('nav.exercises'),
         t('nav.stats'),
         t('nav.records'),

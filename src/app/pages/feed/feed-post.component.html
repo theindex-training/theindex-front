@@ -1,0 +1,185 @@
+<article
+  class="feed-post"
+  [class.feed-post--hidden]="post.hidden"
+  [attr.data-testid]="'feed-post-' + post.id"
+  [attr.aria-labelledby]="'feed-post-title-' + post.id"
+>
+  <header class="feed-post__head">
+    @if (post.training) {
+      <app-avatar
+        [name]="post.training.coach.name"
+        [photoUrl]="post.training.coach.photoUrl"
+      />
+    } @else if (post.actor) {
+      <app-avatar [name]="post.actor.name" [photoUrl]="post.actor.photoUrl" />
+    }
+    <div class="feed-post__heading">
+      <h2 class="feed-post__title" [id]="'feed-post-title-' + post.id">
+        {{ title() }}
+      </h2>
+      <p class="feed-post__meta">
+        <time [attr.datetime]="post.postedAt">{{ when() }}</time>
+      </p>
+    </div>
+  </header>
+
+  @switch (post.type) {
+    @case ('TRAINING') {
+      @if (post.training; as training) {
+        <div class="feed-post__body">
+          <p class="feed-post__line">
+            {{ classTime() }} · {{ training.gym.name }}
+          </p>
+          @if (training.workoutTitle) {
+            <p class="feed-post__line">
+              {{
+                'feed.post.training.workout'
+                  | transloco: { title: training.workoutTitle }
+              }}
+            </p>
+          }
+          <div class="feed-post__people">
+            @if (training.participants.length) {
+              <ul
+                class="feed-post__avatars"
+                [attr.aria-label]="
+                  'feed.post.training.trainedLabel' | transloco
+                "
+              >
+                @for (
+                  person of training.participants.slice(0, avatarLimit);
+                  track $index
+                ) {
+                  <li>
+                    <app-avatar
+                      [name]="person.name"
+                      [photoUrl]="person.photoUrl"
+                    />
+                  </li>
+                }
+              </ul>
+            }
+            <p class="feed-post__line" data-testid="feed-training-count">
+              @if (names()) {
+                <strong>{{ names() }}</strong>
+                @if (training.othersCount) {
+                  {{
+                    'feed.post.training.andOthers'
+                      | transloco: { count: training.othersCount }
+                  }}
+                }
+              } @else {
+                {{
+                  'feed.post.training.trained' | transloco: { count: trained() }
+                }}
+              }
+            </p>
+          </div>
+        </div>
+      }
+    }
+    @case ('JOINED') {
+      <p class="feed-post__body feed-post__line">
+        {{ 'feed.post.joined.text' | transloco }}
+      </p>
+    }
+    @case ('BADGES') {
+      <ul class="feed-post__badges">
+        @for (badge of post.badges ?? []; track badge.traineeBadgeId) {
+          <li class="feed-post__badge">
+            <app-badge-art
+              [imageUrl]="badge.imageUrl"
+              [material]="
+                badge.kind === 'YEARLY' ? 'GOLD' : (badge.material ?? 'CHALK')
+              "
+              [measure]="badge.measure"
+              [level]="badge.kind === 'ACHIEVEMENT' ? badge.level : null"
+              [month]="badge.kind === 'MONTHLY' ? badge.month : null"
+              [year]="badge.kind === 'MONTHLY' ? badge.year : null"
+              [grandSlam]="badge.kind === 'YEARLY' ? badge.year : null"
+            />
+            <span>{{ badgeName(badge) }}</span>
+          </li>
+        }
+      </ul>
+    }
+    @case ('RECORD') {
+      @if (post.record; as record) {
+        <div class="feed-post__body">
+          <p class="feed-post__score">
+            <span class="num" data-testid="feed-record-score">{{
+              score()
+            }}</span>
+            @if (improvement()) {
+              <app-chip tone="success">{{ improvement() }}</app-chip>
+            }
+            @if (record.scaled) {
+              <app-chip tone="neutral">{{
+                'records.scaled' | transloco
+              }}</app-chip>
+            }
+          </p>
+          @if (previousBest()) {
+            <p class="feed-post__line">{{ previousBest() }}</p>
+          }
+          <p class="feed-post__line">
+            <a [routerLink]="['/records', record.benchmark.id]">{{
+              record.benchmark.name
+            }}</a>
+            · {{ performedOn() }}
+          </p>
+          @if (record.note) {
+            <p class="feed-post__note">{{ record.note }}</p>
+          }
+        </div>
+      }
+    }
+  }
+
+  @if (post.hidden) {
+    <p class="feed-post__hidden">
+      {{
+        (post.training ? 'feed.post.hiddenCard' : 'feed.post.hidden')
+          | transloco
+      }}
+    </p>
+  }
+
+  @if (post.can.hide || post.can.show || post.can.remove) {
+    <div class="feed-post__actions">
+      @if (post.can.hide) {
+        <button
+          class="btn btn--ghost"
+          type="button"
+          [disabled]="busy"
+          (click)="hide.emit(post)"
+        >
+          {{
+            (post.training ? 'feed.actions.hideCard' : 'feed.actions.hide')
+              | transloco
+          }}
+        </button>
+      }
+      @if (post.can.show) {
+        <button
+          class="btn btn--ghost"
+          type="button"
+          [disabled]="busy"
+          (click)="show.emit(post)"
+        >
+          {{ 'feed.actions.show' | transloco }}
+        </button>
+      }
+      @if (post.can.remove) {
+        <button
+          class="btn btn--danger"
+          type="button"
+          [disabled]="busy"
+          (click)="remove.emit(post)"
+        >
+          {{ 'feed.actions.remove' | transloco }}
+        </button>
+      }
+    </div>
+  }
+</article>

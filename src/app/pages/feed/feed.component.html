@@ -1,0 +1,152 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'feed.title' | transloco"
+    [subtitle]="'feed.subtitle' | transloco"
+  />
+
+  @if (member) {
+    <div class="list-toolbar">
+      <app-segmented-control
+        [label]="'feed.tabs.label' | transloco"
+        [options]="tabOptions"
+        [value]="tab"
+        (valueChange)="selectTab($event)"
+      />
+      <a class="btn btn--ghost feed__settings-link" routerLink="/feed/settings">
+        {{ 'feed.settingsLink' | transloco }}
+      </a>
+    </div>
+  }
+
+  @if (invite === 'full') {
+    <section
+      class="panel feed-invite"
+      data-testid="feed-invite"
+      aria-labelledby="feed-invite-title"
+    >
+      <h2 class="panel__title" id="feed-invite-title">
+        {{ 'feed.invite.title' | transloco }}
+      </h2>
+      <p class="feed-invite__text">{{ 'feed.invite.text' | transloco }}</p>
+      <ul class="feed-invite__list">
+        @for (key of settings?.applicable ?? []; track key) {
+          <li>{{ 'feed.settings.' + key + '.label' | transloco }}</li>
+        }
+      </ul>
+      <p class="feed-invite__text text-muted">
+        {{ 'feed.invite.privacy' | transloco }}
+      </p>
+      <div class="form-actions">
+        <button
+          class="btn btn--ghost"
+          type="button"
+          [disabled]="savingInvite"
+          (click)="notNow()"
+        >
+          {{ 'feed.invite.notNow' | transloco }}
+        </button>
+        <a class="btn btn--secondary" routerLink="/feed/settings">
+          {{ 'feed.invite.choose' | transloco }}
+        </a>
+        <button
+          class="btn btn--primary"
+          type="button"
+          [disabled]="savingInvite"
+          (click)="shareAll()"
+        >
+          {{
+            (savingInvite ? 'common.saving' : 'feed.invite.shareAll')
+              | transloco
+          }}
+        </button>
+      </div>
+    </section>
+  } @else if (invite === 'reminder') {
+    <p class="notice feed-invite--reminder" data-testid="feed-invite-reminder">
+      <span>{{ 'feed.invite.reminder' | transloco }}</span>
+      <button
+        class="btn btn--secondary"
+        type="button"
+        [disabled]="savingInvite"
+        (click)="shareAll()"
+      >
+        {{ 'feed.invite.shareAll' | transloco }}
+      </button>
+    </p>
+  }
+
+  @if (actionError) {
+    <p class="notice notice--danger" role="alert">
+      {{ actionError | uiMessage }}
+    </p>
+  }
+
+  @if (newCount > 0) {
+    <div class="feed__new">
+      <button
+        class="btn btn--primary"
+        type="button"
+        data-testid="feed-new-posts"
+        (click)="showNew()"
+      >
+        {{ 'feed.newPosts' | transloco: { count: newCount } }}
+      </button>
+    </div>
+  }
+
+  @if (loading) {
+    <app-skeleton-list [label]="'feed.loading' | transloco" />
+  } @else if (errorMessage) {
+    <app-empty-state
+      tone="danger"
+      [title]="'feed.loadError' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else if (!posts.length) {
+    <app-empty-state
+      icon="feed"
+      [title]="
+        (tab === 'mine' ? 'feed.empty.mineTitle' : 'feed.empty.title')
+          | transloco
+      "
+      [message]="
+        (tab === 'mine' ? 'feed.empty.mineMessage' : 'feed.empty.message')
+          | transloco
+      "
+    />
+  } @else {
+    <ol class="feed__list" [attr.aria-label]="'feed.listLabel' | transloco">
+      @for (post of posts; track post.id) {
+        <li>
+          <app-feed-post
+            [post]="post"
+            [myAccountId]="myAccountId"
+            [busy]="busyId === post.id"
+            (hide)="hidePost($event)"
+            (show)="showPost($event)"
+            (remove)="removePost($event)"
+          />
+        </li>
+      }
+    </ol>
+    @if (nextCursor) {
+      <div #sentinel class="feed__sentinel" aria-hidden="true"></div>
+      <div class="form-actions">
+        <button
+          class="btn btn--secondary"
+          type="button"
+          [disabled]="loadingMore"
+          (click)="showMore()"
+        >
+          {{ (loadingMore ? 'common.loading' : 'feed.showMore') | transloco }}
+        </button>
+      </div>
+    } @else {
+      <p class="feed__end">{{ 'feed.end' | transloco }}</p>
+    }
+  }
+</section>

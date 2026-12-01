@@ -4,7 +4,7 @@ The members' community feed: what people at The Index train and achieve, with re
 comments, then friends. It is built across both repos (theindex-api first, then theindex-front)
 in phases, aiming to go live around **Dec 18–20, 2026**, before the badges launch on Jan 1, 2027.
 
-Status: **agreed** (Dec 1, 2026); phase 1 in progress.
+Status: **agreed** (Dec 1, 2026). Phase 1 is built (theindex-api and theindex-front, branch `claude/blissful-brown-y82fut`); phase 2 is next.
 
 ## Decisions so far
 
@@ -178,7 +178,7 @@ as notifications do.
 | Route | Answer |
 |---|---|
 | `GET /api/feed?tab=everyone\|mine&before=<cursor>&limit=20` | `{ posts, nextCursor }`. `everyone` is what V may see; `mine` is posts about V (including hidden ones). The cursor is (`postedAt`, `id`), so pages never repeat or skip a post when new ones arrive. |
-| `GET /api/feed/new-count?after=<cursor>` | `{ count }` of visible posts newer than the newest V has (the "N new posts" pill, polled every minute while the tab is visible). |
+| `GET /api/feed/new-count?after=<cursor>` | `{ count }` of visible posts newer than the newest V has (the "N new posts" pill, polled every minute while the tab is visible). Each post carries its own `cursor` for this. |
 | `GET /api/feed/posts/:id` | One post (404 when V can't see it). |
 | `PUT /api/feed/posts/:id/reaction` `{ type }`, `DELETE` | V's reaction (200, the post's reaction summary). |
 | `GET /api/feed/posts/:id/reactions` | Who reacted: `[{ member, type }]`. |
@@ -209,6 +209,7 @@ No payment status, subscription or nickname appears anywhere.
     first in the More sheet; the staff tabs stay as they are.
   - Trainees: Home, Schedule, **Feed**, Records, Account. Exercises becomes a tile in the Account
     sheet, with Stats and Badges.
+  - Bulgarian names the page „Общност“ (community).
 - **The feed page:**
   - `app-page-header` and the tab row Everyone / Mine (Friends in phase 3), kept as `?tab=`.
   - **Sharing prompt:** while `decidedAt` is null, or the person shares nothing, the first card is

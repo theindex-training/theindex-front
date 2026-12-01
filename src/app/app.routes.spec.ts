@@ -62,6 +62,9 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   'change-password': null,
   // Every role's own notifications (the bell's "See all").
   notifications: null,
+  // The members' feed and what they share in it: every role.
+  feed: null,
+  'feed/settings': null,
   'my-details': WITH_PROFILE,
   accounts: ADMIN,
   'accounts/:id': ADMIN,

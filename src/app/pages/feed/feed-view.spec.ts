@@ -1,0 +1,177 @@
+import en from '../../../../public/i18n/en.json';
+import { FeedBadge } from '../../services/feed.service';
+import { recordPost, settings, trainingPost } from '../../../testing/feed';
+import {
+  FeedTexts,
+  badgeTitle,
+  inviteState,
+  participantNames,
+  postTitle,
+  previousBestText,
+  recordImprovement,
+  shareAllChange,
+} from './feed-view';
+
+/** English texts with `{param}` filled in and ICU plurals picked by `count`. */
+function translate(key: string, params: Record<string, unknown> = {}): string {
+  const text = key
+    .split('.')
+    .reduce<unknown>(
+      (node, part) => (node as Record<string, unknown>)?.[part],
+      en,
+    );
+  if (typeof text !== 'string') return key;
+  const plural = text.replace(
+    /\{(\w+), plural, one \{([^}]*)\} other \{([^}]*)\}\}/,
+    (_m, name: string, one: string, other: string) =>
+      (params[name] === 1 ? one : other).replace('#', String(params[name])),
+  );
+  return plural.replace(/\{(\w+)\}/g, (_m, name: string) => {
+    const value = params[name];
+    return typeof value === 'string' || typeof value === 'number'
+      ? String(value)
+      : '';
+  });
+}
+
+const texts: FeedTexts = {
+  t: translate,
+  number: (value) => String(value),
+  monthYear: (value) =>
+    value.toLocaleString('en-GB', { month: 'long', year: 'numeric' }),
+};
+
+describe('inviteState', () => {
+  const now = new Date('2026-12-20T10:00:00Z');
+
+  it('invites a member who shares nothing and has not answered', () => {
+    expect(inviteState(settings(), now)).toBe('full');
+  });
+
+  it('is quiet for two weeks after "Not now", then reminds', () => {
+    expect(
+      inviteState(settings({ decidedAt: '2026-12-10T10:00:00Z' }), now),
+    ).toBeNull();
+    expect(
+      inviteState(settings({ decidedAt: '2026-12-06T10:00:00Z' }), now),
+    ).toBe('reminder');
+  });
+
+  it('never for someone who shares, or who is not a member', () => {
+    expect(inviteState(settings({ records: true }), now)).toBeNull();
+    expect(
+      inviteState(settings({ member: false, applicable: [] }), now),
+    ).toBeNull();
+    expect(inviteState(null, now)).toBeNull();
+  });
+
+  it('a switch that does not apply (a trainer’s trainings) is no sharing', () => {
+    const coach = settings({
+      applicable: ['records', 'joined'],
+      trainings: true,
+    });
+    expect(inviteState(coach, now)).toBe('full');
+  });
+});
+
+describe('shareAllChange', () => {
+  it('turns on every switch that applies', () => {
+    expect(shareAllChange(settings())).toEqual({
+      trainings: true,
+      badges: true,
+      records: true,
+      joined: true,
+    });
+    expect(
+      shareAllChange(settings({ applicable: ['records', 'joined'] })),
+    ).toEqual({ records: true, joined: true });
+  });
+});
+
+describe('post texts', () => {
+  it('names a class by its coach, and the viewer first as "You"', () => {
+    const post = trainingPost();
+    post.training!.participants.push({
+      accountId: 'me',
+      name: 'Boris',
+      photoUrl: null,
+      profileType: 'TRAINEE',
+    });
+    expect(postTitle(post, texts)).toBe('Training with Petar');
+    expect(participantNames(post, 'me', texts)).toBe('You, Ana');
+    expect(participantNames(post, 'someone-else', texts)).toBe('Ana, Boris');
+  });
+
+  it('a personal best gives the improvement as a figure, or the previous best', () => {
+    const post = recordPost();
+    expect(postTitle(post, texts)).toBe(
+      'Ana set a new personal best in Snatch',
+    );
+    expect(recordImprovement(post.record!, texts)).toBe('+5 kg');
+
+    const first = recordPost();
+    first.record!.previousBest = null;
+    expect(postTitle(first, texts)).toBe('Ana logged their first Snatch');
+    expect(recordImprovement(first.record!, texts)).toBeNull();
+
+    const fran = recordPost();
+    fran.record!.benchmark.scoreType = 'TIME';
+    fran.record!.score = {
+      ...fran.record!.score,
+      loadKg: null,
+      timeSeconds: 266,
+    };
+    fran.record!.previousBest = {
+      ...fran.record!.previousBest!,
+      loadKg: null,
+      timeSeconds: 290,
+    };
+    expect(recordImprovement(fran.record!, texts)).toBe('−0:24');
+
+    const cindy = recordPost();
+    cindy.record!.benchmark.scoreType = 'ROUNDS_REPS';
+    cindy.record!.score = { ...cindy.record!.score, rounds: 12, reps: 5 };
+    cindy.record!.previousBest = {
+      ...cindy.record!.score,
+      rounds: 11,
+      reps: 0,
+    };
+    expect(recordImprovement(cindy.record!, texts)).toBeNull();
+    expect(previousBestText(cindy.record!, texts)).toBe(
+      'Previous best: 11 rounds',
+    );
+  });
+
+  it('an edited result that no longer beat the earlier ones makes no PR claim', () => {
+    const post = recordPost();
+    post.record!.personalBest = false;
+    expect(postTitle(post, texts)).toBe('Ana logged Snatch');
+    expect(recordImprovement(post.record!, texts)).toBeNull();
+    expect(previousBestText(post.record!, texts)).toBeNull();
+  });
+
+  it('names badges by kind', () => {
+    const badge = (extra: Partial<FeedBadge>): FeedBadge => ({
+      traineeBadgeId: 'tb',
+      badgeId: 'b',
+      kind: 'ACHIEVEMENT',
+      name: 'The Grind',
+      year: null,
+      month: null,
+      goal: null,
+      measure: 'TRAININGS',
+      level: 3,
+      material: 'RUBBER',
+      threshold: 50,
+      imageUrl: null,
+      ...extra,
+    });
+    expect(badgeTitle(badge({}), texts)).toBe('The Grind · Rubber');
+    expect(
+      badgeTitle(badge({ kind: 'MONTHLY', year: 2027, month: 1 }), texts),
+    ).toBe('January 2027 challenge');
+    expect(
+      badgeTitle(badge({ kind: 'YEARLY', name: 'Grand Slam 2027' }), texts),
+    ).toBe('Grand Slam 2027');
+  });
+});
