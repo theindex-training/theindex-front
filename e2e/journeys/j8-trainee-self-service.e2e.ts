@@ -298,14 +298,26 @@ test.describe('J8 trainee self-service', () => {
   );
 
   test(
-    'on desktop, the sidebar offers only the trainee pages',
+    'on desktop, the sidebar offers only the trainee pages, Badges from Jan 1, 2027',
     { tag: '@desktop' },
     async ({ page, api, signInAs }) => {
+      // TODO(after 2027-01-01): drop the dated part with `BADGES_NAV_FROM` (navigation.ts).
+      await page.clock.setFixedTime('2026-11-30T12:00:00+02:00');
       await signInAs('TRAINEE');
       mockTraineeData(api);
 
       await page.goto('/home');
       const nav = page.getByRole('navigation', { name: t('nav.mainLabel') });
+      await expect(nav.getByRole('link')).toHaveText([
+        t('nav.home'),
+        t('nav.schedule'),
+        t('nav.exercises'),
+        t('nav.stats'),
+        t('nav.records'),
+      ]);
+
+      await page.clock.setFixedTime('2027-01-12T12:00:00+02:00');
+      await page.reload();
       await expect(nav.getByRole('link')).toHaveText([
         t('nav.home'),
         t('nav.schedule'),

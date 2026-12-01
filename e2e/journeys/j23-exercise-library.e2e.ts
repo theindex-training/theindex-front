@@ -99,6 +99,8 @@ test.describe('J23 exercise library', () => {
     'on a phone, Exercises is a tab and Stats and Badges are in the Account sheet',
     { tag: '@mobile' },
     async ({ page, api, signInAs }) => {
+      // After badges start (Jan 1, 2027), when Badges is in the sheet.
+      await page.clock.setFixedTime('2027-01-12T12:00:00+02:00');
       await signInAs('TRAINEE', { traineeProfileId: 'trainee-1' });
       mockTraineeHome(api);
 
