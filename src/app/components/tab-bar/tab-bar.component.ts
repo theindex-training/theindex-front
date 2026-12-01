@@ -1,3 +1,4 @@
+import { HolidaySnowdriftComponent } from '../../holidays/holiday-snowdrift.component';
 import {
   Component,
   EventEmitter,
@@ -14,7 +15,12 @@ import { NavItem, isItemActive } from '../navigation/navigation';
 @Component({
   selector: 'app-tab-bar',
   standalone: true,
-  imports: [RouterLink, TranslocoPipe, IconComponent],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    IconComponent,
+    HolidaySnowdriftComponent,
+  ],
   templateUrl: './tab-bar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tab-bar.component.scss',

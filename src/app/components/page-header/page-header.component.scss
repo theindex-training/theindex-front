@@ -27,38 +27,50 @@
   line-height: 0.95;
 }
 
-// The holidays' snow cap on the title (HolidayService marks <html> in December). Its depth grows
-// through December (--holiday-snow-depth, 0–1); the edge layer under it shows it on light pages.
+// The holidays' snow on the title (HolidayService marks <html> in December): a copy of the title
+// (`data-snow`), cut to the tops of its letters and pushed up a little, so the snow sits on each
+// letter (flat on an E, rounded on an O, two caps on an H) with an uneven, dripping edge. It grows
+// through December (--holiday-snow-depth, 0–1). The copy is hidden from screen readers (`/ ''`); a
+// second, darker copy just under it (--snow-edge) outlines it on light pages and dark letters alike.
 .page-header__title-text {
   position: relative;
   display: inline-block;
+  // Where the capitals start in the line: Sofia Sans Condensed's ascent (0.9em), descent (0.3em)
+  // and cap height (0.66em) at the title's line-height (0.95).
+  --snow-cap-top: 0.115em;
+  --snow-band: calc(0.08em + 0.07em * var(--holiday-snow-depth, 0));
+  --snow-solid: calc(var(--snow-cap-top) + var(--snow-band) * 0.5);
+  --snow-drip: calc(var(--snow-band) * 0.96 + 0.036em);
+  --snow-lift: calc(var(--snow-band) * -0.4);
 }
 
 :host-context(html[data-holiday-snow]) .page-header__title-text::before,
 :host-context(html[data-holiday-snow]) .page-header__title-text::after {
-  content: '';
+  content: attr(data-snow);
+  content: attr(data-snow) / '';
   position: absolute;
-  right: -0.06em;
-  bottom: calc(100% - 0.14em);
-  left: -0.06em;
-  height: calc(0.06em + 0.2em * var(--holiday-snow-depth, 0));
-  border-radius: 0.3em 0.3em 0.04em 0.04em;
-  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 16' preserveAspectRatio='none'%3E%3Cpath d='M0 16V9C5 3 10 3 14 6s8 5 14 1 9-5 14-2 9 5 14 3V16Z'/%3E%3C/svg%3E")
-    repeat-x left bottom / 1.1em 100%;
+  inset: 0;
+  -webkit-text-stroke: calc(0.02em + 0.025em * var(--holiday-snow-depth, 0))
+    currentColor;
+  // The drips: a 300-wide strip whose top 12 units hold the uneven edge (the tall rest stays
+  // transparent, past the letters, so the strip's own edge never shows).
+  mask:
+    linear-gradient(#000 0 0) 0 0 / 100% var(--snow-solid) no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 120' preserveAspectRatio='none'%3E%3Cpath d='M0 0H300V2C292 2 290 5 284 5S276 2 268 2 258 3 252 3 246 9 241 9 236 3 228 3 214 4 206 4 200 2 192 2 186 6 180 6 174 2 160 2 150 3 140 3 136 10 131 10 126 3 116 3 104 5 96 5 90 2 80 2 72 2 66 2 62 7 58 7 54 3 44 3 34 5 26 5 20 2 12 2 4 3 0 2Z'/%3E%3C/svg%3E")
+      0 calc(var(--snow-solid) - 1.5px) / 3.1em calc(var(--snow-drip) * 10)
+      repeat-x;
+  transform: translateY(var(--snow-lift));
   pointer-events: none;
 }
 
 :host-context(html[data-holiday-snow]) .page-header__title-text::before {
-  // A little taller and wider than the snow, so it outlines its top.
-  right: -0.08em;
-  left: -0.08em;
-  height: calc(0.06em + 0.2em * var(--holiday-snow-depth, 0) + 2px);
-  background: var(--snow-edge);
-  transform: translateY(1px);
+  color: var(--snow-edge);
+  transform: translateY(calc(var(--snow-lift) + 0.025em));
 }
 
 :host-context(html[data-holiday-snow]) .page-header__title-text::after {
-  background: var(--snow-fill);
+  color: var(--snow-fill);
+  filter: drop-shadow(0 -1px 0 var(--snow-edge));
 }
 
 .page-header__back {

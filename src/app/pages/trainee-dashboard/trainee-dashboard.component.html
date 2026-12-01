@@ -6,6 +6,8 @@
 
   <app-year-in-review />
 
+  <app-banitsa />
+
   <app-advent-calendar />
 
   @if (errorMessage && loading) {
@@ -18,7 +20,7 @@
     @if (!subscriptionsLoading && !subscriptionErrorMessage) {
       @let current = summary;
       <section
-        class="summary"
+        class="summary holiday-frost"
         [class]="'summary--' + current.level.toLowerCase()"
         aria-labelledby="subscription-summary-title"
         data-testid="subscription-summary"
@@ -77,7 +79,7 @@
           </div>
         </div>
         <ul
-          class="trainings"
+          class="trainings holiday-frost"
           [attr.aria-label]="'traineeDashboard.myBookings.title' | transloco"
         >
           @for (training of myBookings; track training.id) {
@@ -195,7 +197,7 @@
             </h3>
             @if (day.trainings.length) {
               <ul
-                class="trainings"
+                class="trainings holiday-frost"
                 [attr.aria-label]="
                   'schedules.days.trainingsOf'
                     | transloco: { day: dayLabel(day.date) }

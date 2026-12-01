@@ -15,6 +15,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { filter, map } from 'rxjs';
 import { HolidayService } from './holiday.service';
+import { SantaSleighComponent } from './santa-sleigh.component';
 import { Snowfall } from './snowfall';
 
 /** How long a celebration's line stays. */
@@ -35,7 +36,7 @@ const ROCKET_INTERVAL = 30_000;
 @Component({
   selector: 'app-holiday-layer',
   standalone: true,
-  imports: [TranslocoPipe],
+  imports: [TranslocoPipe, SantaSleighComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (falling()) {
@@ -46,10 +47,11 @@ const ROCKET_INTERVAL = 30_000;
         data-testid="holiday-snow"
       ></canvas>
     }
+    <app-santa-sleigh />
     <div class="holiday-layer__line-region" aria-live="polite">
-      @if (line(); as key) {
+      @if (line(); as line) {
         <p class="holiday-layer__line" data-testid="holiday-celebration">
-          {{ key | transloco }}
+          {{ line.key | transloco: line.params }}
         </p>
       }
     </div>
@@ -65,8 +67,11 @@ export class HolidayLayerComponent {
   readonly falling = computed(
     () => this.holidays.effects() && !this.holidays.reducedMotion(),
   );
-  /** The celebration's line being shown, as a translation key. */
-  readonly line = signal<string | null>(null);
+  /** The celebration's line being shown: its translation key and parameters. */
+  readonly line = signal<{
+    key: string;
+    params: Record<string, string> | undefined;
+  } | null>(null);
 
   private snowfall: Snowfall | null = null;
   private readonly ready = signal(false);
@@ -127,7 +132,7 @@ export class HolidayLayerComponent {
         return;
       }
       if (celebration.key) {
-        this.line.set(celebration.key);
+        this.line.set({ key: celebration.key, params: celebration.params });
         clearTimeout(this.hideTimer);
         this.hideTimer = setTimeout(() => this.line.set(null), CELEBRATION_MS);
       }
@@ -137,7 +142,9 @@ export class HolidayLayerComponent {
           x: this.view.innerWidth / 2,
           y: this.view.innerHeight - 140,
         };
-        if (celebration.burst === 'confetti') {
+        if (celebration.burst === 'champagne') {
+          this.snowfall.champagne(x, y);
+        } else if (celebration.burst === 'confetti') {
           this.snowfall.confetti(x, y);
         } else if (celebration.burst === 'fireworks') {
           this.snowfall.fireworks(x, y - 80);

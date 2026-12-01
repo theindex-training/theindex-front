@@ -93,6 +93,11 @@ describe('HolidayGiftComponent', () => {
       gifts: [22],
     });
 
+    // A click outside (on the backdrop, the dialog element itself) leaves it open.
+    dialog(fixture).click();
+    await fixture.whenStable();
+    expect(dialog(fixture).hasAttribute('open')).toBe(true);
+
     (
       (fixture.nativeElement as HTMLElement).querySelector(
         '.gift-dialog .btn',
