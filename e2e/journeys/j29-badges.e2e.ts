@@ -4,8 +4,8 @@ import { t } from '../support/i18n';
 
 /**
  * J29: badges. A trainee sees on their dashboard that badges wait, opens the Badges page, sees
- * this month's personal target and claims everything at once, which reveals the badges one after
- * another.
+ * this month's personal target and the year's Grand Slam, and claims everything at once, which
+ * reveals the badges one after another.
  */
 test.describe('J29 badges', { tag: ['@desktop', '@mobile'] }, () => {
   /** Wednesday 20 Jan 2027, 12:00 in Sofia. */
@@ -17,8 +17,15 @@ test.describe('J29 badges', { tag: ['@desktop', '@mobile'] }, () => {
     month: 1,
     endsAt: '2027-01-31T22:00:00.000Z',
     target: 7,
+    goal: 'TRAININGS',
     baseline: 5,
     count: 3,
+    trainings: 3,
+    kept: 0,
+    share: null,
+    percent: null,
+    weeklyTrainings: null,
+    weeks: null,
     earned: null,
   };
   const level = (
@@ -45,6 +52,24 @@ test.describe('J29 badges', { tag: ['@desktop', '@mobile'] }, () => {
     toClaim: 2,
     month: january,
     months: [january],
+    grandSlams: [
+      {
+        badgeId: 'gs',
+        year: 2027,
+        name: 'Grand Slam 2027',
+        status: 'ON_TRACK',
+        won: 0,
+        total: 12,
+        months: Array.from({ length: 12 }, (_, i) => ({
+          month: i + 1,
+          state: i === 0 ? 'CURRENT' : 'UPCOMING',
+          imageUrl: null,
+        })),
+        earned: null,
+        earnedByPercent: 0,
+        imageUrl: null,
+      },
+    ],
     achievements: [
       {
         badgeId: 'grind',
@@ -92,11 +117,24 @@ test.describe('J29 badges', { tag: ['@desktop', '@mobile'] }, () => {
     await expect(page).toHaveURL(/\/badges$/);
 
     await expect(page.getByTestId('badges-month')).toContainText(
-      t('badges.month.target', { count: 7 }),
+      t('badges.goals.TRAININGS.target', { count: 7 }),
     );
     await expect(
-      page.getByRole('progressbar', { name: t('badges.month.progressLabel') }),
-    ).toHaveAttribute('aria-valuenow', '3');
+      page.getByRole('progressbar', {
+        name: t('badges.goals.TRAININGS.name'),
+      }),
+    ).toHaveAttribute(
+      'aria-valuetext',
+      t('badges.goals.TRAININGS.count', { count: 3, target: 7 }),
+    );
+    await expect(page.getByTestId('badges-grand-slam-status-2027')).toHaveText(
+      t('badges.grandSlam.onTrack', { won: 0, total: 12, month: 'January' }),
+    );
+    await expect(
+      page.getByRole('progressbar', {
+        name: t('badges.grandSlam.progressLabel', { year: 2027 }),
+      }),
+    ).toHaveAttribute('aria-valuenow', '0');
 
     await page
       .getByTestId('badges-to-claim')

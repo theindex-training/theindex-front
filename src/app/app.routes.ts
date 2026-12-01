@@ -183,6 +183,16 @@ export const routes: Routes = [
         data: { roles: ['ADMIN'] },
       },
       {
+        path: 'badges/catalogue/years/:id',
+        title: 'badges.admin.years.editTitle',
+        loadComponent: () =>
+          import('./pages/badges/admin/year-edit.component').then(
+            (m) => m.YearEditComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
         path: 'badges/catalogue/months/:id',
         title: 'badges.admin.monthTitle',
         loadComponent: () =>

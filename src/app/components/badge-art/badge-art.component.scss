@@ -87,6 +87,11 @@
   font-size: calc(var(--badge-size) * 0.18);
 }
 
+.badge-art__level--year {
+  font-size: calc(var(--badge-size) * 0.12);
+  letter-spacing: var(--label-tracking);
+}
+
 .badge-art__number {
   inset-block-start: 26%;
   font-size: calc(var(--badge-size) * 0.36);

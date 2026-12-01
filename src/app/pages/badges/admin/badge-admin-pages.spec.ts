@@ -11,11 +11,13 @@ import { signInAs } from '../../../../testing/jwt';
 import {
   AdminAchievement,
   AdminMonth,
+  AdminYear,
   BadgeCatalogue,
 } from '../../../services/badges.service';
 import { AchievementEditComponent } from './achievement-edit.component';
 import { BadgeCatalogueComponent } from './badge-catalogue.component';
 import { MonthEditComponent } from './month-edit.component';
+import { YearEditComponent } from './year-edit.component';
 
 const GRIND: AdminAchievement = {
   id: 'grind',
@@ -46,9 +48,14 @@ const month = (over: Partial<AdminMonth> = {}): AdminMonth => ({
   id: 'feb',
   year: 2027,
   month: 2,
+  goal: 'TRAININGS' as const,
   targetFloor: 4,
   targetStep: 2,
   targetCeiling: 10,
+  targetPercent: 80,
+  weeklyTrainings: 2,
+  weeksOff: 1,
+  weeks: 4,
   isActive: true,
   imageUrl: null,
   started: false,
@@ -57,8 +64,19 @@ const month = (over: Partial<AdminMonth> = {}): AdminMonth => ({
   ...over,
 });
 
+const SLAM: AdminYear = {
+  id: 'y2027',
+  year: 2027,
+  name: 'Grand Slam 2027',
+  isActive: true,
+  imageUrl: null,
+  months: 12,
+  earnedCount: 0,
+};
+
 const CATALOGUE: BadgeCatalogue = {
   achievements: [GRIND],
+  years: [] as AdminYear[],
   months: [
     month(),
     month({
@@ -96,6 +114,10 @@ describe('Badge admin pages', () => {
           {
             path: 'badges/catalogue/months/:id',
             component: MonthEditComponent,
+          },
+          {
+            path: 'badges/catalogue/years/:id',
+            component: YearEditComponent,
           },
         ]),
       ],
@@ -142,7 +164,7 @@ describe('Badge admin pages', () => {
       const january = page.query('[data-testid="catalogue-month-2027-1"]')!;
       expect(january.textContent).toContain('January 2027');
       expect(january.textContent).toContain(
-        'Target: usual + 2, between 4 and 10',
+        'Trainings: usual + 2, between 4 and 10',
       );
       expect(january.textContent).toContain(
         '40 trainees with a target, 12 won',
@@ -363,6 +385,7 @@ describe('Badge admin pages', () => {
       const req = http.expectOne('/api/badges/months/feb');
       expect(req.request.method).toBe('PATCH');
       expect(req.request.body).toEqual({
+        goal: 'TRAININGS',
         targetFloor: 5,
         targetStep: 2,
         targetCeiling: 12,
@@ -387,6 +410,101 @@ describe('Badge admin pages', () => {
       req.flush(month({ id: 'jan', month: 1, started: true, isActive: false }));
       await page.settle();
       http.expectOne('/api/badges').flush(CATALOGUE);
+    });
+
+    it('switches the goal before the month starts and sends only its fields', async () => {
+      await open('/badges/catalogue/months/feb', MonthEditComponent);
+
+      await page.select('#month-goal', 'STEADY_WEEKS');
+      expect(page.query('#month-targetFloor')).toBeNull();
+      expect(page.query('[data-testid="month-preview"]')).toBeNull();
+      expect(
+        page.query('[data-testid="month-goal-target"]')!.textContent,
+      ).toContain(
+        'Everyone’s target: 3 weeks of 4, each with at least 2 trainings.',
+      );
+      await page.type('#month-weeksOff', '5');
+      await page.submit();
+      http.expectNone('/api/badges/months/feb');
+      expect(page.text()).toContain('Enter a whole number from 0 to 4.');
+
+      await page.type('#month-weeksOff', '0');
+      await page.type('#month-weeklyTrainings', '3');
+      expect(
+        page.query('[data-testid="month-goal-target"]')!.textContent,
+      ).toContain('4 weeks of 4, each with at least 3 trainings');
+      await page.submit();
+      const req = http.expectOne('/api/badges/months/feb');
+      expect(req.request.body).toEqual({
+        goal: 'STEADY_WEEKS',
+        weeklyTrainings: 3,
+        weeksOff: 0,
+        isActive: true,
+      });
+      req.flush(
+        month({ goal: 'STEADY_WEEKS', weeklyTrainings: 3, weeksOff: 0 }),
+      );
+      await page.settle();
+      http.expectOne('/api/badges').flush(CATALOGUE);
+    });
+  });
+
+  describe("a year's Grand Slam", () => {
+    const withSlam = { ...CATALOGUE, years: [SLAM] };
+
+    it('is listed on the Months tab and opens its page', async () => {
+      await harness.navigateByUrl(
+        '/badges/catalogue?tab=months',
+        BadgeCatalogueComponent,
+      );
+      page = driver(
+        () => harness.routeNativeElement!,
+        () => harness.fixture.whenStable(),
+      );
+      await page.settle();
+      http.expectOne('/api/badges').flush(withSlam);
+      await page.settle();
+      const card = page.query('[data-testid="catalogue-year-2027"]')!;
+      expect(card.textContent).toContain('Grand Slam 2027');
+      expect(card.textContent).toContain('12 months count · 0 won');
+      expect(card.textContent).toContain('No artwork');
+      expect(card.querySelector('a')!.getAttribute('href')).toBe(
+        '/badges/catalogue/years/y2027',
+      );
+    });
+
+    it('renames it and turns it off, then back to the months', async () => {
+      await harness.navigateByUrl(
+        '/badges/catalogue/years/y2027',
+        YearEditComponent,
+      );
+      page = driver(
+        () => harness.routeNativeElement!,
+        () => harness.fixture.whenStable(),
+      );
+      await page.settle();
+      http.expectOne('/api/badges').flush(withSlam);
+      await page.settle();
+
+      expect(input('#year-name').value).toBe('Grand Slam 2027');
+      await page.type('#year-name', '   ');
+      await page.submit();
+      http.expectNone('/api/badges/years/y2027');
+      expect(page.text()).toContain('Enter a name of up to 60 characters.');
+
+      await page.type('#year-name', ' Perfect Year 2027 ');
+      await page.check('.form-field--check input', false);
+      await page.submit();
+      const req = http.expectOne('/api/badges/years/y2027');
+      expect(req.request.method).toBe('PATCH');
+      expect(req.request.body).toEqual({
+        name: 'Perfect Year 2027',
+        isActive: false,
+      });
+      req.flush({ ...SLAM, name: 'Perfect Year 2027', isActive: false });
+      await page.settle();
+      expect(router.url).toBe('/badges/catalogue?tab=months');
+      http.expectOne('/api/badges').flush(withSlam);
     });
   });
 });

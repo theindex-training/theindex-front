@@ -1,13 +1,19 @@
 import { AdminAchievement, AdminMonth } from '../../../services/badges.service';
 import {
   LevelRow,
+  RuleValues,
   achievementPayload,
+  goalFields,
   imageProblem,
   levelProblems,
   levelRows,
   monthsInOrder,
   newLevel,
+  monthPayload,
   previewTarget,
+  ruleProblem,
+  ruleValid,
+  steadyTarget,
 } from './badge-admin';
 
 const row = (
@@ -99,9 +105,14 @@ describe('badge admin model', () => {
       id: `${year}-${month}`,
       year,
       month,
+      goal: 'TRAININGS' as const,
       targetFloor: 4,
       targetStep: 2,
       targetCeiling: 10,
+      targetPercent: 80,
+      weeklyTrainings: 2,
+      weeksOff: 1,
+      weeks: 4,
       isActive: true,
       imageUrl: null,
       started,
@@ -123,5 +134,77 @@ describe('badge admin model', () => {
       '2027-1',
       '2027-2',
     ]);
+  });
+
+  describe("a month's goal", () => {
+    const rule = (over: Partial<RuleValues> = {}): RuleValues => ({
+      targetFloor: 4,
+      targetStep: 2,
+      targetCeiling: 10,
+      targetPercent: 80,
+      weeklyTrainings: 2,
+      weeksOff: 1,
+      ...over,
+    });
+
+    it('asks for the fields each goal uses, in their ranges', () => {
+      expect(goalFields('TRAININGS').map((f) => f.field)).toEqual([
+        'targetFloor',
+        'targetStep',
+        'targetCeiling',
+      ]);
+      expect(goalFields('BOOKINGS_KEPT').map((f) => f.field)).toEqual([
+        'targetFloor',
+        'targetStep',
+        'targetCeiling',
+      ]);
+      expect(
+        goalFields('BOOKED_SHARE').map((f) => [f.field, f.label, f.min, f.max]),
+      ).toEqual([
+        ['targetPercent', 'targetPercent', 1, 100],
+        ['targetFloor', 'minTrainings', 1, 62],
+      ]);
+      expect(
+        goalFields('STEADY_WEEKS').map((f) => [f.field, f.min, f.max]),
+      ).toEqual([
+        ['weeklyTrainings', 1, 7],
+        ['weeksOff', 0, 4],
+      ]);
+    });
+
+    it('checks only what the goal uses; the ceiling never below the floor', () => {
+      const [floor, , ceiling] = goalFields('TRAININGS');
+      expect(ruleProblem(ceiling, rule({ targetCeiling: 3 }))).toBe('order');
+      expect(ruleProblem(floor, rule({ targetFloor: 0 }))).toBe('range');
+      expect(ruleProblem(floor, rule({ targetFloor: 2.5 }))).toBe('range');
+      // A steady-weeks month ignores a broken personal rule.
+      const broken = rule({ targetCeiling: 1, targetFloor: null });
+      expect(ruleValid('TRAININGS', broken)).toBe(false);
+      expect(ruleValid('STEADY_WEEKS', broken)).toBe(true);
+      expect(ruleValid('STEADY_WEEKS', rule({ weeksOff: 5 }))).toBe(false);
+      expect(ruleValid('BOOKED_SHARE', rule({ targetPercent: 101 }))).toBe(
+        false,
+      );
+    });
+
+    it('sends the goal with only its own fields', () => {
+      expect(monthPayload('STEADY_WEEKS', rule(), false)).toEqual({
+        goal: 'STEADY_WEEKS',
+        weeklyTrainings: 2,
+        weeksOff: 1,
+        isActive: false,
+      });
+      expect(monthPayload('BOOKED_SHARE', rule(), true)).toEqual({
+        goal: 'BOOKED_SHARE',
+        targetPercent: 80,
+        targetFloor: 4,
+        isActive: true,
+      });
+    });
+
+    it("gives a steady-weeks month's target: its weeks less those off, at least 1", () => {
+      expect(steadyTarget(5, 1)).toBe(4);
+      expect(steadyTarget(4, 4)).toBe(1);
+    });
   });
 });

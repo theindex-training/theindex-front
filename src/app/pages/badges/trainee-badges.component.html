@@ -31,8 +31,8 @@
               | transloco
                 : {
                     month: monthTitle(month),
-                    count: month.count,
-                    target: month.target,
+                    goal: 'badges.goals.' + month.goal + '.name' | transloco,
+                    result: result(month),
                   }
           }}
           @if (month.earned) {
@@ -41,6 +41,14 @@
               'badges.staff.won' | transloco
             }}</strong>
           }
+        </p>
+      }
+      @for (g of overview?.grandSlams ?? []; track g.badgeId) {
+        <p
+          class="trainee-badges__month"
+          [attr.data-testid]="'trainee-badges-grand-slam-' + g.year"
+        >
+          {{ slamLine(g) }}
         </p>
       }
       @if (earned.length) {

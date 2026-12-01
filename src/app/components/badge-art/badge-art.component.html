@@ -23,6 +23,10 @@
     <app-icon class="badge-art__icon" [name]="icon()" />
     @if (level() !== null) {
       <span class="badge-art__level">{{ level() }}</span>
+    } @else if (grandSlam() !== null) {
+      <span class="badge-art__level badge-art__level--year">{{
+        grandSlam()
+      }}</span>
     }
   }
 }

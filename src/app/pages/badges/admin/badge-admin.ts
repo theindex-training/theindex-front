@@ -3,6 +3,8 @@ import {
   AdminAchievement,
   AdminMonth,
   BadgeMaterial,
+  MonthPayload,
+  MonthlyGoal,
 } from '../../../services/badges.service';
 import { MATERIALS } from '../badges-view';
 
@@ -12,6 +14,16 @@ export const BADGE_LEVELS_MAX = 12;
 export const BADGE_THRESHOLD_MAX = 100_000;
 export const TARGET_MAX = 62;
 export const TARGET_STEP_MAX = 20;
+export const TARGET_PERCENT_MAX = 100;
+export const WEEKLY_TRAININGS_MAX = 7;
+export const WEEKS_OFF_MAX = 4;
+/** The goals in the order the month form offers them. */
+export const MONTHLY_GOALS: MonthlyGoal[] = [
+  'TRAININGS',
+  'BOOKINGS_KEPT',
+  'BOOKED_SHARE',
+  'STEADY_WEEKS',
+];
 /** Largest artwork upload (the API's MEDIA_MAX_UPLOAD_MB default). */
 export const BADGE_IMAGE_MAX_BYTES = 15 * 1024 * 1024;
 export const BADGE_IMAGE_TYPES = ['image/png', 'image/webp', 'image/jpeg'];
@@ -118,4 +130,119 @@ export function monthsInOrder(months: AdminMonth[]): AdminMonth[] {
     .filter((m) => !m.started)
     .sort((a, b) => key(a) - key(b));
   return [...started.slice(0, 1), ...coming, ...started.slice(1)];
+}
+
+/** The numbers of a month's rule, as the form holds them (null: empty or not a number). */
+export type RuleField =
+  | 'targetFloor'
+  | 'targetStep'
+  | 'targetCeiling'
+  | 'targetPercent'
+  | 'weeklyTrainings'
+  | 'weeksOff';
+export type RuleValues = Record<RuleField, number | null>;
+
+/** A rule field as a goal uses it: its label key (`badges.admin.fields.<label>`) and range. */
+export interface RuleFieldSpec {
+  field: RuleField;
+  label: string;
+  min: number;
+  max: number;
+}
+
+/** The fields a goal's rule uses, in the form's order (the API's `goalRule`). */
+export function goalFields(goal: MonthlyGoal): RuleFieldSpec[] {
+  switch (goal) {
+    case 'BOOKED_SHARE':
+      return [
+        {
+          field: 'targetPercent',
+          label: 'targetPercent',
+          min: 1,
+          max: TARGET_PERCENT_MAX,
+        },
+        {
+          field: 'targetFloor',
+          label: 'minTrainings',
+          min: 1,
+          max: TARGET_MAX,
+        },
+      ];
+    case 'STEADY_WEEKS':
+      return [
+        {
+          field: 'weeklyTrainings',
+          label: 'weeklyTrainings',
+          min: 1,
+          max: WEEKLY_TRAININGS_MAX,
+        },
+        { field: 'weeksOff', label: 'weeksOff', min: 0, max: WEEKS_OFF_MAX },
+      ];
+    default:
+      return [
+        { field: 'targetFloor', label: 'targetFloor', min: 1, max: TARGET_MAX },
+        {
+          field: 'targetStep',
+          label: 'targetStep',
+          min: 0,
+          max: TARGET_STEP_MAX,
+        },
+        {
+          field: 'targetCeiling',
+          label: 'targetCeiling',
+          min: 1,
+          max: TARGET_MAX,
+        },
+      ];
+  }
+}
+
+/** A personal goal: each trainee's target comes from their usual month. */
+export function personalGoal(goal: MonthlyGoal): boolean {
+  return goal === 'TRAININGS' || goal === 'BOOKINGS_KEPT';
+}
+
+/** Why a field of the rule is wrong, or null: a whole number in range, the ceiling not below the floor. */
+export function ruleProblem(
+  spec: RuleFieldSpec,
+  rule: RuleValues,
+): 'range' | 'order' | null {
+  const value = rule[spec.field];
+  if (
+    value === null ||
+    !Number.isInteger(value) ||
+    value < spec.min ||
+    value > spec.max
+  ) {
+    return 'range';
+  }
+  if (
+    spec.field === 'targetCeiling' &&
+    rule.targetFloor !== null &&
+    value < rule.targetFloor
+  ) {
+    return 'order';
+  }
+  return null;
+}
+
+/** Whether every field the goal uses is right. */
+export function ruleValid(goal: MonthlyGoal, rule: RuleValues): boolean {
+  return goalFields(goal).every((spec) => !ruleProblem(spec, rule));
+}
+
+/** What Save sends before the month starts: the goal, the fields it uses and whether it runs. */
+export function monthPayload(
+  goal: MonthlyGoal,
+  rule: RuleValues,
+  isActive: boolean,
+): MonthPayload {
+  const payload: MonthPayload = { goal, isActive };
+  for (const { field } of goalFields(goal)) payload[field] = rule[field]!;
+  return payload;
+}
+
+/** A Steady weeks month's target: its weeks less those that may be missed, at least 1. */
+export function steadyTarget(weeks: number, weeksOff: number): number {
+  return Math.max(1, weeks - weeksOff);
 }

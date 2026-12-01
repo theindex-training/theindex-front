@@ -6,4 +6,5 @@ export const NOT_LAUNCHED_BADGES = {
   month: null,
   months: [],
   achievements: [],
+  grandSlams: [],
 };

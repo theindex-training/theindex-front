@@ -3,7 +3,8 @@ import { t } from '../support/i18n';
 
 /**
  * J30: an admin prepares February's challenge: from Manage → Badges, the Months tab, the month's
- * page; uploads its artwork, raises the highest target (the preview follows) and saves.
+ * page; uploads its artwork, raises the highest target (the preview follows), then switches the
+ * month to Book ahead and saves; and renames the year's Grand Slam.
  */
 test.describe('J30 badge admin', { tag: ['@desktop', '@mobile'] }, () => {
   /** Friday 15 Jan 2027, 12:00 in Sofia. */
@@ -13,9 +14,14 @@ test.describe('J30 badge admin', { tag: ['@desktop', '@mobile'] }, () => {
     id: 'feb',
     year: 2027,
     month: 2,
+    goal: 'TRAININGS',
     targetFloor: 4,
     targetStep: 2,
     targetCeiling: 10,
+    targetPercent: 80,
+    weeklyTrainings: 2,
+    weeksOff: 1,
+    weeks: 4,
     isActive: true,
     imageUrl: null as string | null,
     started: false,
@@ -43,6 +49,17 @@ test.describe('J30 badge admin', { tag: ['@desktop', '@mobile'] }, () => {
       },
     ],
     months: [february],
+    years: [
+      {
+        id: 'y2027',
+        year: 2027,
+        name: 'Grand Slam 2027',
+        isActive: true,
+        imageUrl: null,
+        months: 12,
+        earnedCount: 0,
+      },
+    ],
   };
   // A 1×1 transparent PNG.
   const PNG = Buffer.from(
@@ -103,16 +120,52 @@ test.describe('J30 badge admin', { tag: ['@desktop', '@mobile'] }, () => {
     await expect(preview.getByRole('row').nth(4)).toContainText('10');
     await page.getByLabel(t('badges.admin.fields.targetCeiling')).fill('12');
     await expect(preview.getByRole('row').nth(4)).toContainText('12');
+
+    // February asks to book ahead instead: its own fields, no preview.
+    await page
+      .getByLabel(t('badges.admin.fields.goal'))
+      .selectOption({ label: t('badges.goals.BOOKED_SHARE.name') });
+    await expect(preview).toHaveCount(0);
+    await page.getByLabel(t('badges.admin.fields.targetPercent')).fill('75');
+    await expect(page.getByTestId('month-goal-target')).toHaveText(
+      t('badges.admin.shareTarget', { percent: 75, count: 4 }),
+    );
     await page.getByRole('button', { name: t('badges.admin.save') }).click();
 
     await expect
       .poll(() => api.last('PATCH', '/api/badges/months/feb')?.body)
       .toEqual({
+        goal: 'BOOKED_SHARE',
+        targetPercent: 75,
         targetFloor: 4,
-        targetStep: 2,
-        targetCeiling: 12,
         isActive: true,
       });
+    await expect(page).toHaveURL(/\/badges\/catalogue\?tab=months$/);
+  });
+
+  test('an admin renames the year’s Grand Slam', async ({
+    page,
+    api,
+    signInAs,
+  }) => {
+    await page.clock.setFixedTime(NOW);
+    await signInAs('ADMIN');
+    api.on('GET', '/api/badges', { body: catalogue });
+    api.on('PATCH', '/api/badges/years/y2027', {
+      body: { ...catalogue.years[0], name: 'Perfect Year 2027' },
+    });
+
+    await page.goto('/badges/catalogue?tab=months');
+    await page.getByRole('link', { name: 'Grand Slam 2027' }).click();
+    await expect(page).toHaveURL(/\/badges\/catalogue\/years\/y2027$/);
+    await page
+      .getByLabel(t('badges.admin.years.name'), { exact: true })
+      .fill('Perfect Year 2027');
+    await page.getByRole('button', { name: t('badges.admin.save') }).click();
+
+    await expect
+      .poll(() => api.last('PATCH', '/api/badges/years/y2027')?.body)
+      .toEqual({ name: 'Perfect Year 2027', isActive: true });
     await expect(page).toHaveURL(/\/badges\/catalogue\?tab=months$/);
   });
 });

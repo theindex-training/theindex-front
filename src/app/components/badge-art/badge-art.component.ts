@@ -21,7 +21,7 @@ export const MEASURE_ICONS: Record<AchievementMeasure, IconName> = {
 /**
  * A badge's picture: the uploaded artwork when there is some, else a shield drawn here, in the
  * level's material (an achievement: its mark and level) or the monthly palette (the month's
- * number and year). Decorative: the page says what the badge is in text. `locked` greys it out.
+ * number and year), or a Grand Slam's trophy and year. Decorative: the page says what the badge is in text. `locked` greys it out.
  */
 @Component({
   selector: 'app-badge-art',
@@ -45,11 +45,14 @@ export class BadgeArtComponent {
   /** A monthly badge: its month (1–12) and year. */
   readonly month = input<number | null>(null);
   readonly year = input<number | null>(null);
+  /** A year's Grand Slam: its year, under a trophy (pass `material="GOLD"`). */
+  readonly grandSlam = input<number | null>(null);
   readonly locked = input(false);
 
   readonly icon = computed<IconName>(() => {
     const measure = this.measure();
-    return measure ? MEASURE_ICONS[measure] : 'award';
+    if (measure) return MEASURE_ICONS[measure];
+    return this.grandSlam() !== null ? 'trophy' : 'award';
   });
 
   readonly monthNumber = computed(() =>

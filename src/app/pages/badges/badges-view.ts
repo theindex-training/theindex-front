@@ -4,6 +4,7 @@ import {
   AchievementMeasure,
   BadgeMaterial,
   BadgesOverview,
+  GrandSlam,
   MonthlyChallenge,
 } from '../../services/badges.service';
 
@@ -32,7 +33,29 @@ export type ClaimItem =
       earnedAt: string;
       achievement: Achievement;
       level: AchievementLevel;
+    }
+  | {
+      kind: 'year';
+      id: string;
+      earnedAt: string;
+      grandSlam: GrandSlam;
     };
+
+/** Translates a key with its parameters (`LanguageService.t`). */
+export type Translate = (
+  key: string,
+  params?: Record<string, unknown>,
+) => string;
+
+/** A month's challenge in words: its target, how far the trainee is and what is left. */
+export interface GoalTexts {
+  target: string;
+  count: string;
+  /** What is left and the days left; null once won or over. */
+  toGo: string | null;
+  /** How the target was set (personal goals), else what the goal is about. */
+  hint: string;
+}
 
 const MS_PER_DAY = 86_400_000;
 
@@ -71,17 +94,84 @@ export function monthProgress(
   c: MonthlyChallenge,
   now: Date,
 ): { left: number; daysLeft: number; percent: number; won: boolean } {
-  const left = Math.max(0, c.target - c.count);
   const daysLeft = Math.max(
     0,
     Math.ceil((new Date(c.endsAt).getTime() - now.getTime()) / MS_PER_DAY),
   );
+  const ratio = (done: number, of: number) =>
+    Math.min(1, Math.max(0, done) / Math.max(1, of));
+  // Book ahead: enough trainings, and enough of them booked.
+  const share =
+    c.goal === 'BOOKED_SHARE'
+      ? Math.min(
+          ratio(c.trainings, c.target),
+          ratio(c.share ?? 0, c.percent ?? 100),
+        )
+      : ratio(c.count, c.target);
   return {
-    left,
+    left:
+      c.goal === 'BOOKED_SHARE'
+        ? Math.max(0, c.target - c.trainings)
+        : Math.max(0, c.target - c.count),
     daysLeft,
-    percent: Math.min(100, Math.round((100 * c.count) / Math.max(1, c.target))),
+    percent: c.earned ? 100 : Math.round(100 * share),
     won: !!c.earned,
   };
+}
+
+/** A month's challenge in the reader's language (`badges.goals.<GOAL>.*`). */
+export function goalTexts(
+  c: MonthlyChallenge,
+  t: Translate,
+  now: Date,
+): GoalTexts {
+  const key = `badges.goals.${c.goal}`;
+  const p = monthProgress(c, now);
+  const params = {
+    count: c.target,
+    target: c.target,
+    percent: c.percent ?? 0,
+    weekly: c.weeklyTrainings ?? 0,
+    weeks: c.weeks ?? 0,
+  };
+  const over = p.daysLeft === 0;
+  const count = goalCount(c, t);
+  const toGo =
+    c.earned || over
+      ? null
+      : t(`${key}.toGo`, { count: p.left, days: p.daysLeft });
+  const personal = c.goal === 'TRAININGS' || c.goal === 'BOOKINGS_KEPT';
+  const hint = personal
+    ? c.baseline > 0
+      ? t(`${key}.hintUsual`, { count: c.baseline })
+      : t('badges.month.hintNew')
+    : t(`${key}.description`, params);
+  return { target: t(`${key}.target`, params), count, toGo, hint };
+}
+
+/** How far a month's challenge got, in its goal's words: "5 of 8 trainings", "6 of 8 booked (75%)". */
+export function goalCount(c: MonthlyChallenge, t: Translate): string {
+  const key = `badges.goals.${c.goal}`;
+  if (c.goal === 'BOOKED_SHARE') {
+    return c.trainings
+      ? t(`${key}.count`, {
+          kept: c.kept,
+          trainings: c.trainings,
+          share: c.share ?? 0,
+        })
+      : t(`${key}.countNone`);
+  }
+  return t(`${key}.count`, { count: c.count, target: c.target });
+}
+
+/** The current month's name in a Grand Slam (the one that keeps it alive), or null. */
+export function grandSlamCurrent(g: GrandSlam): number | null {
+  return g.months.find((m) => m.state === 'CURRENT')?.month ?? null;
+}
+
+/** The first month a Grand Slam missed, or null. */
+export function grandSlamMissed(g: GrandSlam): number | null {
+  return g.months.find((m) => m.state === 'MISSED')?.month ?? null;
 }
 
 /** Everything earned and not claimed yet, oldest first (the order the reveal shows them). */
@@ -94,6 +184,16 @@ export function claimQueue(overview: BadgesOverview): ClaimItem[] {
         id: challenge.earned.id,
         earnedAt: challenge.earned.earnedAt,
         challenge,
+      });
+    }
+  }
+  for (const grandSlam of overview.grandSlams ?? []) {
+    if (grandSlam.earned && !grandSlam.earned.claimedAt) {
+      items.push({
+        kind: 'year',
+        id: grandSlam.earned.id,
+        earnedAt: grandSlam.earned.earnedAt,
+        grandSlam,
       });
     }
   }
@@ -149,6 +249,7 @@ export function markClaimed(
       ? (months.find((m) => m.badgeId === overview.month!.badgeId) ?? null)
       : null,
     achievements,
+    grandSlams: (overview.grandSlams ?? []).map(fix),
     toClaim: Math.max(
       0,
       overview.toClaim - claimed.filter((c) => at.has(c.id)).length,

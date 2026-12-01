@@ -92,6 +92,49 @@
     }
   } @else {
     <p class="text-muted">{{ 'badges.admin.monthsHint' | transloco }}</p>
+    @if (years.length) {
+      <ul
+        class="cards"
+        [attr.aria-label]="'badges.admin.years.title' | transloco"
+      >
+        @for (y of years; track y.id) {
+          <li
+            class="panel card"
+            [attr.data-testid]="'catalogue-year-' + y.year"
+          >
+            <app-badge-art
+              [imageUrl]="y.imageUrl"
+              material="GOLD"
+              [grandSlam]="y.year"
+            />
+            <div class="card__body">
+              <a
+                class="record__title"
+                [routerLink]="['/badges/catalogue/years', y.id]"
+                >{{ y.name }}</a
+              >
+              <span class="text-muted">{{
+                'badges.admin.years.hint' | transloco
+              }}</span>
+              <span>{{
+                'badges.admin.years.counts'
+                  | transloco: { months: y.months, won: y.earnedCount }
+              }}</span>
+            </div>
+            @if (!y.imageUrl) {
+              <app-chip tone="warning">{{
+                'badges.admin.noArt' | transloco
+              }}</app-chip>
+            }
+            @if (!y.isActive) {
+              <app-chip tone="neutral">{{
+                'common.inactive' | transloco
+              }}</app-chip>
+            }
+          </li>
+        }
+      </ul>
+    }
     <ul
       class="cards"
       [attr.aria-label]="'badges.admin.tabs.months' | transloco"
@@ -112,13 +155,17 @@
               [routerLink]="['/badges/catalogue/months', m.id]"
               >{{ monthTitle(m) }}</a
             >
-            <span class="num">{{
-              'badges.admin.rule'
+            <span data-testid="catalogue-month-rule">{{
+              'badges.admin.summary.' + m.goal
                 | transloco
                   : {
                       floor: m.targetFloor,
                       step: m.targetStep,
                       ceiling: m.targetCeiling,
+                      percent: m.targetPercent,
+                      weekly: m.weeklyTrainings,
+                      weeks: m.weeks,
+                      needed: steadyTarget(m.weeks, m.weeksOff),
                     }
             }}</span>
             @if (m.started) {

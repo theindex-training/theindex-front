@@ -20,20 +20,28 @@ import {
   AdminMonth,
   BadgesService,
   MonthPayload,
+  MonthlyGoal,
 } from '../../../services/badges.service';
 import {
+  MONTHLY_GOALS,
   PREVIEW_USUAL,
-  TARGET_MAX,
-  TARGET_STEP_MAX,
+  RuleField,
+  RuleFieldSpec,
+  RuleValues,
+  goalFields,
+  monthPayload,
+  personalGoal,
   previewTarget,
+  ruleProblem,
+  ruleValid,
+  steadyTarget,
 } from './badge-admin';
 import { BadgeImageFieldComponent } from './badge-image-field.component';
 
-type RuleField = 'targetFloor' | 'targetStep' | 'targetCeiling';
-
 /**
  * A month's challenge (`/badges/catalogue/months/:id`, ADMIN): its artwork, whether it runs and,
- * before the month starts, its target rule, with a preview of the targets it gives.
+ * before the month starts, its goal and rule: a personal target (Trainings, Booked and came) with a
+ * preview of the targets it gives, Book ahead's share, or Steady weeks' trainings a week.
  */
 @Component({
   selector: 'app-month-edit',
@@ -55,10 +63,8 @@ export class MonthEditComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly format = inject(LocaleFormatService);
 
-  readonly fields: RuleField[] = ['targetFloor', 'targetStep', 'targetCeiling'];
-  readonly previewUsual = PREVIEW_USUAL;
-  readonly targetMax = TARGET_MAX;
-  readonly stepMax = TARGET_STEP_MAX;
+  readonly goals = MONTHLY_GOALS;
+  readonly personalGoal = personalGoal;
 
   month: AdminMonth | null = null;
   loading = true;
@@ -68,10 +74,14 @@ export class MonthEditComponent implements OnInit {
   imageBusy = false;
   submitted = false;
 
-  rule: Record<RuleField, number | null> = {
+  goal: MonthlyGoal = 'TRAININGS';
+  rule: RuleValues = {
     targetFloor: null,
     targetStep: null,
     targetCeiling: null,
+    targetPercent: null,
+    weeklyTrainings: null,
+    weeksOff: null,
   };
   isActive = true;
 
@@ -95,10 +105,14 @@ export class MonthEditComponent implements OnInit {
 
   private fill(m: AdminMonth): void {
     this.month = m;
+    this.goal = m.goal;
     this.rule = {
       targetFloor: m.targetFloor,
       targetStep: m.targetStep,
       targetCeiling: m.targetCeiling,
+      targetPercent: m.targetPercent,
+      weeklyTrainings: m.weeklyTrainings,
+      weeksOff: m.weeksOff,
     };
     this.isActive = m.isActive;
   }
@@ -116,38 +130,28 @@ export class MonthEditComponent implements OnInit {
     this.rule = { ...this.rule, [field]: value === '' ? null : Number(value) };
   }
 
+  /** The fields the chosen goal uses. */
+  get fields(): RuleFieldSpec[] {
+    return goalFields(this.goal);
+  }
+
   /** Why a rule field is wrong, or null. */
-  problem(field: RuleField): 'range' | 'order' | null {
-    const value = this.rule[field];
-    const [min, max] =
-      field === 'targetStep' ? [0, TARGET_STEP_MAX] : [1, TARGET_MAX];
-    if (
-      value === null ||
-      !Number.isInteger(value) ||
-      value < min ||
-      value > max
-    ) {
-      return 'range';
-    }
-    if (
-      field === 'targetCeiling' &&
-      this.rule.targetFloor !== null &&
-      value < this.rule.targetFloor
-    ) {
-      return 'order';
-    }
-    return null;
+  problem(spec: RuleFieldSpec): 'range' | 'order' | null {
+    return ruleProblem(spec, this.rule);
   }
 
   get valid(): boolean {
-    return (
-      ['targetFloor', 'targetStep', 'targetCeiling'] as RuleField[]
-    ).every((f) => !this.problem(f));
+    return ruleValid(this.goal, this.rule);
+  }
+
+  /** Steady weeks: everyone's target out of the month's weeks. */
+  get steadyTarget(): number {
+    return steadyTarget(this.month?.weeks ?? 0, this.rule.weeksOff ?? 0);
   }
 
   /** The targets the rule gives, for the usual months of the preview. */
   get preview(): { usual: number; target: number }[] {
-    if (!this.valid) return [];
+    if (!personalGoal(this.goal) || !this.valid) return [];
     const rule = {
       floor: this.rule.targetFloor!,
       step: this.rule.targetStep!,
@@ -169,12 +173,7 @@ export class MonthEditComponent implements OnInit {
     }
     const payload: MonthPayload = started
       ? { isActive: this.isActive }
-      : {
-          targetFloor: this.rule.targetFloor!,
-          targetStep: this.rule.targetStep!,
-          targetCeiling: this.rule.targetCeiling!,
-          isActive: this.isActive,
-        };
+      : monthPayload(this.goal, this.rule, this.isActive);
     this.saving = true;
     this.errorMessage = null;
     this.cdr.detectChanges();

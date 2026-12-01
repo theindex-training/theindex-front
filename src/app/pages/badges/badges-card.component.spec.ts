@@ -17,8 +17,15 @@ const january = {
   endsAt: '2027-01-31T22:00:00.000Z',
   imageUrl: null,
   target: 6,
+  goal: 'TRAININGS' as const,
   baseline: 4,
   count: 2,
+  trainings: 2,
+  kept: 0,
+  share: null,
+  percent: null,
+  weeklyTrainings: null,
+  weeks: null,
   earned: null,
 };
 
@@ -28,6 +35,7 @@ const launched = (over: Partial<BadgesOverview> = {}): BadgesOverview => ({
   toClaim: 0,
   month: january,
   months: [january],
+  grandSlams: [],
   achievements: [],
   ...over,
 });
@@ -77,6 +85,7 @@ describe('BadgesCardComponent', () => {
       req.flush(
         launched({
           toClaim: 1,
+          grandSlams: [],
           achievements: [
             {
               badgeId: 'grind',

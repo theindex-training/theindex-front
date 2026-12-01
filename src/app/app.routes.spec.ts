@@ -54,6 +54,7 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   'badges/catalogue/achievements/new': ADMIN,
   'badges/catalogue/achievements/:id': ADMIN,
   'badges/catalogue/months/:id': ADMIN,
+  'badges/catalogue/years/:id': ADMIN,
   records: EVERYONE,
   'records/:id': EVERYONE,
   'records/:id/log': EVERYONE,

@@ -11,6 +11,7 @@ import { BadgeArtComponent } from '../../components/badge-art/badge-art.componen
 import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
 import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
+import { MonthlyChallenge } from '../../services/badges.service';
 import { ClaimItem, measureKey } from './badges-view';
 
 /**
@@ -89,18 +90,33 @@ export class BadgeRevealComponent {
         `${item.challenge.year}-${String(item.challenge.month).padStart(2, '0')}-01T12:00:00`,
       );
     }
+    if (item.kind === 'year') return item.grandSlam.name;
     return item.achievement.name;
   }
 
   /** What it was earned for: "50 trainings", "7 trainings in the month". */
   detail(item: ClaimItem): string {
-    if (item.kind === 'month') {
-      return this.language.t('badges.reveal.monthDetail', {
-        count: item.challenge.target,
+    if (item.kind === 'month') return this.goalDetail(item.challenge);
+    if (item.kind === 'year') {
+      return this.language.t('badges.grandSlam.revealDetail', {
+        year: item.grandSlam.year,
       });
     }
     return this.language.t(`${measureKey(item.achievement.measure)}.count`, {
       count: item.level.threshold,
+    });
+  }
+
+  /** The month's challenge as it was won: its target in the goal's words. */
+  private goalDetail(c: MonthlyChallenge): string {
+    if (c.goal === 'TRAININGS') {
+      return this.language.t('badges.reveal.monthDetail', { count: c.target });
+    }
+    return this.language.t(`badges.goals.${c.goal}.won`, {
+      count: c.target,
+      percent: c.percent ?? 0,
+      weekly: c.weeklyTrainings ?? 0,
+      weeks: c.weeks ?? 0,
     });
   }
 

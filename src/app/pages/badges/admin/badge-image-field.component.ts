@@ -34,6 +34,7 @@ import { imageProblem } from './badge-admin';
         [level]="level()"
         [month]="month()"
         [year]="year()"
+        [grandSlam]="grandSlam()"
       />
       <div class="image-field__actions">
         <input
@@ -114,6 +115,8 @@ export class BadgeImageFieldComponent {
   readonly level = input<number | null>(null);
   readonly month = input<number | null>(null);
   readonly year = input<number | null>(null);
+  /** A Grand Slam's year (drawn as its trophy). */
+  readonly grandSlam = input<number | null>(null);
   readonly busy = input(false);
 
   readonly upload = output<File>();

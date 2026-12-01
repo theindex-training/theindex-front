@@ -46,6 +46,7 @@ export function notificationLink(notification: AppNotification): string {
     case 'BADGE_EARNED':
     case 'BADGES_EARNED':
     case 'MONTHLY_CHALLENGE_STARTED':
+    case 'MONTHLY_CHALLENGE_LAST_WEEK':
       return '/badges';
     case 'ATTENDANCE_REGISTERED':
     case 'SUBSCRIPTION_SOLD':
@@ -154,6 +155,14 @@ function monthName(
     : '';
 }
 
+/** A month's goal from its notification; older ones (before goals) counted trainings. */
+function goalOf(p: Record<string, unknown>): string {
+  const goal = str(p['goal']);
+  return ['BOOKINGS_KEPT', 'BOOKED_SHARE', 'STEADY_WEEKS'].includes(goal)
+    ? goal
+    : 'TRAININGS';
+}
+
 function badgeView(
   p: Record<string, unknown>,
   texts: NotificationTexts,
@@ -168,6 +177,17 @@ function badgeView(
         month: monthName(p, texts),
       }),
       lines: [claim],
+    };
+  }
+  if (p['kind'] === 'YEARLY') {
+    return {
+      icon: 'trophy',
+      tone: 'success',
+      title: t('notifications.types.badge.title', { name: str(p['name']) }),
+      lines: [
+        t('notifications.types.badge.yearLine', { year: num(p['year']) ?? '' }),
+        claim,
+      ],
     };
   }
   const material = str(p['material']);
@@ -280,12 +300,40 @@ export function notificationView(
           month: monthName(p, texts),
         }),
         lines: [
-          t('notifications.types.challenge.text', {
-            count: num(p['target']) ?? 0,
+          t(`notifications.types.challenge.goals.${goalOf(p)}`, {
+            target: num(p['target']) ?? 0,
+            percent: num(p['percent']) ?? 0,
+            weekly: num(p['weeklyTrainings']) ?? 0,
           }),
         ],
         link,
       };
+    case 'MONTHLY_CHALLENGE_LAST_WEEK': {
+      const goal = goalOf(p);
+      const lines = [
+        t(`notifications.types.lastWeek.${goal}`, {
+          left: Math.max(0, (num(p['target']) ?? 0) - (num(p['count']) ?? 0)),
+          percent: num(p['percent']) ?? 0,
+          weekly: num(p['weeklyTrainings']) ?? 0,
+        }),
+      ];
+      const grandSlam = str(p['grandSlam']);
+      if (grandSlam) {
+        lines.push(
+          t('notifications.types.lastWeek.grandSlam', { name: grandSlam }),
+        );
+      }
+      return {
+        icon: 'timer',
+        tone: 'warning',
+        title: t('notifications.types.lastWeek.title', {
+          month: monthName(p, texts),
+          days: num(p['daysLeft']) ?? 0,
+        }),
+        lines,
+        link,
+      };
+    }
     default:
       return {
         icon: 'bell',

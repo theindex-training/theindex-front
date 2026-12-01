@@ -22,12 +22,18 @@ import {
   AchievementLevel,
   BadgesOverview,
   BadgesService,
+  GrandSlam,
   MonthlyChallenge,
 } from '../../services/badges.service';
 import { BadgeRevealComponent } from './badge-reveal.component';
 import {
   ClaimItem,
+  GoalTexts,
   claimQueue,
+  goalCount,
+  goalTexts,
+  grandSlamCurrent,
+  grandSlamMissed,
   levelProgress,
   markClaimed,
   measureKey,
@@ -117,6 +123,58 @@ export class BadgesComponent implements OnInit {
   progress(c: MonthlyChallenge) {
     return monthProgress(c, new Date());
   }
+
+  goalTexts(c: MonthlyChallenge): GoalTexts {
+    return goalTexts(c, this.t, new Date());
+  }
+
+  goalCount(c: MonthlyChallenge): string {
+    return goalCount(c, this.t);
+  }
+
+  /** "March" for a Grand Slam's month. */
+  monthName(year: number, month: number): string {
+    return this.format.custom(this.monthDay(year, month), 'LLLL');
+  }
+
+  /** "Mar" for a Grand Slam's month slot. */
+  shortMonth(year: number, month: number): string {
+    return this.format.custom(this.monthDay(year, month), 'LLL');
+  }
+
+  /** Where a Grand Slam stands: won, on track (this month keeps it alive) or out of reach. */
+  slamStatus(g: GrandSlam): string {
+    if (g.status === 'WON' && g.earned) {
+      return this.t('badges.grandSlam.won', {
+        date: this.date(g.earned.earnedAt),
+      });
+    }
+    if (g.status === 'OUT_OF_REACH') {
+      const missed = grandSlamMissed(g);
+      return this.t('badges.grandSlam.outOfReach', {
+        year: g.year,
+        month: missed ? this.monthName(g.year, missed) : '',
+      });
+    }
+    const current = grandSlamCurrent(g);
+    return current
+      ? this.t('badges.grandSlam.onTrack', {
+          won: g.won,
+          total: g.total,
+          month: this.monthName(g.year, current),
+        })
+      : this.t('badges.grandSlam.onTrackNoCurrent', {
+          won: g.won,
+          total: g.total,
+        });
+  }
+
+  private monthDay(year: number, month: number): string {
+    return `${year}-${String(month).padStart(2, '0')}-01T12:00:00`;
+  }
+
+  private readonly t = (key: string, params?: Record<string, unknown>) =>
+    this.language.t(key, params);
 
   date(value: string): string {
     return this.format.date(value);

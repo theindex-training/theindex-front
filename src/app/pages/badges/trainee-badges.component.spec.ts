@@ -48,8 +48,15 @@ describe('TraineeBadgesComponent (staff view)', () => {
           endsAt: '2027-01-31T22:00:00.000Z',
           imageUrl: null,
           target: 8,
+          goal: 'TRAININGS' as const,
           baseline: 6,
           count: 8,
+          trainings: 8,
+          kept: 0,
+          share: null,
+          percent: null,
+          weeklyTrainings: null,
+          weeks: null,
           earned: {
             id: 'm1',
             earnedAt: '2027-01-25T17:00:00Z',
@@ -57,6 +64,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
           },
         },
         months: [],
+        grandSlams: [],
         achievements: [
           {
             badgeId: 'grind',
@@ -126,7 +134,7 @@ describe('TraineeBadgesComponent (staff view)', () => {
 
     expect(
       page.query('[data-testid="trainee-badges-month"]')!.textContent,
-    ).toContain('January 2027: 8 of 8 trainings');
+    ).toContain('January 2027 · Trainings: 8 of 8 trainings');
     expect(
       page.query('[data-testid="trainee-badges-month"]')!.textContent,
     ).toContain('won');

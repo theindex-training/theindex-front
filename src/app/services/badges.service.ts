@@ -7,6 +7,10 @@ import { Observable } from 'rxjs';
 export type AchievementMeasure =
   'TRAININGS' | 'WEEK_STREAK' | 'BOOKINGS_KEPT' | 'MONTHLY_WINS';
 
+/** What a month's challenge asks for (theindex-api `badges/monthly-goals.ts`). */
+export type MonthlyGoal =
+  'TRAININGS' | 'BOOKINGS_KEPT' | 'BOOKED_SHARE' | 'STEADY_WEEKS';
+
 /** An achievement level's material, lowest first. */
 export type BadgeMaterial =
   | 'CHALK'
@@ -32,10 +36,22 @@ export interface MonthlyChallenge {
   month: number;
   /** When the month ends (exclusive). */
   endsAt: string;
+  goal: MonthlyGoal;
+  /** Trainings, kept bookings, the fewest trainings (BOOKED_SHARE) or weeks. */
   target: number;
-  /** Their usual trainings a month when the target was set. */
+  /** Their usual month when the target was set (trainings or kept bookings); 0 for other goals. */
   baseline: number;
+  /** What the goal counts so far: trainings, kept bookings (also BOOKED_SHARE) or weeks. */
   count: number;
+  /** All trainings of the month, and those that kept a booking. */
+  trainings: number;
+  kept: number;
+  /** BOOKED_SHARE: the share booked so far (null without trainings), and the one to reach. */
+  share: number | null;
+  percent: number | null;
+  /** STEADY_WEEKS: trainings that make a week count, and the month's weeks. */
+  weeklyTrainings: number | null;
+  weeks: number | null;
   earned: EarnedBadge | null;
   /** The month's artwork; null: drawn by `app-badge-art`. */
   imageUrl: string | null;
@@ -65,6 +81,29 @@ export interface Achievement {
   levels: AchievementLevel[];
 }
 
+/** Where a month stands in a year's Grand Slam. */
+export type GrandSlamMonthState =
+  'WON' | 'CURRENT' | 'MISSED' | 'UPCOMING' | 'OFF';
+
+/** A year's Grand Slam: every active monthly challenge of the year won. */
+export interface GrandSlam {
+  badgeId: string;
+  year: number;
+  name: string;
+  status: 'WON' | 'ON_TRACK' | 'OUT_OF_REACH';
+  /** Months won, and the months that count (the year's active challenges). */
+  won: number;
+  total: number;
+  months: {
+    month: number;
+    state: GrandSlamMonthState;
+    imageUrl: string | null;
+  }[];
+  earned: EarnedBadge | null;
+  earnedByPercent: number;
+  imageUrl: string | null;
+}
+
 /** A trainee's badges (theindex-api `GET /api/badges/me`, `/api/badges/trainees/:id`). */
 export interface BadgesOverview {
   launchDay: string;
@@ -74,6 +113,8 @@ export interface BadgesOverview {
   /** Every month the trainee had a target for, newest first (this month included). */
   months: MonthlyChallenge[];
   achievements: Achievement[];
+  /** This year's Grand Slam, then earlier years' that were won, newest first. */
+  grandSlams: GrandSlam[];
 }
 
 export interface ClaimedBadge extends EarnedBadge {
@@ -106,6 +147,13 @@ export interface AdminMonth {
   id: string;
   year: number;
   month: number;
+  goal: MonthlyGoal;
+  /** BOOKED_SHARE: the share to book; STEADY_WEEKS: trainings a week and weeks that may be missed. */
+  targetPercent: number;
+  weeklyTrainings: number;
+  weeksOff: number;
+  /** The month's weeks (Thursday in the month). */
+  weeks: number;
   targetFloor: number;
   targetStep: number;
   targetCeiling: number;
@@ -117,9 +165,22 @@ export interface AdminMonth {
   earnedCount: number;
 }
 
+/** A year's Grand Slam as the admin manages it. */
+export interface AdminYear {
+  id: string;
+  year: number;
+  name: string;
+  isActive: boolean;
+  imageUrl: string | null;
+  /** The year's active months (all must be won). */
+  months: number;
+  earnedCount: number;
+}
+
 export interface BadgeCatalogue {
   achievements: AdminAchievement[];
   months: AdminMonth[];
+  years: AdminYear[];
 }
 
 export interface AchievementPayload {
@@ -130,6 +191,10 @@ export interface AchievementPayload {
 }
 
 export interface MonthPayload {
+  goal?: MonthlyGoal;
+  targetPercent?: number;
+  weeklyTrainings?: number;
+  weeksOff?: number;
   targetFloor?: number;
   targetStep?: number;
   targetCeiling?: number;
@@ -196,8 +261,15 @@ export class BadgesService {
     return this.http.patch<AdminMonth>(`${this.baseUrl}/months/${id}`, payload);
   }
 
+  updateYear(
+    id: string,
+    payload: { name?: string; isActive?: boolean },
+  ): Observable<AdminYear> {
+    return this.http.patch<AdminYear>(`${this.baseUrl}/years/${id}`, payload);
+  }
+
   /** Uploads a badge's artwork (`level` for an achievement's level); answers the badge. */
-  setImage<T extends AdminAchievement | AdminMonth>(
+  setImage<T extends AdminAchievement | AdminMonth | AdminYear>(
     id: string,
     level: number | null,
     file: File,
@@ -207,7 +279,7 @@ export class BadgesService {
     return this.http.put<T>(this.imageUrl(id, level), body);
   }
 
-  removeImage<T extends AdminAchievement | AdminMonth>(
+  removeImage<T extends AdminAchievement | AdminMonth | AdminYear>(
     id: string,
     level: number | null,
   ): Observable<T> {

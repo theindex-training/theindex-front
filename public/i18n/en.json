@@ -2584,7 +2584,8 @@
         "title": "New badge: {name}",
         "level": "{material} · {goal}",
         "monthTitle": "{month}: challenge won",
-        "claim": "Open Badges to claim it."
+        "claim": "Open Badges to claim it.",
+        "yearLine": "Every monthly challenge of {year} won."
       },
       "badges": {
         "title": "{count, plural, one {# new badge} other {# new badges}}",
@@ -2592,7 +2593,20 @@
       },
       "challenge": {
         "title": "The {month} challenge is on",
-        "text": "{count, plural, one {Your target: # training this month.} other {Your target: # trainings this month.}}"
+        "goals": {
+          "TRAININGS": "{target, plural, one {Your target: # training this month.} other {Your target: # trainings this month.}}",
+          "BOOKINGS_KEPT": "{target, plural, one {Your target: book and come to # training this month.} other {Your target: book and come to # trainings this month.}}",
+          "BOOKED_SHARE": "Book at least {percent}% of your trainings this month, with at least {target, plural, one {# training} other {# trainings}}.",
+          "STEADY_WEEKS": "{target, plural, one {Your target: # week} other {Your target: # weeks}} with at least {weekly} trainings this month."
+        }
+      },
+      "lastWeek": {
+        "title": "{month}: {days, plural, one {# day left} other {# days left}}",
+        "TRAININGS": "{left, plural, one {# more training wins it.} other {# more trainings win it.}}",
+        "BOOKINGS_KEPT": "{left, plural, one {# more booked training wins it.} other {# more booked trainings win it.}}",
+        "BOOKED_SHARE": "Book your next trainings: {percent}% need to be booked.",
+        "STEADY_WEEKS": "{left, plural, one {# more week} other {# more weeks}} with at least {weekly} trainings win it.",
+        "grandSlam": "It keeps {name} in reach."
       }
     }
   },
@@ -2612,12 +2626,7 @@
     },
     "month": {
       "eyebrow": "This month's challenge",
-      "target": "{count, plural, one {Your target: # training} other {Your target: # trainings}}",
-      "progressLabel": "Trainings this month",
-      "count": "{count} of {target}",
       "won": "Won on {date}",
-      "toGo": "{count, plural, one {# more to go} other {# more to go}}, {days, plural, one {# day left} other {# days left}}",
-      "hintUsual": "{count, plural, one {Set from your usual month (# training): a little more, never out of reach.} other {Set from your usual month (# trainings): a little more, never out of reach.}}",
       "hintNew": "A first target: about one training a week."
     },
     "achievements": {
@@ -2634,8 +2643,8 @@
     },
     "months": {
       "title": "Monthly badges",
-      "won": "{count} of {target} · won",
-      "missed": "{count} of {target}"
+      "won": "{result} · won",
+      "missed": "{result}"
     },
     "reveal": {
       "eyebrow": "New badge",
@@ -2670,14 +2679,14 @@
     "dashboard": {
       "title": "Badges",
       "toClaim": "{count, plural, one {You have # new badge} other {You have # new badges}}",
-      "month": "{month}: {count} of {target} trainings",
+      "month": "{month}: {result}",
       "won": "{month}: challenge won",
       "open": "Open badges"
     },
     "staff": {
       "title": "Badges",
       "subtitle": "What this trainee has earned so far.",
-      "month": "{month}: {count} of {target} trainings",
+      "month": "{month} · {goal}: {result}",
       "won": "won",
       "none": "No badges yet.",
       "loadError": "Couldn't load the badges.",
@@ -2699,7 +2708,6 @@
       "noAchievements": "No achievements yet",
       "noAchievementsText": "Add one to give trainees something to chase.",
       "monthsHint": "The challenges of the rest of the year are ready (from December, the next year's too), each with the previous month's rule. Upload each month's artwork and check its rule before it starts.",
-      "rule": "Target: usual + {step}, between {floor} and {ceiling}",
       "monthCounts": "{targets, plural, one {# trainee with a target} other {# trainees with a target}}, {won} won",
       "noArt": "No artwork",
       "editTitle": "Achievement",
@@ -2730,6 +2738,28 @@
         "targetCeilingError": {
           "range": "Enter a whole number from 1 to {max}.",
           "order": "Can't be below the lowest target."
+        },
+        "goal": "What the month asks for",
+        "goalHint": "Fixed once the month starts, with the rest of the rule.",
+        "targetPercent": "Share to book (%)",
+        "targetPercentHint": "Whole number, 1–100.",
+        "minTrainings": "Fewest trainings",
+        "minTrainingsHint": "Whole number, 1 or more: the month needs at least this many trainings.",
+        "weeklyTrainings": "Trainings a week",
+        "weeklyTrainingsHint": "Whole number, 1–7: what makes a week count.",
+        "weeksOff": "Weeks that may be missed",
+        "weeksOffHint": "Whole number, 0–4.",
+        "targetPercentError": {
+          "range": "Enter a whole number from 1 to 100."
+        },
+        "minTrainingsError": {
+          "range": "Enter a whole number from 1 to {max}."
+        },
+        "weeklyTrainingsError": {
+          "range": "Enter a whole number from 1 to 7."
+        },
+        "weeksOffError": {
+          "range": "Enter a whole number from 0 to 4."
         }
       },
       "levels": {
@@ -2764,16 +2794,96 @@
         "caption": "Targets this rule gives",
         "usual": "Usual month",
         "target": "Target",
-        "new": "New, or back after a break"
+        "new": "New, or back after a break",
+        "kept": "{count, plural, one {# booked training} other {# booked trainings}}"
       },
       "monthTitle": "Month's challenge",
-      "monthSubtitle": "Its artwork, and the rule of its personal targets.",
+      "monthSubtitle": "Its artwork, and what the month asks of each trainee.",
       "save": "Save",
       "delete": "Delete achievement",
       "confirmDelete": "Delete the achievement “{name}”? This can't be undone.",
       "saveError": "The badge couldn't be saved.",
       "deleteError": "The achievement couldn't be deleted.",
-      "imageError": "The artwork couldn't be saved."
+      "imageError": "The artwork couldn't be saved.",
+      "steadyTarget": "{count, plural, one {Everyone’s target: # week} other {Everyone’s target: # weeks}} of {weeks}, each with at least {weekly} trainings.",
+      "shareTarget": "Everyone’s target: at least {percent}% of their trainings booked first, with at least {count, plural, one {# training} other {# trainings}}. Decided when the month ends.",
+      "summary": {
+        "TRAININGS": "Trainings: usual + {step}, between {floor} and {ceiling}",
+        "BOOKINGS_KEPT": "Booked and came: usual + {step}, between {floor} and {ceiling}",
+        "BOOKED_SHARE": "Book ahead: {percent}% of at least {floor} trainings",
+        "STEADY_WEEKS": "Steady weeks: {needed} of {weeks} weeks with {weekly}+ trainings"
+      },
+      "years": {
+        "title": "Grand Slam",
+        "hint": "Won by winning every active monthly challenge of its year.",
+        "counts": "{months, plural, one {# month counts} other {# months count}} · {won} won",
+        "editTitle": "Grand Slam",
+        "editSubtitle": "The year’s badge: its name, artwork and whether it runs.",
+        "name": "Name",
+        "nameHint": "Shown to trainees as it is, in English. Up to 60 characters.",
+        "nameError": "Enter a name of up to 60 characters.",
+        "active": "Active: trainees can win it this year",
+        "art": "Artwork",
+        "artHint": "A transparent PNG of the badge. Without one, the app draws it."
+      }
+    },
+    "goals": {
+      "TRAININGS": {
+        "name": "Trainings",
+        "description": "Train as often as your target says.",
+        "target": "{count, plural, one {Your target: # training} other {Your target: # trainings}}",
+        "count": "{count} of {target} trainings",
+        "toGo": "{count, plural, one {# more to go} other {# more to go}}, {days, plural, one {# day left} other {# days left}}",
+        "hintUsual": "{count, plural, one {Set from your usual month (# training): a little more, never out of reach.} other {Set from your usual month (# trainings): a little more, never out of reach.}}",
+        "won": "{count, plural, one {# training in the month} other {# trainings in the month}}"
+      },
+      "BOOKINGS_KEPT": {
+        "name": "Booked and came",
+        "description": "Book your trainings in the app, then come: only booked trainings count.",
+        "target": "{count, plural, one {Your target: book and come to # training} other {Your target: book and come to # trainings}}",
+        "count": "{count} of {target} booked trainings attended",
+        "toGo": "{count, plural, one {# more to go} other {# more to go}}, {days, plural, one {# day left} other {# days left}}",
+        "hintUsual": "{count, plural, one {Set from your usual month (# booked training attended): a little more.} other {Set from your usual month (# booked trainings attended): a little more.}}",
+        "won": "{count, plural, one {# booked training attended in the month} other {# booked trainings attended in the month}}"
+      },
+      "BOOKED_SHARE": {
+        "name": "Book ahead",
+        "description": "Book in the app before you come: trainings without a booking lower your share.",
+        "target": "Your target: book at least {percent}% of your trainings, with at least {count, plural, one {# training} other {# trainings}}",
+        "count": "{kept} of {trainings} trainings booked ({share}%)",
+        "countNone": "No trainings yet this month",
+        "toGo": "Decided when the month ends · {days, plural, one {# day left} other {# days left}}",
+        "won": "At least {percent}% of the month’s trainings booked"
+      },
+      "STEADY_WEEKS": {
+        "name": "Steady weeks",
+        "description": "Train at least {weekly} times in most weeks of the month.",
+        "target": "{count, plural, one {Your target: # week} other {Your target: # weeks}} of {weeks} with at least {weekly} trainings",
+        "count": "{count} of {target} weeks",
+        "toGo": "{count, plural, one {# more week to go} other {# more weeks to go}}, {days, plural, one {# day left} other {# days left}}",
+        "won": "{count, plural, one {# week} other {# weeks}} with at least {weekly} trainings"
+      }
+    },
+    "grandSlam": {
+      "eyebrow": "The year's badge",
+      "hint": "Win every monthly challenge of {year} to earn it.",
+      "onTrack": "{won} of {total} months won · win {month} to keep it alive",
+      "onTrackNoCurrent": "{won} of {total} months won · keep it going",
+      "outOfReach": "Out of reach for {year}: {month} was missed",
+      "won": "Won on {date}",
+      "progressLabel": "Months won in {year}",
+      "months": "Months of {year}",
+      "state": {
+        "WON": "{month}: won",
+        "CURRENT": "{month}: this month",
+        "MISSED": "{month}: missed",
+        "UPCOMING": "{month}: coming",
+        "OFF": "{month}: not counted"
+      },
+      "revealDetail": "Every monthly challenge of {year} won",
+      "staff": "{name}: {won} of {total} months won",
+      "staffOut": "{name}: out of reach",
+      "staffWon": "{name}: won"
     }
   }
 }

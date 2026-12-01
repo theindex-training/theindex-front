@@ -272,6 +272,90 @@ describe('notificationView', () => {
     });
   });
 
+  it("badges: a month's challenge in its goal's words, and its last week", () => {
+    expect(
+      notificationView(
+        notification('MONTHLY_CHALLENGE_STARTED', {
+          year: 2027,
+          month: 3,
+          goal: 'STEADY_WEEKS',
+          target: 3,
+          weeklyTrainings: 2,
+        }),
+        texts,
+      ).lines,
+    ).toEqual(['Your target: 3 weeks with at least 2 trainings this month.']);
+    expect(
+      notificationView(
+        notification('MONTHLY_CHALLENGE_STARTED', {
+          year: 2027,
+          month: 4,
+          goal: 'BOOKED_SHARE',
+          target: 4,
+          percent: 80,
+        }),
+        texts,
+      ).lines,
+    ).toEqual([
+      'Book at least 80% of your trainings this month, with at least 4 trainings.',
+    ]);
+
+    const lastWeek = notification('MONTHLY_CHALLENGE_LAST_WEEK', {
+      year: 2027,
+      month: 3,
+      goal: 'TRAININGS',
+      target: 8,
+      count: 6,
+      daysLeft: 5,
+      grandSlam: 'Grand Slam 2027',
+    });
+    expect(notificationView(lastWeek, texts)).toEqual({
+      icon: 'timer',
+      tone: 'warning',
+      title: 'March 2027: 5 days left',
+      lines: ['2 more trainings win it.', 'It keeps Grand Slam 2027 in reach.'],
+      link: '/badges',
+    });
+    // Without the Grand Slam in reach, no line about it.
+    expect(
+      notificationView(
+        notification('MONTHLY_CHALLENGE_LAST_WEEK', {
+          year: 2027,
+          month: 3,
+          goal: 'STEADY_WEEKS',
+          target: 3,
+          count: 2,
+          weeklyTrainings: 2,
+          daysLeft: 1,
+          grandSlam: null,
+        }),
+        texts,
+      ).lines,
+    ).toEqual(['1 more week with at least 2 trainings win it.']);
+  });
+
+  it('badges: a Grand Slam won', () => {
+    expect(
+      notificationView(
+        notification('BADGE_EARNED', {
+          kind: 'YEARLY',
+          name: 'Grand Slam 2027',
+          year: 2027,
+        }),
+        texts,
+      ),
+    ).toEqual({
+      icon: 'trophy',
+      tone: 'success',
+      title: 'New badge: Grand Slam 2027',
+      lines: [
+        'Every monthly challenge of 2027 won.',
+        'Open Badges to claim it.',
+      ],
+      link: '/badges',
+    });
+  });
+
   it('a type this app does not know shows as a plain notification', () => {
     const unknown = notification('SOMETHING_NEW', {});
     expect(notificationView(unknown, texts)).toEqual({

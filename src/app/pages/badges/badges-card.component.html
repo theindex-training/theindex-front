@@ -39,11 +39,7 @@
               {{
                 'badges.dashboard.month'
                   | transloco
-                    : {
-                        month: monthTitle(month),
-                        count: month.count,
-                        target: month.target,
-                      }
+                    : { month: monthTitle(month), result: result(month) }
               }}
             }
           </strong>

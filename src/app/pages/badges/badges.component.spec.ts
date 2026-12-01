@@ -8,7 +8,7 @@ import { provideRouter } from '@angular/router';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
 import { NOT_LAUNCHED_BADGES } from '../../../testing/badges';
-import { BadgesOverview } from '../../services/badges.service';
+import { BadgesOverview, GrandSlam } from '../../services/badges.service';
 import { BadgesComponent } from './badges.component';
 
 const dialogProto = HTMLDialogElement.prototype as unknown as Record<
@@ -51,8 +51,15 @@ const january = {
   endsAt: '2027-01-31T22:00:00.000Z',
   imageUrl: null,
   target: 7,
+  goal: 'TRAININGS' as const,
   baseline: 5,
   count: 3,
+  trainings: 3,
+  kept: 0,
+  share: null,
+  percent: null,
+  weeklyTrainings: null,
+  weeks: null,
   earned: null,
 };
 
@@ -62,6 +69,7 @@ const OVERVIEW: BadgesOverview = {
   toClaim: 2,
   month: january,
   months: [january],
+  grandSlams: [],
   achievements: [
     grind(16, [
       ['g1', null],
@@ -125,14 +133,15 @@ describe('BadgesComponent', () => {
     expect(month.textContent).toContain('Your target: 7 trainings');
     expect(
       page.query('[data-testid="badges-month-count"]')!.textContent,
-    ).toContain('3 of 7');
+    ).toContain('3 of 7 trainings');
+    expect(
+      page.query('[data-testid="badges-month-goal"]')!.textContent,
+    ).toContain('Trainings');
     expect(month.textContent).toContain('4 more to go, 12 days left');
     expect(month.textContent).toContain('usual month (5 trainings)');
-    expect(
-      month
-        .querySelector('[role="progressbar"]')!
-        .getAttribute('aria-valuenow'),
-    ).toBe('3');
+    const bar = month.querySelector('[role="progressbar"]')!;
+    expect(bar.getAttribute('aria-valuenow')).toBe('43');
+    expect(bar.getAttribute('aria-valuetext')).toBe('3 of 7 trainings');
   });
 
   it('shows each achievement with its progress to the next level and how rare each level is', async () => {
@@ -227,6 +236,103 @@ describe('BadgesComponent', () => {
     expect(
       page.query('[data-testid="badges-to-claim"]')!.textContent,
     ).toContain('1 badge to claim');
+  });
+
+  describe('the Grand Slam', () => {
+    const slam = (
+      status: GrandSlam['status'],
+      states: GrandSlam['months'][number]['state'][],
+      earned: GrandSlam['earned'] = null,
+    ): GrandSlam => ({
+      badgeId: 'gs',
+      year: 2027,
+      name: 'Grand Slam 2027',
+      status,
+      won: states.filter((s) => s === 'WON').length,
+      total: 12,
+      months: states.map((state, i) => ({
+        month: i + 1,
+        state,
+        imageUrl: null,
+      })),
+      earned,
+      earnedByPercent: 0,
+      imageUrl: null,
+    });
+    const rest = Array<'UPCOMING'>(9).fill('UPCOMING');
+
+    it('shows the months won, the one that keeps it alive and every month', async () => {
+      await render({
+        ...OVERVIEW,
+        grandSlams: [slam('ON_TRACK', ['WON', 'WON', 'CURRENT', ...rest])],
+      });
+
+      const card = page.query('[data-testid="badges-grand-slam-2027"]')!;
+      expect(card.textContent).toContain('Grand Slam 2027');
+      expect(
+        page.query('[data-testid="badges-grand-slam-status-2027"]')!
+          .textContent,
+      ).toContain('2 of 12 months won · win March to keep it alive');
+      const bar = card.querySelector('[role="progressbar"]')!;
+      expect(bar.getAttribute('aria-valuenow')).toBe('2');
+      expect(bar.getAttribute('aria-valuemax')).toBe('12');
+      expect(
+        page.query('[data-testid="badges-grand-slam-month-3"]')!.textContent,
+      ).toContain('March: this month');
+      expect(
+        page
+          .query('[data-testid="badges-grand-slam-month-1"]')!
+          .getAttribute('data-state'),
+      ).toBe('WON');
+    });
+
+    it('names the month that put it out of reach', async () => {
+      await render({
+        ...OVERVIEW,
+        grandSlams: [
+          slam('OUT_OF_REACH', ['WON', 'MISSED', 'CURRENT', ...rest]),
+        ],
+      });
+
+      expect(
+        page.query('[data-testid="badges-grand-slam-status-2027"]')!
+          .textContent,
+      ).toContain('Out of reach for 2027: February was missed');
+      expect(
+        page.query('[data-testid="badges-grand-slam-month-2"]')!.textContent,
+      ).toContain('February: missed');
+    });
+
+    it('claims a Grand Slam won and reveals it', async () => {
+      const won = slam('WON', Array<'WON'>(12).fill('WON'), {
+        id: 'y1',
+        earnedAt: '2027-12-20T17:00:00Z',
+        claimedAt: null,
+      });
+      await render({ ...OVERVIEW, grandSlams: [won] });
+
+      expect(
+        page.query('[data-testid="badges-grand-slam-status-2027"]')!
+          .textContent,
+      ).toContain('Won on 20 Dec 2027');
+      await page.click('[data-testid="badges-grand-slam-2027"] button');
+      http.expectOne('/api/badges/me/y1/claim').flush({
+        id: 'y1',
+        badgeId: 'gs',
+        level: 1,
+        earnedAt: '2027-12-20T17:00:00Z',
+        claimedAt: '2027-12-21T08:00:00Z',
+      });
+      await page.settle();
+      expect(reveal().hasAttribute('open')).toBe(true);
+      expect(reveal().textContent).toContain('Grand Slam 2027');
+      expect(reveal().textContent).toContain(
+        'Every monthly challenge of 2027 won',
+      );
+      expect(
+        page.query('[data-testid="badges-grand-slam-2027"] button'),
+      ).toBeNull();
+    });
   });
 
   it('says when badges start, before the launch day', async () => {

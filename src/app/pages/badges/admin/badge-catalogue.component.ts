@@ -24,11 +24,12 @@ import { UiMessage, apiErrorMessage } from '../../../i18n/ui-message';
 import { UiMessagePipe } from '../../../i18n/ui-message.pipe';
 import {
   AdminMonth,
+  AdminYear,
   BadgeCatalogue,
   BadgesService,
 } from '../../../services/badges.service';
 import { measureKey } from '../badges-view';
-import { monthsInOrder } from './badge-admin';
+import { monthsInOrder, steadyTarget } from './badge-admin';
 
 type Tab = 'achievements' | 'months';
 
@@ -103,6 +104,13 @@ export class BadgeCatalogueComponent implements OnInit {
   }
 
   /** This month, then the coming ones in order, then the past ones. */
+  readonly steadyTarget = steadyTarget;
+
+  /** The Grand Slams, latest year first. */
+  get years(): AdminYear[] {
+    return [...(this.catalogue?.years ?? [])].sort((a, b) => b.year - a.year);
+  }
+
   get months(): AdminMonth[] {
     return this.catalogue ? monthsInOrder(this.catalogue.months) : [];
   }

@@ -8,13 +8,14 @@ import {
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BadgeArtComponent } from '../../components/badge-art/badge-art.component';
+import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
 import {
   BadgesOverview,
   BadgesService,
   MonthlyChallenge,
 } from '../../services/badges.service';
-import { claimQueue, monthProgress } from './badges-view';
+import { claimQueue, goalCount, monthProgress } from './badges-view';
 
 /**
  * The trainee dashboard's badges card: the badges waiting to be claimed, else this month's
@@ -33,6 +34,7 @@ export class BadgesCardComponent implements OnInit {
   private readonly badges = inject(BadgesService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly format = inject(LocaleFormatService);
+  private readonly language = inject(LanguageService);
 
   overview: BadgesOverview | null = null;
 
@@ -57,6 +59,11 @@ export class BadgesCardComponent implements OnInit {
     return this.format.monthYear(
       `${c.year}-${String(c.month).padStart(2, '0')}-01T12:00:00`,
     );
+  }
+
+  /** "5 of 8 trainings" in the month's goal's words. */
+  result(c: MonthlyChallenge): string {
+    return goalCount(c, (key, params) => this.language.t(key, params));
   }
 
   percent(c: MonthlyChallenge): number {

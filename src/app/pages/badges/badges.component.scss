@@ -64,6 +64,61 @@ p {
   font-weight: 600;
 }
 
+.month__goal {
+  margin: 0;
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.slam__months {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--space-1);
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+}
+
+.slam__month {
+  padding-block: var(--space-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  letter-spacing: var(--label-tracking);
+  text-align: center;
+  text-transform: uppercase;
+
+  &[data-state='WON'] {
+    border-color: var(--success-border);
+    background: var(--success-soft);
+    color: var(--success);
+  }
+
+  &[data-state='CURRENT'] {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  &[data-state='MISSED'] {
+    border-color: var(--danger-border);
+    background: var(--danger-soft);
+    color: var(--danger);
+    text-decoration: line-through;
+  }
+
+  &[data-state='OFF'] {
+    border-style: dashed;
+  }
+}
+
 .month__hint {
   font-size: var(--text-sm);
 }

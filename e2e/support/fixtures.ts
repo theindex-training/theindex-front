@@ -109,6 +109,7 @@ export function notLaunchedBadges() {
     month: null,
     months: [],
     achievements: [],
+    grandSlams: [],
   };
 }
 

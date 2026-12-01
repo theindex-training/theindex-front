@@ -29,6 +29,13 @@
               [month]="current.challenge.month"
               [year]="current.challenge.year"
             />
+          } @else if (current.kind === 'year') {
+            <app-badge-art
+              class="reveal__art"
+              [imageUrl]="current.grandSlam.imageUrl"
+              material="GOLD"
+              [grandSlam]="current.grandSlam.year"
+            />
           } @else {
             <app-badge-art
               class="reveal__art"

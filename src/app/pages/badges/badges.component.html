@@ -44,6 +44,12 @@
                 [month]="item.challenge.month"
                 [year]="item.challenge.year"
               />
+            } @else if (item.kind === 'year') {
+              <app-badge-art
+                [imageUrl]="item.grandSlam.imageUrl"
+                material="GOLD"
+                [grandSlam]="item.grandSlam.year"
+              />
             } @else {
               <app-badge-art
                 [imageUrl]="item.level.imageUrl"
@@ -73,6 +79,7 @@
 
     @if (data.month; as month) {
       @let p = progress(month);
+      @let texts = goalTexts(month);
       <section
         class="panel month"
         aria-labelledby="badges-month-title"
@@ -90,24 +97,25 @@
           <h2 class="month__title" id="badges-month-title">
             {{ monthTitle(month) }}
           </h2>
-          <p class="month__target">
-            {{ 'badges.month.target' | transloco: { count: month.target } }}
+          <p class="month__goal" data-testid="badges-month-goal">
+            {{ 'badges.goals.' + month.goal + '.name' | transloco }}
           </p>
+          <p class="month__target">{{ texts.target }}</p>
           <div
             class="bar"
             role="progressbar"
-            [attr.aria-valuenow]="month.count"
             aria-valuemin="0"
-            [attr.aria-valuemax]="month.target"
-            [attr.aria-label]="'badges.month.progressLabel' | transloco"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="p.percent"
+            [attr.aria-valuetext]="texts.count"
+            [attr.aria-label]="
+              'badges.goals.' + month.goal + '.name' | transloco
+            "
           >
             <span class="bar__fill" [style.width.%]="p.percent"></span>
           </div>
-          <p class="month__count num" data-testid="badges-month-count">
-            {{
-              'badges.month.count'
-                | transloco: { count: month.count, target: month.target }
-            }}
+          <p class="month__count" data-testid="badges-month-count">
+            {{ texts.count }}
           </p>
           @if (month.earned; as earned) {
             <p class="month__status text-success">
@@ -125,23 +133,95 @@
                 {{ 'badges.claim' | transloco }}
               </button>
             }
-          } @else {
-            <p class="month__status">
-              {{
-                'badges.month.toGo'
-                  | transloco: { count: p.left, days: p.daysLeft }
-              }}
-            </p>
+          } @else if (texts.toGo) {
+            <p class="month__status">{{ texts.toGo }}</p>
           }
-          <p class="month__hint text-muted">
-            @if (month.baseline > 0) {
-              {{
-                'badges.month.hintUsual' | transloco: { count: month.baseline }
-              }}
-            } @else {
-              {{ 'badges.month.hintNew' | transloco }}
-            }
+          <p class="month__hint text-muted">{{ texts.hint }}</p>
+        </div>
+      </section>
+    }
+
+    @for (g of data.grandSlams; track g.badgeId) {
+      <section
+        class="panel month"
+        [attr.aria-labelledby]="'badges-slam-title-' + g.year"
+        [attr.data-testid]="'badges-grand-slam-' + g.year"
+      >
+        <app-badge-art
+          class="month__art"
+          [imageUrl]="g.imageUrl"
+          material="GOLD"
+          [grandSlam]="g.year"
+          [locked]="!g.earned"
+        />
+        <div class="month__body">
+          <p class="month__eyebrow">
+            {{ 'badges.grandSlam.eyebrow' | transloco }}
           </p>
+          <h2 class="month__title" [id]="'badges-slam-title-' + g.year">
+            {{ g.name }}
+          </h2>
+          <p class="text-muted">
+            {{ 'badges.grandSlam.hint' | transloco: { year: g.year } }}
+          </p>
+          <div
+            class="bar"
+            role="progressbar"
+            aria-valuemin="0"
+            [attr.aria-valuemax]="g.total"
+            [attr.aria-valuenow]="g.won"
+            [attr.aria-label]="
+              'badges.grandSlam.progressLabel' | transloco: { year: g.year }
+            "
+          >
+            <span
+              class="bar__fill"
+              [style.width.%]="g.total ? (100 * g.won) / g.total : 0"
+            ></span>
+          </div>
+          <p
+            class="month__status"
+            [class.text-success]="g.status === 'WON'"
+            [class.text-danger]="g.status === 'OUT_OF_REACH'"
+            [attr.data-testid]="'badges-grand-slam-status-' + g.year"
+          >
+            {{ slamStatus(g) }}
+          </p>
+          <ol
+            class="slam__months"
+            [attr.aria-label]="
+              'badges.grandSlam.months' | transloco: { year: g.year }
+            "
+          >
+            @for (m of g.months; track m.month) {
+              <li
+                class="slam__month"
+                [attr.data-state]="m.state"
+                [attr.data-testid]="'badges-grand-slam-month-' + m.month"
+              >
+                <span aria-hidden="true">{{
+                  shortMonth(g.year, m.month)
+                }}</span>
+                <span class="visually-hidden">{{
+                  'badges.grandSlam.state.' + m.state
+                    | transloco: { month: monthName(g.year, m.month) }
+                }}</span>
+              </li>
+            }
+          </ol>
+          @if (
+            g.earned && !g.earned.claimedAt && itemFor(g.earned.id);
+            as item
+          ) {
+            <button
+              class="btn btn--primary"
+              type="button"
+              [disabled]="claiming"
+              (click)="claimOne(item)"
+            >
+              {{ 'badges.claim' | transloco }}
+            </button>
+          }
         </div>
       </section>
     }
@@ -316,18 +396,11 @@
                 [locked]="!m.earned"
               />
               <span class="months__name">{{ monthTitle(m) }}</span>
-              <span class="months__result num text-muted">
-                @if (m.earned) {
-                  {{
-                    'badges.months.won'
-                      | transloco: { count: m.count, target: m.target }
-                  }}
-                } @else {
-                  {{
-                    'badges.months.missed'
-                      | transloco: { count: m.count, target: m.target }
-                  }}
-                }
+              <span class="months__result text-muted">
+                {{
+                  (m.earned ? 'badges.months.won' : 'badges.months.missed')
+                    | transloco: { result: goalCount(m) }
+                }}
               </span>
               @if (
                 m.earned && !m.earned.claimedAt && itemFor(m.earned.id);
