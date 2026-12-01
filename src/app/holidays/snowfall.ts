@@ -1,7 +1,7 @@
 /**
  * The falling snow and the little bursts of it, drawn on one full-window canvas that ignores the
  * pointer. Few flakes (a few dozen, fewer on phones), stopped while the tab is hidden and when
- * there is nothing to draw. Colors come from the theme's `--snow-fill` / `--snow-edge` tokens, and
+ * there is nothing to draw. Flakes are `--snow-flake` with a `--snow-flake-edge` rim, and
  * the confetti's from `--holiday-red` / `--holiday-green` / `--holiday-gold`.
  */
 
@@ -214,8 +214,8 @@ export class Snowfall {
     const style = this.view.getComputedStyle(
       this.view.document.documentElement,
     );
-    this.fill = style.getPropertyValue('--snow-fill').trim() || this.fill;
-    this.edge = style.getPropertyValue('--snow-edge').trim() || this.edge;
+    this.fill = style.getPropertyValue('--snow-flake').trim() || this.fill;
+    this.edge = style.getPropertyValue('--snow-flake-edge').trim() || this.edge;
     this.confettiColors = CONFETTI_TOKENS.map((token) =>
       style.getPropertyValue(token).trim(),
     ).filter(Boolean);
@@ -226,7 +226,7 @@ export class Snowfall {
     return {
       x: Math.random() * this.width,
       y: anywhere ? Math.random() * this.height : -6,
-      r: 0.8 + depth * 2.2,
+      r: 1 + depth * 2.4,
       vy: 0.25 + depth * 0.7,
       phase: Math.random() * Math.PI * 2,
       alpha: 0.55 + depth * 0.4,
@@ -284,7 +284,7 @@ export class Snowfall {
     }
   }
 
-  /** A flake: the fill with a faint edge, so it shows on the light theme's chalk background too. */
+  /** A flake: the fill with a darker rim, so it shows on the light theme's chalk and white cards too. */
   private dot(
     context: CanvasRenderingContext2D,
     x: number,
@@ -295,10 +295,10 @@ export class Snowfall {
     if (!this.fill) {
       return;
     }
-    context.globalAlpha = alpha * 0.35;
+    context.globalAlpha = alpha * 0.7;
     context.fillStyle = this.edge;
     context.beginPath();
-    context.arc(x, y, r + 0.9, 0, Math.PI * 2);
+    context.arc(x, y, r + 1, 0, Math.PI * 2);
     context.fill();
     context.globalAlpha = alpha;
     context.fillStyle = this.fill;
