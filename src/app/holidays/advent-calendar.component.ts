@@ -139,13 +139,6 @@ export class AdventCalendarComponent {
     this.dialog()?.nativeElement.close();
   }
 
-  /** A click on the backdrop (the dialog element itself) closes it. */
-  handleDialogClick(event: MouseEvent): void {
-    if (event.target === this.dialog()?.nativeElement) {
-      this.close();
-    }
-  }
-
   private showDialog(): void {
     const dialog = this.dialog()?.nativeElement;
     if (dialog && !dialog.open) {

@@ -105,6 +105,11 @@ describe('AdventCalendarComponent', () => {
       season: 2026,
       doors: [5],
     });
+
+    // Only its Close button closes it: a click outside (the dialog element itself) doesn't.
+    dialog(fixture).click();
+    await fixture.whenStable();
+    expect(dialog(fixture).hasAttribute('open')).toBe(true);
   });
 
   it('lets a missed door be opened later', async () => {

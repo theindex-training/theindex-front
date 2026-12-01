@@ -46,15 +46,12 @@ export class SurvachkaDialogComponent {
     this.dialog()?.nativeElement.close();
   }
 
-  /** Closed by its button, Escape or the backdrop. */
+  /**
+   * Closed by its button (or Escape, for keyboards): a click outside doesn't close it, so the wish
+   * gets read.
+   */
   handleClose(): void {
     this.tapping.set(false);
     this.holidays.closeSurvachka();
-  }
-
-  handleDialogClick(event: MouseEvent): void {
-    if (event.target === this.dialog()?.nativeElement) {
-      this.close();
-    }
   }
 }

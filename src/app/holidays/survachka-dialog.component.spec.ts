@@ -50,10 +50,19 @@ describe('SurvachkaDialogComponent', () => {
     expect(dialog(fixture).textContent).toContain('Happy New Year!');
     expect(wish(fixture)).toContain('Surva, surva, happy year,');
     expect(wish(fixture)).toContain('till next year, and amen to you!');
+    expect(wish(fixture)).toContain(
+      'burpees with no excuses, ever,\ntraining with regrets? Never!',
+    );
   });
 
-  it('closes for the season with its button', async () => {
+  it('closes for the season with its button, not with a click outside', async () => {
     const fixture = await render('2027-01-01T09:00:00+02:00');
+    // A click on the backdrop (the dialog element itself) leaves it open: the wish gets read.
+    dialog(fixture).click();
+    await fixture.whenStable();
+    expect(dialog(fixture).hasAttribute('open')).toBe(true);
+    expect(localStorage.getItem(HOLIDAY_STORAGE_KEY)).toBeNull();
+
     (
       (fixture.nativeElement as HTMLElement).querySelector(
         '.btn',

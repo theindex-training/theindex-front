@@ -87,13 +87,11 @@
     </p>
   </section>
 
-  <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -- a click on the backdrop closes it; keyboard users have Escape and the Close button -->
   <dialog
     #dialog
     class="advent-dialog"
     aria-labelledby="advent-dialog-title"
     aria-describedby="advent-dialog-text"
-    (click)="handleDialogClick($event)"
   >
     @if (shown(); as door) {
       <div class="advent-dialog__head">
