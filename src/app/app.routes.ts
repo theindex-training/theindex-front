@@ -153,6 +153,66 @@ export const routes: Routes = [
         data: { roles: ['TRAINEE'] },
       },
       {
+        path: 'badges/catalogue',
+        title: 'badges.admin.title',
+        loadComponent: () =>
+          import('./pages/badges/admin/badge-catalogue.component').then(
+            (m) => m.BadgeCatalogueComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'badges/catalogue/achievements/new',
+        title: 'badges.admin.newAchievement',
+        loadComponent: () =>
+          import('./pages/badges/admin/achievement-edit.component').then(
+            (m) => m.AchievementEditComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'badges/catalogue/achievements/:id',
+        title: 'badges.admin.editTitle',
+        loadComponent: () =>
+          import('./pages/badges/admin/achievement-edit.component').then(
+            (m) => m.AchievementEditComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'badges/catalogue/years/:id',
+        title: 'badges.admin.years.editTitle',
+        loadComponent: () =>
+          import('./pages/badges/admin/year-edit.component').then(
+            (m) => m.YearEditComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'badges/catalogue/months/:id',
+        title: 'badges.admin.monthTitle',
+        loadComponent: () =>
+          import('./pages/badges/admin/month-edit.component').then(
+            (m) => m.MonthEditComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'badges',
+        title: 'badges.title',
+        loadComponent: () =>
+          import('./pages/badges/badges.component').then(
+            (m) => m.BadgesComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['TRAINEE'] },
+      },
+      {
         path: 'records',
         title: 'nav.records',
         loadComponent: () =>

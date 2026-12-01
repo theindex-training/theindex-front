@@ -1,0 +1,52 @@
+.badges-card {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: var(--space-4);
+  color: var(--text);
+  text-decoration: none;
+
+  &:hover {
+    border-color: var(--accent-border);
+  }
+}
+
+.badges-card__art app-badge-art {
+  --badge-size: 3.5rem;
+}
+
+.badges-card__text {
+  display: grid;
+  flex: 1 1 12rem;
+  gap: var(--space-1);
+}
+
+.badges-card__eyebrow {
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.badges-card__bar {
+  display: block;
+  block-size: 0.5rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+
+  span {
+    display: block;
+    block-size: 100%;
+    background: var(--accent);
+  }
+}
+
+.badges-card__open {
+  color: var(--accent-text);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}

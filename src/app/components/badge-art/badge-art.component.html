@@ -1,0 +1,32 @@
+@if (imageUrl(); as url) {
+  <img class="badge-art__img" [src]="url" alt="" width="1000" height="1120" />
+} @else {
+  <svg class="badge-art__shield" viewBox="0 0 100 112">
+    <path
+      class="badge-art__rim"
+      d="M50 2 L93 17.5 L93 73 L89 84 L83 94.5 L50 110.5 L17 94.5 L11 84 L7 73 L7 17.5 Z"
+    />
+    <path
+      class="badge-art__face"
+      d="M50 9 L86.5 22 L86.5 71.5 L83 81 L78 90 L50 103.5 L22 90 L17 81 L13.5 71.5 L13.5 22 Z"
+    />
+    @if (month() !== null) {
+      <path class="badge-art__band" d="M20 70 H80 L77 79 H23 Z" />
+    } @else {
+      <path class="badge-art__shine" d="M13.5 22 L50 9 L60 12.6 L13.5 45 Z" />
+    }
+  </svg>
+  @if (month() !== null) {
+    <span class="badge-art__number">{{ monthNumber() }}</span>
+    <span class="badge-art__year">{{ year() }}</span>
+  } @else {
+    <app-icon class="badge-art__icon" [name]="icon()" />
+    @if (level() !== null) {
+      <span class="badge-art__level">{{ level() }}</span>
+    } @else if (grandSlam() !== null) {
+      <span class="badge-art__level badge-art__level--year">{{
+        grandSlam()
+      }}</span>
+    }
+  }
+}

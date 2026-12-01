@@ -33,8 +33,8 @@ interface Fixtures {
  *   `GET /api/my-profile` (the navigation's avatar) is answered by default with `myProfile()`,
  *   `GET /api/auth/google/config` with no client id (the login page shows no Google button),
  *   `GET /api/notifications/unread-count` (the shell's bell) with nothing unread,
- *   and the dashboards' requests (`dashboardDefaults`, a trainee's year in review included) with
- *   nothing to show.
+ *   and the dashboards' requests (`dashboardDefaults`, a trainee's year in review and badges
+ *   included) with nothing to show.
  * - The UI starts in English (localStorage `lang`), so `t()` selectors apply. Seeded values are
  *   written once per tab, so a reload or the app's own logout/language switch behaves as in real use.
  * - From Jan 1 to Jan 6 (the browser's date) the сурвачка's wish is stored as seen, so its modal
@@ -100,6 +100,19 @@ export const test = base.extend<Fixtures>({
  * tomorrow's trainings (staff and trainee), the trainee's gyms, the renewals count, and an admin's
  * accounts waiting and reports.
  */
+/** Badges before they start (theindex-api `GET /api/badges/me`). */
+export function notLaunchedBadges() {
+  return {
+    launchDay: '2027-01-01',
+    launched: false,
+    toClaim: 0,
+    month: null,
+    months: [],
+    achievements: [],
+    grandSlams: [],
+  };
+}
+
 export function dashboardDefaults(api: ApiMock): void {
   const noTrainings = (request: { query: Record<string, string> }) => ({
     body: { from: request.query['from'], to: request.query['to'], slots: [] },
@@ -115,6 +128,11 @@ export function dashboardDefaults(api: ApiMock): void {
   });
   api.on('GET', '/api/accounts', { body: [] });
   api.on('GET', '/api/settlements', { body: [] });
+  // Badges (a trainee's dashboard card, a trainee's page for staff): not started, so nothing shows.
+  api.on('GET', '/api/badges/me', { body: notLaunchedBadges() });
+  api.on('GET', /^\/api\/badges\/trainees\/[^/]+$/, {
+    body: notLaunchedBadges(),
+  });
   // A trainee's year in review (Dec 27 – Jan 10): a year without trainings, so no card shows.
   api.on('GET', '/api/trainees/me/year-in-review', (request) => ({
     body: {

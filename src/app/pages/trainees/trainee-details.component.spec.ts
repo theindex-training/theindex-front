@@ -14,6 +14,7 @@ import { Plan } from '../../services/plans.service';
 import { Subscription } from '../../services/subscriptions.service';
 import { TraineeProfile } from '../../services/trainees.service';
 import { TraineeDetailsComponent } from './trainee-details.component';
+import { NOT_LAUNCHED_BADGES } from '../../../testing/badges';
 
 const copy = en.trainees.details;
 
@@ -119,6 +120,11 @@ describe('TraineeDetailsComponent: profile', () => {
       .expectOne('/api/attendance/trainees/tr1')
       .flush(options.trainings ?? []);
     http.expectOne('/api/plans?active=true').flush(options.plans ?? PLANS);
+    await page.settle();
+    // Badges have their own spec (trainee-badges.component.spec.ts).
+    http
+      .match('/api/badges/trainees/tr1')
+      .forEach((req) => req.flush(NOT_LAUNCHED_BADGES));
     await page.settle();
   }
 
@@ -236,6 +242,7 @@ describe('TraineeDetailsComponent: profile', () => {
       status: 'ACTIVE',
     });
     await page.settle();
+    http.expectOne('/api/badges/trainees/tr1').flush(NOT_LAUNCHED_BADGES);
 
     expect(page.text()).toContain('ivan@gym.test');
   });
@@ -324,6 +331,10 @@ describe('TraineeDetailsComponent: subscriptions list', () => {
     } else {
       plans.flush(PLANS);
     }
+    await page.settle();
+    http
+      .match('/api/badges/trainees/tr1')
+      .forEach((req) => req.flush(NOT_LAUNCHED_BADGES));
     await page.settle();
   }
 

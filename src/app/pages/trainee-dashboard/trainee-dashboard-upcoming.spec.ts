@@ -13,6 +13,7 @@ import { signInAs } from '../../../testing/jwt';
 import { BookingGym, GymTraining } from '../../services/bookings.service';
 import { Subscription } from '../../services/subscriptions.service';
 import { TraineeDashboardComponent } from './trainee-dashboard.component';
+import { NOT_LAUNCHED_BADGES } from '../../../testing/badges';
 
 const copy = en.traineeDashboard;
 
@@ -134,6 +135,11 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
     http
       .expectOne(`/api/bookings/trainings?from=${TODAY}&to=${TOMORROW}`)
       .flush({ from: TODAY, to: TOMORROW, slots });
+    await page.settle();
+    // The badges card has its own spec (badges-card.component.spec.ts).
+    http
+      .match('/api/badges/me')
+      .forEach((req) => req.flush(NOT_LAUNCHED_BADGES));
     await page.settle();
   }
 

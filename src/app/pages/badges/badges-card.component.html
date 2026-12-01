@@ -1,0 +1,56 @@
+@if (overview; as data) {
+  @if (toClaim || data.month) {
+    <a
+      class="panel badges-card"
+      routerLink="/badges"
+      data-testid="dashboard-badges"
+    >
+      @if (toClaim) {
+        <span class="badges-card__art">
+          <app-badge-art material="GOLD" measure="MONTHLY_WINS" />
+        </span>
+        <span class="badges-card__text">
+          <span class="badges-card__eyebrow">{{
+            'badges.dashboard.title' | transloco
+          }}</span>
+          <strong>{{
+            'badges.dashboard.toClaim' | transloco: { count: toClaim }
+          }}</strong>
+        </span>
+      } @else if (data.month; as month) {
+        <span class="badges-card__art">
+          <app-badge-art
+            [imageUrl]="month.imageUrl"
+            [month]="month.month"
+            [year]="month.year"
+            [locked]="!month.earned"
+          />
+        </span>
+        <span class="badges-card__text">
+          <span class="badges-card__eyebrow">{{
+            'badges.dashboard.title' | transloco
+          }}</span>
+          <strong>
+            @if (month.earned) {
+              {{
+                'badges.dashboard.won' | transloco: { month: monthTitle(month) }
+              }}
+            } @else {
+              {{
+                'badges.dashboard.month'
+                  | transloco
+                    : { month: monthTitle(month), result: result(month) }
+              }}
+            }
+          </strong>
+          <span class="badges-card__bar" aria-hidden="true">
+            <span [style.width.%]="percent(month)"></span>
+          </span>
+        </span>
+      }
+      <span class="badges-card__open">{{
+        'badges.dashboard.open' | transloco
+      }}</span>
+    </a>
+  }
+}

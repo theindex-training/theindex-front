@@ -1,0 +1,46 @@
+.levels {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  p {
+    margin: 0;
+  }
+}
+
+.levels__list {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.level-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+
+  .form-field {
+    flex: 1 1 9rem;
+  }
+}
+
+.level-row__number {
+  align-self: center;
+  min-inline-size: 1.5rem;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.level-row__earned {
+  align-self: center;
+  font-size: var(--text-sm);
+}

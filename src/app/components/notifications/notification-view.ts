@@ -21,6 +21,8 @@ export interface NotificationTexts {
   t(key: string, params?: TranslationParams): string;
   date(value: string | Date): string;
   time(value: string | Date): string;
+  /** "January 2027" (LocaleFormatService.monthYear). */
+  monthYear(value: string | Date): string;
 }
 
 const str = (value: unknown): string =>
@@ -41,6 +43,11 @@ export function notificationLink(notification: AppNotification): string {
       return `/settlements/${notification.subjectId}`;
     case 'ACCOUNT_WAITING':
       return `/accounts/${notification.subjectId}`;
+    case 'BADGE_EARNED':
+    case 'BADGES_EARNED':
+    case 'MONTHLY_CHALLENGE_STARTED':
+    case 'MONTHLY_CHALLENGE_LAST_WEEK':
+      return '/badges';
     case 'ATTENDANCE_REGISTERED':
     case 'SUBSCRIPTION_SOLD':
     case 'SUBSCRIPTION_ENDING':
@@ -136,6 +143,74 @@ function soldView(
   };
 }
 
+/** A month's name from a notification's `year` and `month` ("January 2027"). */
+function monthName(
+  p: Record<string, unknown>,
+  texts: NotificationTexts,
+): string {
+  const year = num(p['year']);
+  const month = num(p['month']);
+  return year && month
+    ? texts.monthYear(`${year}-${String(month).padStart(2, '0')}-01T12:00:00`)
+    : '';
+}
+
+/** A month's goal from its notification; older ones (before goals) counted trainings. */
+function goalOf(p: Record<string, unknown>): string {
+  const goal = str(p['goal']);
+  return ['BOOKINGS_KEPT', 'BOOKED_SHARE', 'STEADY_WEEKS'].includes(goal)
+    ? goal
+    : 'TRAININGS';
+}
+
+function badgeView(
+  p: Record<string, unknown>,
+  texts: NotificationTexts,
+): Pick<NotificationView, 'icon' | 'tone' | 'title' | 'lines'> {
+  const { t } = texts;
+  const claim = t('notifications.types.badge.claim');
+  if (p['kind'] === 'MONTHLY') {
+    return {
+      icon: 'award',
+      tone: 'success',
+      title: t('notifications.types.badge.monthTitle', {
+        month: monthName(p, texts),
+      }),
+      lines: [claim],
+    };
+  }
+  if (p['kind'] === 'YEARLY') {
+    return {
+      icon: 'trophy',
+      tone: 'success',
+      title: t('notifications.types.badge.title', { name: str(p['name']) }),
+      lines: [
+        t('notifications.types.badge.yearLine', { year: num(p['year']) ?? '' }),
+        claim,
+      ],
+    };
+  }
+  const material = str(p['material']);
+  const measure = str(p['measure']);
+  const threshold = num(p['threshold']);
+  const lines: string[] = [];
+  if (material && measure && threshold !== null) {
+    lines.push(
+      t('notifications.types.badge.level', {
+        material: t(`enums.badgeMaterial.${material}`),
+        goal: t(`badges.measures.${measure}.count`, { count: threshold }),
+      }),
+    );
+  }
+  lines.push(claim);
+  return {
+    icon: 'award',
+    tone: 'success',
+    title: t('notifications.types.badge.title', { name: str(p['name']) }),
+    lines,
+  };
+}
+
 /** The notification's icon, colour, title, text lines and link, in the current language. */
 export function notificationView(
   notification: AppNotification,
@@ -202,6 +277,60 @@ export function notificationView(
             ? t('notifications.types.account.text', { name })
             : t('notifications.types.account.textNoName'),
         ],
+        link,
+      };
+    }
+    case 'BADGE_EARNED':
+      return { ...badgeView(p, texts), link };
+    case 'BADGES_EARNED':
+      return {
+        icon: 'award',
+        tone: 'success',
+        title: t('notifications.types.badges.title', {
+          count: num(p['count']) ?? 0,
+        }),
+        lines: [t('notifications.types.badges.text')],
+        link,
+      };
+    case 'MONTHLY_CHALLENGE_STARTED':
+      return {
+        icon: 'flame',
+        tone: 'accent',
+        title: t('notifications.types.challenge.title', {
+          month: monthName(p, texts),
+        }),
+        lines: [
+          t(`notifications.types.challenge.goals.${goalOf(p)}`, {
+            target: num(p['target']) ?? 0,
+            percent: num(p['percent']) ?? 0,
+            weekly: num(p['weeklyTrainings']) ?? 0,
+          }),
+        ],
+        link,
+      };
+    case 'MONTHLY_CHALLENGE_LAST_WEEK': {
+      const goal = goalOf(p);
+      const lines = [
+        t(`notifications.types.lastWeek.${goal}`, {
+          left: Math.max(0, (num(p['target']) ?? 0) - (num(p['count']) ?? 0)),
+          percent: num(p['percent']) ?? 0,
+          weekly: num(p['weeklyTrainings']) ?? 0,
+        }),
+      ];
+      const grandSlam = str(p['grandSlam']);
+      if (grandSlam) {
+        lines.push(
+          t('notifications.types.lastWeek.grandSlam', { name: grandSlam }),
+        );
+      }
+      return {
+        icon: 'timer',
+        tone: 'warning',
+        title: t('notifications.types.lastWeek.title', {
+          month: monthName(p, texts),
+          days: num(p['daysLeft']) ?? 0,
+        }),
+        lines,
         link,
       };
     }

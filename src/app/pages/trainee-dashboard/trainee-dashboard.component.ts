@@ -48,6 +48,7 @@ import {
 } from './subscription-summary';
 import { AdventCalendarComponent } from '../../holidays/advent-calendar.component';
 import { BanitsaComponent } from '../../holidays/banitsa.component';
+import { BadgesCardComponent } from '../badges/badges-card.component';
 import { HolidayService } from '../../holidays/holiday.service';
 import { YearInReviewComponent } from '../../holidays/year-in-review.component';
 
@@ -81,6 +82,7 @@ interface UpcomingDay {
     TraineeSubscriptionsTableComponent,
     TraineeTrainingsComponent,
     AdventCalendarComponent,
+    BadgesCardComponent,
     BanitsaComponent,
     YearInReviewComponent,
   ],

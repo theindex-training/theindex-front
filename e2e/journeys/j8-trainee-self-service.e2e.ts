@@ -274,8 +274,8 @@ test.describe('J8 trainee self-service', () => {
         page.getByText(t('traineeDashboard.missingProfile')),
       ).toHaveCount(0);
       // The page loads none of the trainee's lists; only the navigation asks for the avatar (name,
-      // photo) and the bell's unread count, and the dashboard for today's and tomorrow's trainings,
-      // which need no profile id.
+      // photo) and the bell's unread count, and the dashboard for today's and tomorrow's trainings
+      // and the badges card, which need no profile id in the address.
       await expect
         .poll(() => api.calls('GET', '/api/bookings/trainings').length)
         .toBe(1);
@@ -289,14 +289,20 @@ test.describe('J8 trainee self-service', () => {
           )
           .map((request) => request.path)
           .sort(),
-      ).toEqual(['/api/bookings/gyms', '/api/bookings/trainings']);
+      ).toEqual([
+        '/api/badges/me',
+        '/api/bookings/gyms',
+        '/api/bookings/trainings',
+      ]);
     },
   );
 
   test(
-    'on desktop, the sidebar offers only the trainee pages',
+    'on desktop, the sidebar offers only the trainee pages, Badges from Jan 1, 2027',
     { tag: '@desktop' },
     async ({ page, api, signInAs }) => {
+      // TODO(after 2027-01-01): drop the dated part with `BADGES_NAV_FROM` (navigation.ts).
+      await page.clock.setFixedTime('2026-11-30T12:00:00+02:00');
       await signInAs('TRAINEE');
       mockTraineeData(api);
 
@@ -308,6 +314,17 @@ test.describe('J8 trainee self-service', () => {
         t('nav.exercises'),
         t('nav.stats'),
         t('nav.records'),
+      ]);
+
+      await page.clock.setFixedTime('2027-01-12T12:00:00+02:00');
+      await page.reload();
+      await expect(nav.getByRole('link')).toHaveText([
+        t('nav.home'),
+        t('nav.schedule'),
+        t('nav.exercises'),
+        t('nav.stats'),
+        t('nav.records'),
+        t('nav.badges'),
       ]);
     },
   );

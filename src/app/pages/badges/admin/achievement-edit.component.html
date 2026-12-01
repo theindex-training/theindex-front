@@ -1,0 +1,197 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="
+      (saved ? 'badges.admin.editTitle' : 'badges.admin.newAchievement')
+        | transloco
+    "
+    [subtitle]="'badges.admin.editSubtitle' | transloco"
+    [back]="{
+      label: ('badges.admin.backToList' | transloco),
+      link: '/badges/catalogue',
+    }"
+  />
+
+  @if (loading) {
+    <p class="notice" role="status">{{ 'badges.admin.loading' | transloco }}</p>
+  } @else if (loadError) {
+    <p class="notice notice--danger" role="alert">
+      {{ loadError | uiMessage }}
+    </p>
+  } @else {
+    <form class="panel" novalidate (submit)="$event.preventDefault(); save()">
+      <div class="form-grid">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-field__label" for="achievement-name">{{
+              'badges.admin.fields.name' | transloco
+            }}</label>
+            <input
+              id="achievement-name"
+              type="text"
+              [value]="name"
+              [attr.maxlength]="nameMax"
+              aria-describedby="achievement-name-help"
+              [attr.aria-invalid]="submitted && !!nameProblem"
+              (input)="name = $any($event.target).value"
+            />
+            @if (submitted && nameProblem) {
+              <span class="form-field__error" id="achievement-name-help">{{
+                'badges.admin.fields.nameError' | transloco
+              }}</span>
+            } @else {
+              <span class="form-field__hint" id="achievement-name-help">{{
+                'badges.admin.fields.nameHint' | transloco
+              }}</span>
+            }
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="achievement-measure">{{
+              'badges.admin.fields.measure' | transloco
+            }}</label>
+            <select
+              id="achievement-measure"
+              aria-describedby="achievement-measure-help"
+              [disabled]="!!saved"
+              (change)="measure = $any($event.target).value"
+            >
+              @for (m of measures; track m) {
+                <option [value]="m" [selected]="m === measure">
+                  {{ measureKey(m) + '.description' | transloco }}
+                </option>
+              }
+            </select>
+            <span class="form-field__hint" id="achievement-measure-help">{{
+              'badges.admin.fields.measureHint' | transloco
+            }}</span>
+          </div>
+        </div>
+        <label class="form-field form-field--check">
+          <input
+            type="checkbox"
+            [checked]="isActive"
+            (change)="isActive = $any($event.target).checked"
+          />
+          <span>{{ 'badges.admin.fields.active' | transloco }}</span>
+        </label>
+      </div>
+
+      <fieldset class="levels">
+        <legend class="panel__title">
+          {{ 'badges.admin.levels.title' | transloco }}
+        </legend>
+        <p class="text-muted">{{ 'badges.admin.levels.hint' | transloco }}</p>
+        <ol class="levels__list">
+          @for (row of rows; track $index; let i = $index) {
+            @let problem = submitted ? problems[i] : null;
+            <li class="level-row" [attr.data-testid]="'level-row-' + (i + 1)">
+              <span class="level-row__number num">{{ i + 1 }}</span>
+              <div class="form-field">
+                <label
+                  class="form-field__label"
+                  [for]="'level-threshold-' + i"
+                  >{{ measureKey(measure) + '.unit' | transloco }}</label
+                >
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  step="1"
+                  [id]="'level-threshold-' + i"
+                  [value]="row.threshold ?? ''"
+                  [attr.aria-invalid]="!!problem"
+                  [attr.aria-describedby]="'level-threshold-' + i + '-help'"
+                  (input)="setThreshold(row, $any($event.target).value)"
+                />
+                @if (problem) {
+                  <span
+                    class="form-field__error"
+                    [id]="'level-threshold-' + i + '-help'"
+                    >{{ 'badges.admin.levels.' + problem | transloco }}</span
+                  >
+                }
+              </div>
+              <div class="form-field">
+                <label
+                  class="form-field__label"
+                  [for]="'level-material-' + i"
+                  >{{ 'badges.admin.levels.material' | transloco }}</label
+                >
+                <select
+                  [id]="'level-material-' + i"
+                  (change)="setMaterial(row, $any($event.target).value)"
+                >
+                  @for (m of materials; track m) {
+                    <option [value]="m" [selected]="m === row.material">
+                      {{ m | enumLabel: 'badgeMaterial' }}
+                    </option>
+                  }
+                </select>
+              </div>
+              @if (saved && row.level !== null) {
+                <app-badge-image-field
+                  [label]="levelLabel(row, i)"
+                  [imageUrl]="row.imageUrl"
+                  [material]="row.material"
+                  [measure]="measure"
+                  [level]="i + 1"
+                  [busy]="imageBusy"
+                  (upload)="upload(row.level, $event)"
+                  (remove)="removeImage(row.level)"
+                />
+              }
+              @if (row.earnedCount) {
+                <span class="text-muted level-row__earned">{{
+                  'badges.admin.levels.earned'
+                    | transloco: { count: row.earnedCount }
+                }}</span>
+              }
+              @if (canRemove(i)) {
+                <button
+                  class="icon-btn icon-btn--danger"
+                  type="button"
+                  [attr.aria-label]="
+                    'badges.admin.levels.remove' | transloco: { level: i + 1 }
+                  "
+                  (click)="removeLevel(i)"
+                >
+                  <app-icon name="trash" />
+                </button>
+              }
+            </li>
+          }
+        </ol>
+        @if (rows.length < levelsMax) {
+          <button class="btn btn--secondary" type="button" (click)="addLevel()">
+            {{ 'badges.admin.levels.add' | transloco }}
+          </button>
+        }
+        @if (!saved) {
+          <p class="text-muted">
+            {{ 'badges.admin.levels.artLater' | transloco }}
+          </p>
+        }
+      </fieldset>
+
+      @if (errorMessage) {
+        <p class="notice notice--danger" role="alert">
+          {{ errorMessage | uiMessage }}
+        </p>
+      }
+      <div class="form-actions">
+        @if (saved && !hasEarners) {
+          <button
+            class="btn btn--danger"
+            type="button"
+            [disabled]="saving"
+            (click)="remove()"
+          >
+            {{ 'badges.admin.delete' | transloco }}
+          </button>
+        }
+        <button class="btn btn--primary" type="submit" [disabled]="saving">
+          {{ (saving ? 'common.saving' : 'badges.admin.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

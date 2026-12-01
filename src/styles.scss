@@ -66,6 +66,40 @@
   --shadow-md: 0 10px 24px rgba(18, 18, 17, 0.12);
 }
 
+// Badges (decorative, the same in both themes): each achievement level's material as face / rim /
+// ink (the icon and figures on the face), and the monthly badges' palette (the 2027 artwork's).
+:root {
+  --badge-chalk-face: #f4f1ea;
+  --badge-chalk-rim: #bfb8a9;
+  --badge-chalk-ink: #3b3a36;
+  --badge-rope-face: #c9a46a;
+  --badge-rope-rim: #7d5f33;
+  --badge-rope-ink: #2e2210;
+  --badge-rubber-face: #3a3a3a;
+  --badge-rubber-rim: #151515;
+  --badge-rubber-ink: #e9e6df;
+  --badge-iron-face: #7d8287;
+  --badge-iron-rim: #43484e;
+  --badge-iron-ink: #f2f3f4;
+  --badge-bronze-face: #c07a3e;
+  --badge-bronze-rim: #74431c;
+  --badge-bronze-ink: #fff3e6;
+  --badge-silver-face: #d5d9de;
+  --badge-silver-rim: #8d949c;
+  --badge-silver-ink: #22262b;
+  --badge-gold-face: #e6b93d;
+  --badge-gold-rim: #9a700d;
+  --badge-gold-ink: #3a2a00;
+  --badge-diamond-face: #9be3f0;
+  --badge-diamond-rim: #2f93ab;
+  --badge-diamond-ink: #083a45;
+  --badge-month-face: #131416;
+  --badge-month-rim: #f1ece2;
+  --badge-month-ink: #f1ece2;
+  --badge-month-accent: #c61f2d;
+  --badge-sheen: rgba(255, 255, 255, 0.55);
+}
+
 @mixin dark-theme {
   color-scheme: dark;
 

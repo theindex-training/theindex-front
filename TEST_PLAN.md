@@ -27,6 +27,7 @@ Rules are in `CLAUDE.md` → "Testing". In short:
 - Who booked a training (a feature: the staff's training page and Register attendance opened from it) came with journey J18, `schedule-training.component.spec.ts`, Details links in `schedule-pages.spec.ts` and an "opened from a training" block in `attendance-register.component.spec.ts`. One deliberate break (the chosen gym not kept when the trainer changes) was caught.
 - Self-registration and connecting accounts (a feature: `/register`, `/accounts`, `/accounts/:id`, `/my-details`) came with journey J19 and its own specs (`register.component.spec.ts`, `pages/accounts/*.spec.ts`, `my-details.component.spec.ts`, `contact-form.spec.ts`, `contact.util.spec.ts`, `services/self-registration.services.spec.ts`), plus the login 403, the route table, the nav and the user block. Two deliberate breaks (registering without the consent, a trainer sending a gym subscription from My details) were each caught.
 - The exercise library (a feature: `/exercises` for trainees, with the staff Exercises table shared as `app-exercises-table`) came with section 19 and journey J23; J8 now opens Stats from the Account sheet. Two deliberate breaks (the Status column shown to trainees, Stats kept as a tab) were each caught.
+- Badges (a feature: `/badges` for trainees, a dashboard card, a section on a trainee's page) came with section 21 and journey J29; J8 and J23 now find Badges with Stats in the trainees' navigation and the Account sheet, and J8 counts the dashboard's `GET /api/badges/me`. A deliberate break of `markClaimed` failed 3 specs. The monthly goals and the Grand Slam came later with their own cases in section 21, J29 and J30; two deliberate breaks (a Grand Slam left out of the claim queue, a month's payload with another goal's fields) failed 2 specs each.
 - The holidays (a feature: the date windows, snow, the effects switch, celebrations, the Advent calendar) came with `holidays/*.spec.ts`, celebration cases in `trainee-training.component.spec.ts` and `records-pages.spec.ts`, and journey J27. Every journey also passed with the holiday clock forced to Dec 10. Two deliberate breaks (the storage kept after Jan 10, today's door locked) were each caught. The year in review (Dec 27 – Jan 10) came later with its own specs and a J27 case; every journey passed with the clock forced to Dec 28, and the year asked for outside the window and a rocket queued in a hidden tab were each caught.
 - The privacy policy (`/privacy`, public) came with `privacy.component.spec.ts`, the route table, the login, Register and account setup link specs, and journey J26.
 - Sign in with Google (a feature: a shortcut into the account with the same email) came with `login-google.component.spec.ts` and journey J25. Two deliberate breaks (Google's error codes shown as the API's English, the Google button rendered with a fixed language) were each caught.
@@ -598,6 +599,25 @@ One spec per service, each method asserting method, URL, query and body. These p
 **`app.routes.spec.ts`**
 - [x] `/notifications` is for every signed-in role.
 
+### 21. Badges
+
+**`pages/badges/badges-view.spec.ts`**
+- [x] Progress from the last level earned to the next (none once all are earned), the highest level; a month's trainings and whole days left; the unclaimed badges oldest first, and marking claimed ones (the count follows).
+- [x] Goals: Booked and came, Book ahead (the bar's smaller part, no trainings yet) and Steady weeks in words (target, count, what is left, hint); nothing left once won. Grand Slam: the month that keeps it alive and the first one missed; a won one queued with the rest and marked claimed.
+
+**`pages/badges/badges.component.spec.ts`**
+- [x] `GET /api/badges/me`: this month's personal target, the count and what is left, the usual month it was set from, the progress bar's value; each achievement's count, the next level ("9 to go for Rubber: 25 trainings"), locked levels and their share; Claim all (`POST /me/claim-all`) reveals the badges one after another, oldest first, then the waiting panel goes; one level's Claim (`POST /me/:id/claim`) reveals it, and a failed claim keeps the page with the API's message; before the launch day a notice says when badges start; the load error with Try again. A deliberate break of `markClaimed` failed 3 specs.
+- [x] The Grand Slam card: won of total (the bar's value and maximum), on track naming this month, out of reach naming the month missed, each month's state for screen readers; a won one's Claim (`POST /me/:id/claim`) reveals it ("Every monthly challenge of 2027 won").
+
+**`pages/badges/badges-card.component.spec.ts`, `pages/badges/trainee-badges.component.spec.ts`**
+- [x] The dashboard card links `/badges` with this month's challenge, or the badges to claim first; nothing before the launch or on an error. Staff on a trainee's page (`GET /api/badges/trainees/:id`): the month and each achievement's highest level, nothing before the launch, an alert on an error.
+
+**`pages/badges/admin/badge-admin.spec.ts`, `pages/badges/admin/badge-admin-pages.spec.ts`**
+- [x] The model: the Months tab's order (this month, the coming ones in order, then the past); thresholds whole, in range and going up; a new level takes the next material and twice the last threshold; the payload; the target preview by the API's rule; artwork type and size. The catalogue lists the achievements (levels, link) and, on the Months tab, each month's rule, counts and artwork. An achievement: create (`POST /api/badges/achievements` with the trimmed name, measure and levels, then its own page), nothing sent while a level isn't above the one before, edit (the measure fixed, earners kept, `PATCH`, back to the list), a level's artwork (a wrong file explained, `PUT …/levels/2/image` multipart, the new picture and Remove), delete after `window.confirm` and a refusal shown. A month: the preview follows the rule, a ceiling under the floor is refused, `PATCH` with the goal and the rule, a started month sends only whether it runs; switching to Steady weeks shows its own fields and everyone's target, refuses weeks off over 4 and sends only its fields. The goals' fields, ranges and payloads; a steady-weeks target. A Grand Slam: listed on the Months tab with its counts and link; renamed (a blank name refused, the trimmed name and active sent with `PATCH /api/badges/years/:id`), then back to the months. A deliberate break (equal thresholds allowed) failed 2 specs.
+
+**`components/notifications/notification-view.spec.ts`, `app.routes.spec.ts`, `navigation.spec.ts`**
+- [x] `BADGE_EARNED` (a level, a month won, or a Grand Slam with its year), `BADGES_EARNED`, `MONTHLY_CHALLENGE_STARTED` (the target in each goal's words) and `MONTHLY_CHALLENGE_LAST_WEEK` (what is left, the days left, the Grand Slam line only while it is in reach) lead to `/badges`; `/badges` is for trainees only, in the Account sheet with Stats; `/badges/catalogue` and its pages are for admins, "Badges" in the Manage group (not for trainers).
+
 ## Part B — E2E user journeys (Playwright)
 
 ### B0. Setup ✅ (PR 5, together with J1 and J2)
@@ -932,6 +952,15 @@ Since the trainings calendar, the phone test fixes the clock to 31 Oct 2026 so i
 ✅ `e2e/journeys/j28-notifications.e2e.ts`. Unit specs: section 20.
 1. Desktop and phone, trainee: the bell says 1 unread; its panel asks for the latest ten and shows the attendance notification (the trainings left, "10 min ago") and an older, read sale; opening the attendance one goes to `/home`, closes the panel, marks it read (once) and the bell has nothing unread; the read one is never sent.
 2. Desktop and phone, admin: the report's notification links to `/settlements/:id`; "See all notifications" opens `/notifications` (20 at a time) with the count; "Mark all as read" sends `POST /read-all` and the count reads 0 unread.
+
+### J29. Badges (P1) [desktop, mobile]
+✅ `e2e/journeys/j29-badges.e2e.ts`. Unit specs: section 21.
+1. Desktop and phone, trainee: the dashboard card says 2 new badges and opens `/badges`; the month shows the personal target and the progress bar's value text; the Grand Slam says it is on track and its bar's value; "Claim all" sends `POST /api/badges/me/claim-all` once and the reveal (a dialog named after the badge) shows them one after another (Chalk, then Rope, Next, Done); the waiting panel goes and a later level stays locked.
+
+### J30. Badge admin (P1) [desktop, mobile]
+✅ `e2e/journeys/j30-badge-admin.e2e.ts`. Unit specs: section 21.
+1. Desktop and phone, admin: `/badges/catalogue`, the Months tab (`?tab=months`), February's page; Upload artwork through the file chooser sends `PUT /api/badges/feb/image` and the button becomes Replace; raising the highest target to 12 updates the preview; switching the goal to Book ahead hides the preview and shows everyone's target; Save sends `PATCH /api/badges/months/feb` with the goal and its fields and returns to the Months tab.
+2. Desktop and phone, admin: the Grand Slam's link on the Months tab opens its page; a new name is sent with `PATCH /api/badges/years/y2027` and the page returns to the Months tab.
 
 ---
 

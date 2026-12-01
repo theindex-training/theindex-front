@@ -1,0 +1,209 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="title || ('badges.admin.monthTitle' | transloco)"
+    [subtitle]="'badges.admin.monthSubtitle' | transloco"
+    [back]="{
+      label: ('badges.admin.backToList' | transloco),
+      link: '/badges/catalogue',
+    }"
+  />
+
+  @if (loading) {
+    <p class="notice" role="status">{{ 'badges.admin.loading' | transloco }}</p>
+  } @else if (loadError || !month) {
+    <p class="notice notice--danger" role="alert">
+      {{ loadError | uiMessage }}
+    </p>
+  } @else {
+    <form class="panel" novalidate (submit)="$event.preventDefault(); save()">
+      <section class="panel-section" aria-labelledby="month-art-title">
+        <h2 class="panel__title" id="month-art-title">
+          {{ 'badges.admin.art' | transloco }}
+        </h2>
+        <p class="text-muted">{{ 'badges.admin.artHint' | transloco }}</p>
+        <app-badge-image-field
+          [label]="title"
+          [imageUrl]="month.imageUrl"
+          [month]="month.month"
+          [year]="month.year"
+          [busy]="imageBusy"
+          (upload)="upload($event)"
+          (remove)="removeImage()"
+        />
+      </section>
+
+      <section class="panel-section" aria-labelledby="month-rule-title">
+        <h2 class="panel__title" id="month-rule-title">
+          {{ 'badges.admin.ruleTitle' | transloco }}
+        </h2>
+        @if (month.started) {
+          <p class="notice notice--warning" data-testid="month-started">
+            {{ 'badges.admin.started' | transloco }}
+          </p>
+        }
+        <div class="form-field">
+          <label class="form-field__label" for="month-goal">{{
+            'badges.admin.fields.goal' | transloco
+          }}</label>
+          <select
+            id="month-goal"
+            aria-describedby="month-goal-help"
+            [value]="goal"
+            [disabled]="month.started"
+            (change)="goal = $any($event.target).value"
+          >
+            @for (g of goals; track g) {
+              <option [value]="g" [selected]="g === goal">
+                {{ 'badges.goals.' + g + '.name' | transloco }}
+              </option>
+            }
+          </select>
+          <span class="form-field__hint" id="month-goal-help">{{
+            'badges.admin.fields.goalHint' | transloco
+          }}</span>
+        </div>
+        @if (personalGoal(goal)) {
+          @if (!month.started) {
+            <p class="text-muted">{{ 'badges.admin.ruleHint' | transloco }}</p>
+          }
+        } @else {
+          <p class="text-muted">
+            {{
+              'badges.goals.' + goal + '.description'
+                | transloco: { weekly: rule.weeklyTrainings ?? 0 }
+            }}
+          </p>
+        }
+        <div class="form-row">
+          @for (spec of fields; track spec.field) {
+            @let err = submitted ? problem(spec) : null;
+            <div class="form-field">
+              <label class="form-field__label" [for]="'month-' + spec.field">{{
+                'badges.admin.fields.' + spec.label | transloco
+              }}</label>
+              <input
+                type="number"
+                inputmode="numeric"
+                step="1"
+                [id]="'month-' + spec.field"
+                [value]="rule[spec.field] ?? ''"
+                [disabled]="month.started"
+                [attr.aria-invalid]="!!err"
+                [attr.aria-describedby]="'month-' + spec.field + '-help'"
+                (input)="set(spec.field, $any($event.target).value)"
+              />
+              @if (err) {
+                <span
+                  class="form-field__error"
+                  [id]="'month-' + spec.field + '-help'"
+                  >{{
+                    'badges.admin.fields.' + spec.label + 'Error.' + err
+                      | transloco: { max: spec.max }
+                  }}</span
+                >
+              } @else {
+                <span
+                  class="form-field__hint"
+                  [id]="'month-' + spec.field + '-help'"
+                  >{{
+                    'badges.admin.fields.' + spec.label + 'Hint' | transloco
+                  }}</span
+                >
+              }
+            </div>
+          }
+        </div>
+        @if (valid && goal === 'STEADY_WEEKS') {
+          <p class="month-goal-target" data-testid="month-goal-target">
+            {{
+              'badges.admin.steadyTarget'
+                | transloco
+                  : {
+                      count: steadyTarget,
+                      weeks: month.weeks,
+                      weekly: rule.weeklyTrainings,
+                    }
+            }}
+          </p>
+        } @else if (valid && goal === 'BOOKED_SHARE') {
+          <p class="month-goal-target" data-testid="month-goal-target">
+            {{
+              'badges.admin.shareTarget'
+                | transloco
+                  : { percent: rule.targetPercent, count: rule.targetFloor }
+            }}
+          </p>
+        }
+        @if (preview.length) {
+          <table class="preview" data-testid="month-preview">
+            <caption>
+              {{
+                'badges.admin.preview.caption' | transloco
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">
+                  {{ 'badges.admin.preview.usual' | transloco }}
+                </th>
+                <th scope="col">
+                  {{ 'badges.admin.preview.target' | transloco }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (p of preview; track p.usual) {
+                <tr>
+                  <td>
+                    @if (p.usual === 0) {
+                      {{ 'badges.admin.preview.new' | transloco }}
+                    } @else if (goal === 'BOOKINGS_KEPT') {
+                      {{
+                        'badges.admin.preview.kept'
+                          | transloco: { count: p.usual }
+                      }}
+                    } @else {
+                      {{
+                        'badges.measures.TRAININGS.count'
+                          | transloco: { count: p.usual }
+                      }}
+                    }
+                  </td>
+                  <td class="num">{{ p.target }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+        @if (month.started) {
+          <p class="text-muted">
+            {{
+              'badges.admin.monthCounts'
+                | transloco: { targets: month.targets, won: month.earnedCount }
+            }}
+          </p>
+        }
+      </section>
+
+      <label class="form-field form-field--check">
+        <input
+          type="checkbox"
+          [checked]="isActive"
+          (change)="isActive = $any($event.target).checked"
+        />
+        <span>{{ 'badges.admin.fields.monthActive' | transloco }}</span>
+      </label>
+
+      @if (errorMessage) {
+        <p class="notice notice--danger" role="alert">
+          {{ errorMessage | uiMessage }}
+        </p>
+      }
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit" [disabled]="saving">
+          {{ (saving ? 'common.saving' : 'badges.admin.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

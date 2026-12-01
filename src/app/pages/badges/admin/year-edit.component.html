@@ -1,0 +1,89 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="year?.name || ('badges.admin.years.editTitle' | transloco)"
+    [subtitle]="'badges.admin.years.editSubtitle' | transloco"
+    [back]="{
+      label: ('badges.admin.backToList' | transloco),
+      link: '/badges/catalogue',
+    }"
+  />
+
+  @if (loading) {
+    <p class="notice" role="status">{{ 'badges.admin.loading' | transloco }}</p>
+  } @else if (loadError || !year) {
+    <p class="notice notice--danger" role="alert">
+      {{ loadError | uiMessage }}
+    </p>
+  } @else {
+    <form class="panel" novalidate (submit)="$event.preventDefault(); save()">
+      <section class="panel-section" aria-labelledby="year-art-title">
+        <h2 class="panel__title" id="year-art-title">
+          {{ 'badges.admin.years.art' | transloco }}
+        </h2>
+        <p class="text-muted">{{ 'badges.admin.years.artHint' | transloco }}</p>
+        <app-badge-image-field
+          [label]="year.name"
+          [imageUrl]="year.imageUrl"
+          material="GOLD"
+          [grandSlam]="year.year"
+          [busy]="imageBusy"
+          (upload)="upload($event)"
+          (remove)="removeImage()"
+        />
+      </section>
+
+      <div class="form-grid">
+        <p class="text-muted">
+          {{ 'badges.admin.years.hint' | transloco }}
+          {{
+            'badges.admin.years.counts'
+              | transloco: { months: year.months, won: year.earnedCount }
+          }}
+        </p>
+        @let nameError = submitted && nameInvalid;
+        <div class="form-field">
+          <label class="form-field__label" for="year-name">{{
+            'badges.admin.years.name' | transloco
+          }}</label>
+          <input
+            id="year-name"
+            type="text"
+            [maxLength]="nameMax"
+            [value]="name"
+            aria-describedby="year-name-help"
+            [attr.aria-invalid]="nameError"
+            (input)="name = $any($event.target).value"
+          />
+          @if (nameError) {
+            <span class="form-field__error" id="year-name-help">{{
+              'badges.admin.years.nameError' | transloco
+            }}</span>
+          } @else {
+            <span class="form-field__hint" id="year-name-help">{{
+              'badges.admin.years.nameHint' | transloco
+            }}</span>
+          }
+        </div>
+        <label class="form-field form-field--check">
+          <input
+            type="checkbox"
+            [checked]="isActive"
+            (change)="isActive = $any($event.target).checked"
+          />
+          <span>{{ 'badges.admin.years.active' | transloco }}</span>
+        </label>
+      </div>
+
+      @if (errorMessage) {
+        <p class="notice notice--danger" role="alert">
+          {{ errorMessage | uiMessage }}
+        </p>
+      }
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit" [disabled]="saving">
+          {{ (saving ? 'common.saving' : 'badges.admin.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
