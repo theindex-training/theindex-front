@@ -4,13 +4,13 @@ The members' community feed: what people at The Index train and achieve, with re
 comments, then friends. It is built across both repos (theindex-api first, then theindex-front)
 in phases, aiming to go live around **Dec 18–20, 2026**, before the badges launch on Jan 1, 2027.
 
-Status: **draft for review** (Dec 1, 2026). The open questions are at the end.
+Status: **agreed** (Dec 1, 2026); phase 1 in progress.
 
 ## Decisions so far
 
 | # | Decision |
 |---|---|
-| Who | Every account takes part: trainees, trainers and admins read, react and comment under their own name and photo, with no special styling. Trainers' own PRs, badges and the classes they lead are posts too. |
+| Who | Every **member** (an account connected to a trainee or trainer profile, admins with a profile included) reads, reacts and comments under their own name and photo, with no special styling. An admin account without a profile is **never visible** in the feed: it reads it and moderates (removes, handles reports), but can't react, comment or appear anywhere. |
 | Sharing | **Opt-in.** Nothing anyone did is shown to others until they turn sharing on. The UI encourages it, with one tap to share everything. Sharing can be turned off at any time, which hides past posts too. |
 | Not sharing | People who don't share still have a feed: everyone else's shared posts, plus their own activity, visible only to them, e.g. "You trained with Coach Petar and 9 others". They can react and comment. |
 | No account | Profiles without an active account (attendance only) never appear, not even in a count. |
@@ -22,18 +22,24 @@ Status: **draft for review** (Dec 1, 2026). The open questions are at the end.
 | Comments | On every post type, one level of replies, up to 500 characters, edit and delete your own. Admins remove anything, everyone can report. Trainers don't moderate. |
 | Your posts | Anyone can take a post about them off the feed ("Remove from feed"), or take themselves off a training card. |
 | Friends | Mutual friend requests (phase 3), a searchable directory of members who share, profile pages. |
-| Nav | Staff: "Feed" right after Dashboard. Trainees: "Feed" takes the Exercises tab; Exercises moves to the Account sheet. |
+| Nav | Staff: "Feed" right after Dashboard in the sidebar, first in the More sheet on phones (the staff tabs stay). Trainees: "Feed" takes the Exercises tab; Exercises moves to the Account sheet. |
+| Trainings | Every class with attendance gets its card once it has ended, even when no attendee shares: it then shows the coach and how many trained. There is no separate setting for coaches. |
+| PRs | A PR post stays when a later result beats it (it was a PR on its day), so its reactions and comments are kept. Only deleting the result deletes it. |
 
 ## Concepts
 
-- **Member:** an ACTIVE account. Its name and photo come from its trainee or trainer profile
-  (never the nickname). An admin account without a profile needs a name: see open question A.
+- **Member:** an ACTIVE account connected to a trainee or trainer profile (any role). Its name and
+  photo come from that profile (never the nickname). Only members appear in the feed, react or
+  comment. An ACTIVE admin account without a profile reads the feed and moderates, and is never
+  shown.
 - **Post** (`feed_posts`): one row per thing that happened, with a type, its subject, its actor
   (the member it is about; none for a training card) and `postedAt`, the moment it entered the
   feed. The feed is newest `postedAt` first.
-- **Sharing settings** (`feed_settings`, one row per account, created on first use): one switch
+- **Sharing settings** (`feed_settings`, one row per member, created on first use): one switch
   per kind of activity (`trainings`, `badges`, `records`, `joined`), all off until the person
-  chooses, plus `decidedAt`, when they last answered the prompt (null: show it).
+  chooses, plus `decidedAt`, when they last answered the prompt (null: show it). Trainers only get
+  the switches that apply to them (`records`, `joined`): they don't attend or earn badges, and
+  the classes they lead are posted anyway.
 - **Visibility is decided when the feed is read**, from the settings as they are then. No copy is
   taken when a post is made. Turning a switch off hides that kind of post at once, including old
   ones; turning it back on shows them again.
@@ -47,13 +53,13 @@ For a viewer V and a post P (pure `feed-visibility.ts`, unit-tested):
 2. A **personal post** (joined, badges, record): shown when V is the actor, or when the actor is
    an active member who shares that kind and hasn't blocked V (phase 3). "Friends only" sharing
    comes in phase 3.
-3. A **training card**: its **participants** are the attendees with an active account (attendance
-   at its gym, start and trainer) who haven't taken themselves off it. The card is shown to V
-   when V is a participant or the coach, or when at least one participant shares trainings, or
-   the coach does. What V sees of it:
+3. A **training card** is shown to every viewer: a class happened, with its coach and how many
+   trained. Its **participants** are the attendees who are members (attendance at its gym, start
+   and trainer) and haven't taken themselves off it. What V sees of it:
    - the coach (name and photo, always: trainees already see who leads a class on the schedule)
    - the participants who share trainings, plus V themselves when V is one ("You")
-   - "and N others": every other attendee, account or not, counted only.
+   - "and N others": every other attendee, account or not, counted only. With nobody sharing it
+     reads "Coach Petar · 18:00 · 9 trained".
 4. Comments and reactions are actions a person takes in front of the members, so they are shown
    whether or not that person shares anything, on every post V can see.
 
@@ -93,16 +99,21 @@ For a viewer V and a post P (pure `feed-visibility.ts`, unit-tested):
   deleted once earned.
 
 ### Personal best (`RECORD`)
-- **When:** a result is created or updated (`BenchmarkResultsService`) and is now the person's best
-  of that benchmark (Rx and scaled apart, `personalBests`), whether it is the first result or a
-  better one. Subject: the result.
+- **When:** a result is logged (`BenchmarkResultsService.create`) and is then the person's best of
+  that benchmark (Rx and scaled apart, `personalBests`), whether it is the first result or a better
+  one. Subject: the result. Each PR is its own post: 100 kg today and 110 kg next week are two
+  posts, and the first stays.
 - **Shows:** the benchmark and its score (`score-format.ts`), Rx or Scaled, the day, the note, and
   the improvement over the previous best when there is one ("+5 kg", "−0:12"). The first result
   reads "First Fran".
-- **Undo:**
-  - An edit that keeps it the best updates the params.
-  - An edit or delete that makes it no longer the best deletes the post.
-  - Deleting a result that becomes nobody's best does not post the next best (no old news).
+- **Edits and deletes:**
+  - A later, better result never touches an earlier PR's post.
+  - Editing the result updates what its post shows (score, Rx or Scaled, day, note), and the
+    improvement is worked out again against the results before it. If the edit means it no longer
+    beat them (a typo fixed), the post stays and shows the score without the PR claim, so its
+    reactions and comments are kept.
+  - Deleting the result deletes its post. The next best is not posted (no old news).
+  - An edit never creates a post: only logging does.
 
 ## Reactions
 - `feed_reactions` (`postId`, `accountId`) is the primary key, so there is one per person per
@@ -142,7 +153,7 @@ New types in theindex-api `notification-type.enum.ts`, rendered by the front's
 | `FEED_REACTIONS` | the actor of a personal post | One per post (the unique index), updated on each new reaction: unread again and moved up, with the latest reactor and the count ("Maria and 4 others reacted to your Back Squat PR"). Nobody gets one for a training card. |
 | `FEED_COMMENTS` | a personal post's actor; on a training card, the coach; and on any post, those who commented before | One per post per recipient, updated likewise ("Ivan and 2 others commented on…"). |
 | `FEED_REPLY` | the author of the comment replied to | Folded into `FEED_COMMENTS` for that post. |
-| `FEED_REPORTED` | every admin | One per reported item. |
+| `FEED_REPORTED` | every active admin (the one without a profile included) | One per reported item. |
 
 Nobody is notified of their own actions. This needs an "upsert" producer in
 `NotificationsService` (insert, or update the params, clear `readAt` and set `createdAt` to now).
@@ -195,7 +206,7 @@ No payment status, subscription or nickname appears anywhere.
   - `/members/:accountId`: a profile, phase 2.
 - **Nav:**
   - Staff: "Feed" (a new `feed` icon) right after Dashboard in the Daily group. On phones it goes
-    in the More sheet, since the staff tabs stay as they are (open question B).
+    first in the More sheet; the staff tabs stay as they are.
   - Trainees: Home, Schedule, **Feed**, Records, Account. Exercises becomes a tile in the Account
     sheet, with Stats and Badges.
 - **The feed page:**
@@ -261,15 +272,9 @@ Updated in the phase 1 front PR, in both languages:
 
 Phases 1 and 2 are the target for about Dec 18–20. Phase 3 follows, by Jan 1 if time allows.
 
-## Open questions
-
-- **A. Admins without a profile** have no name or photo today: the app shows their email's
-  initials. Proposal: a "Name in the feed" field on Feed settings for admin accounts
-  (`accounts.displayName`), required before they react or comment. Their photo comes later
-  (photos belong to profiles), so initials until then. Alternatively, admins who want to take part
-  get a trainer profile.
-- **B. Staff on phones:** keep the tabs (Home, Schedule, Register, Trainees, More) with Feed first
-  in the More sheet, or put Feed in place of Trainees (which moves to More)?
-- **C. A trainer's classes:** a coach who shares trainings makes their classes' cards visible to
-  everyone, even when no attendee shares (the card then shows only the coach and "N trained").
-  Is that wanted, or should a card need at least one sharing attendee?
+## Settled questions
+- **Admins without a profile** (production's "admin" account) never appear: no posts, reactions,
+  comments or profile. They read the feed and moderate. An admin with a trainer profile (the main
+  coach) is a member like any trainer.
+- **Staff on phones:** Feed is first in the More sheet.
+- **Training cards** are posted for every class with attendance once it has ended, whoever shares.
