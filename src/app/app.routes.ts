@@ -253,6 +253,36 @@ export const routes: Routes = [
         data: { roles: ['ADMIN', 'TRAINER', 'TRAINEE'] },
       },
       {
+        path: 'feed',
+        title: 'nav.feed',
+        loadComponent: () =>
+          import('./pages/feed/feed.component').then((m) => m.FeedComponent),
+      },
+      {
+        path: 'feed/settings',
+        title: 'feed.settings.title',
+        loadComponent: () =>
+          import('./pages/feed/feed-settings.component').then(
+            (m) => m.FeedSettingsComponent,
+          ),
+      },
+      {
+        path: 'feed/posts/:postId',
+        title: 'feed.postPage.title',
+        loadComponent: () =>
+          import('./pages/feed/feed-post-page.component').then(
+            (m) => m.FeedPostPageComponent,
+          ),
+      },
+      {
+        path: 'members/:accountId',
+        title: 'feed.member.title',
+        loadComponent: () =>
+          import('./pages/feed/member-page.component').then(
+            (m) => m.MemberPageComponent,
+          ),
+      },
+      {
         path: 'notifications',
         title: 'notifications.title',
         loadComponent: () =>

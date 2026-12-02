@@ -16,7 +16,10 @@ export type NotificationType =
   | 'BADGE_EARNED'
   | 'BADGES_EARNED'
   | 'MONTHLY_CHALLENGE_STARTED'
-  | 'MONTHLY_CHALLENGE_LAST_WEEK';
+  | 'MONTHLY_CHALLENGE_LAST_WEEK'
+  | 'FEED_REACTIONS'
+  | 'FEED_COMMENTS'
+  | 'FEED_REPORTED';
 
 /**
  * One notification of the signed-in account (theindex-api `GET /api/notifications`). `params`

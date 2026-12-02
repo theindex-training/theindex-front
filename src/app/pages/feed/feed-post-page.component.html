@@ -1,0 +1,293 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'feed.postPage.title' | transloco"
+    [back]="{ label: 'feed.postPage.back' | transloco, link: '/feed' }"
+  />
+
+  @if (loading) {
+    <p class="notice" role="status">
+      {{ 'feed.postPage.loading' | transloco }}
+    </p>
+  } @else if (errorMessage) {
+    <app-empty-state
+      tone="danger"
+      [title]="'feed.postPage.loadError' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <a class="btn btn--secondary" routerLink="/feed">{{
+        'feed.postPage.back' | transloco
+      }}</a>
+    </app-empty-state>
+  } @else if (post; as current) {
+    <app-feed-list
+      [posts]="posts"
+      (postsChange)="postsChanged($event)"
+      [myAccountId]="myAccountId"
+      [detail]="true"
+      [label]="'feed.listLabel' | transloco"
+    />
+
+    <section
+      class="panel feed-comments"
+      aria-labelledby="feed-comments-title"
+      data-testid="feed-comments"
+    >
+      <h2 class="panel__title" id="feed-comments-title">
+        {{ 'feed.comments.title' | transloco: { count: current.commentCount } }}
+      </h2>
+
+      @if (actionError) {
+        <p class="notice notice--danger" role="alert">
+          {{ actionError | uiMessage }}
+        </p>
+      }
+      @if (actionNotice) {
+        <p class="notice notice--success" role="status">
+          {{ actionNotice | uiMessage }}
+        </p>
+      }
+
+      @if (comments.length) {
+        <ol class="feed-comments__list">
+          @for (comment of comments; track comment.id) {
+            <li>
+              <ng-container
+                [ngTemplateOutlet]="commentView"
+                [ngTemplateOutletContext]="{ $implicit: comment, top: true }"
+              />
+              @if (comment.replies.length) {
+                <ol class="feed-comments__list feed-comments__replies">
+                  @for (reply of comment.replies; track reply.id) {
+                    <li>
+                      <ng-container
+                        [ngTemplateOutlet]="commentView"
+                        [ngTemplateOutletContext]="{
+                          $implicit: reply,
+                          top: false,
+                        }"
+                      />
+                    </li>
+                  }
+                </ol>
+              }
+              @if (replyTo === comment.id) {
+                <form
+                  class="feed-comments__form feed-comments__replies"
+                  (submit)="$event.preventDefault(); submitReply(comment)"
+                >
+                  <label
+                    class="visually-hidden"
+                    [for]="'reply-' + comment.id"
+                    >{{
+                      'feed.comments.replyLabel'
+                        | transloco: { name: comment.author?.name ?? '' }
+                    }}</label
+                  >
+                  <textarea
+                    [id]="'reply-' + comment.id"
+                    rows="2"
+                    [attr.maxlength]="maxLength"
+                    [value]="replyDraft"
+                    (input)="replyDraft = $any($event.target).value"
+                  ></textarea>
+                  <div class="form-actions">
+                    <button
+                      class="btn btn--ghost"
+                      type="button"
+                      (click)="replyTo = null"
+                    >
+                      {{ 'common.cancel' | transloco }}
+                    </button>
+                    <button
+                      class="btn btn--primary"
+                      type="submit"
+                      [disabled]="busy || !valid(replyDraft)"
+                    >
+                      {{ 'feed.comments.reply' | transloco }}
+                    </button>
+                  </div>
+                </form>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="text-muted">{{ 'feed.comments.empty' | transloco }}</p>
+      }
+
+      @if (current.can.comment) {
+        <form
+          class="feed-comments__form"
+          (submit)="$event.preventDefault(); submit()"
+        >
+          <label class="form-field__label" for="feed-comment">{{
+            'feed.comments.label' | transloco
+          }}</label>
+          <textarea
+            id="feed-comment"
+            rows="3"
+            aria-describedby="feed-comment-help"
+            [attr.maxlength]="maxLength"
+            [value]="draft"
+            (input)="draft = $any($event.target).value"
+          ></textarea>
+          <span class="form-field__hint" id="feed-comment-help">{{
+            'feed.comments.hint'
+              | transloco: { count: draft.trim().length, max: maxLength }
+          }}</span>
+          <div class="form-actions">
+            <button
+              class="btn btn--primary"
+              type="submit"
+              [disabled]="busy || !valid(draft)"
+            >
+              {{ 'feed.comments.post' | transloco }}
+            </button>
+          </div>
+        </form>
+      }
+    </section>
+  }
+</section>
+
+<ng-template #commentView let-comment let-top="top">
+  <article
+    class="feed-comment"
+    [attr.data-testid]="'feed-comment-' + comment.id"
+    [attr.aria-label]="
+      comment.author
+        ? ('feed.comments.by' | transloco: { name: comment.author.name })
+        : ('feed.comments.gone' | transloco)
+    "
+  >
+    @if (comment.author; as author) {
+      <app-avatar [name]="author.name" [photoUrl]="author.photoUrl" />
+      <div class="feed-comment__main">
+        <p class="feed-comment__meta">
+          @if (author.accountId) {
+            <a [routerLink]="['/members', author.accountId]">{{
+              author.name
+            }}</a>
+          } @else {
+            <strong>{{ author.name }}</strong>
+          }
+          <span class="text-muted">
+            <time [attr.datetime]="comment.createdAt">{{
+              when(comment.createdAt)
+            }}</time>
+            @if (comment.editedAt) {
+              · {{ 'feed.comments.edited' | transloco }}
+            }
+          </span>
+        </p>
+        @if (editingId === comment.id) {
+          <form
+            class="feed-comments__form"
+            (submit)="$event.preventDefault(); submitEdit(comment)"
+          >
+            <label class="visually-hidden" [for]="'edit-' + comment.id">{{
+              'feed.comments.editLabel' | transloco
+            }}</label>
+            <textarea
+              [id]="'edit-' + comment.id"
+              rows="2"
+              [attr.maxlength]="maxLength"
+              [value]="editDraft"
+              (input)="editDraft = $any($event.target).value"
+            ></textarea>
+            <div class="form-actions">
+              <button
+                class="btn btn--ghost"
+                type="button"
+                (click)="editingId = null"
+              >
+                {{ 'common.cancel' | transloco }}
+              </button>
+              <button
+                class="btn btn--primary"
+                type="submit"
+                [disabled]="busy || !valid(editDraft)"
+              >
+                {{ 'feed.comments.save' | transloco }}
+              </button>
+            </div>
+          </form>
+        } @else {
+          <p class="feed-comment__body">{{ comment.body }}</p>
+        }
+        @if (comment.reportCount) {
+          <p class="notice notice--warning feed-comment__reports">
+            <span>{{
+              'feed.reports.count' | transloco: { count: comment.reportCount }
+            }}</span>
+            <button
+              class="btn btn--secondary"
+              type="button"
+              [disabled]="busy"
+              (click)="dismiss(comment)"
+            >
+              {{ 'feed.reports.dismiss' | transloco }}
+            </button>
+          </p>
+        }
+        <div class="feed-comment__actions">
+          @if (top && post?.can?.comment) {
+            <button
+              class="btn btn--ghost"
+              type="button"
+              (click)="startReply(comment)"
+            >
+              {{ 'feed.comments.reply' | transloco }}
+            </button>
+          }
+          @if (comment.can.edit && editingId !== comment.id) {
+            <button
+              class="btn btn--ghost"
+              type="button"
+              (click)="startEdit(comment)"
+            >
+              {{ 'feed.comments.edit' | transloco }}
+            </button>
+          }
+          @if (comment.can.delete) {
+            <button
+              class="btn btn--ghost"
+              type="button"
+              [disabled]="busy"
+              (click)="delete(comment)"
+            >
+              {{ 'feed.comments.delete' | transloco }}
+            </button>
+          }
+          @if (comment.can.report) {
+            <button
+              class="btn btn--ghost"
+              type="button"
+              [disabled]="busy"
+              (click)="report(comment)"
+            >
+              {{ 'feed.reports.report' | transloco }}
+            </button>
+          }
+          @if (comment.can.remove) {
+            <button
+              class="btn btn--danger"
+              type="button"
+              [disabled]="busy"
+              (click)="delete(comment)"
+            >
+              {{ 'feed.comments.remove' | transloco }}
+            </button>
+          }
+        </div>
+      </div>
+    } @else {
+      <p class="feed-comment__gone">
+        {{
+          (comment.removed ? 'feed.comments.removed' : 'feed.comments.deleted')
+            | transloco
+        }}
+      </p>
+    }
+  </article>
+</ng-template>

@@ -1,0 +1,64 @@
+<section class="page-stack page-narrow">
+  <app-page-header
+    [title]="'feed.settings.title' | transloco"
+    [subtitle]="'feed.settings.subtitle' | transloco"
+    [back]="{ label: 'feed.settings.back' | transloco, link: '/feed' }"
+  />
+
+  @if (loading) {
+    <p class="notice" role="status">
+      {{ 'feed.settings.loading' | transloco }}
+    </p>
+  } @else if (!settings) {
+    <p class="notice notice--danger" role="alert">
+      {{ errorMessage | uiMessage }}
+    </p>
+  } @else if (!settings.member) {
+    <p class="notice" data-testid="feed-settings-not-member">
+      {{ 'feed.settings.notMember' | transloco }}
+    </p>
+  } @else {
+    <form class="panel" (submit)="$event.preventDefault(); save()">
+      <fieldset class="form-grid feed-settings__fields">
+        <legend class="panel__title">
+          {{ 'feed.settings.legend' | transloco }}
+        </legend>
+        @for (key of settings.applicable; track key) {
+          <label class="form-field form-field--check">
+            <input
+              type="checkbox"
+              [checked]="!!values[key]"
+              [attr.aria-describedby]="'feed-setting-' + key + '-help'"
+              (change)="toggle(key, $any($event.target).checked)"
+            />
+            <span>
+              {{ 'feed.settings.' + key + '.label' | transloco }}
+              <span
+                class="form-field__hint"
+                [id]="'feed-setting-' + key + '-help'"
+              >
+                {{ 'feed.settings.' + key + '.hint' | transloco }}
+              </span>
+            </span>
+          </label>
+        }
+      </fieldset>
+      <p class="form-field__hint">{{ 'feed.settings.note' | transloco }}</p>
+      @if (errorMessage) {
+        <p class="notice notice--danger" role="alert">
+          {{ errorMessage | uiMessage }}
+        </p>
+      }
+      @if (saved) {
+        <p class="notice notice--success" role="status">
+          {{ 'feed.settings.saved' | transloco }}
+        </p>
+      }
+      <div class="form-actions">
+        <button class="btn btn--primary" type="submit" [disabled]="saving">
+          {{ (saving ? 'common.saving' : 'feed.settings.save') | transloco }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

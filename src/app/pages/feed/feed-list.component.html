@@ -1,0 +1,83 @@
+@if (actionError) {
+  <p class="notice notice--danger" role="alert">
+    {{ actionError | uiMessage }}
+  </p>
+}
+@if (actionNotice) {
+  <p class="notice notice--success" role="status">
+    {{ actionNotice | uiMessage }}
+  </p>
+}
+<ol class="feed-list" [attr.aria-label]="label">
+  @for (post of posts; track post.id) {
+    <li>
+      <app-feed-post
+        [post]="post"
+        [myAccountId]="myAccountId"
+        [detail]="detail"
+        [busy]="busyId === post.id || reacting.has(post.id)"
+        (hide)="hide($event)"
+        (show)="show($event)"
+        (remove)="remove($event)"
+        (react)="react(post, $event)"
+        (showReactions)="openReactions($event)"
+        (report)="report($event)"
+        (dismiss)="dismiss($event)"
+      />
+    </li>
+  }
+</ol>
+
+<dialog
+  #whoDialog
+  class="feed-who"
+  aria-labelledby="feed-who-title"
+  (close)="who = null"
+>
+  <div class="feed-who__head">
+    <h2 class="panel__title" id="feed-who-title">
+      {{ 'feed.reactions.title' | transloco }}
+    </h2>
+    <button
+      class="icon-btn"
+      type="button"
+      [attr.aria-label]="'common.close' | transloco"
+      (click)="closeReactions()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+  @if (whoError) {
+    <p class="notice notice--danger" role="alert">{{ whoError | uiMessage }}</p>
+  } @else if (!who) {
+    <p class="notice" role="status">
+      {{ 'feed.reactions.loading' | transloco }}
+    </p>
+  } @else {
+    <ul class="feed-who__list" data-testid="feed-who">
+      @for (row of who; track row.member.accountId) {
+        <li class="feed-who__row">
+          <app-avatar
+            [name]="row.member.name"
+            [photoUrl]="row.member.photoUrl"
+          />
+          @if (row.member.accountId) {
+            <a
+              [routerLink]="['/members', row.member.accountId]"
+              (click)="closeReactions()"
+              >{{ row.member.name }}</a
+            >
+          } @else {
+            <span>{{ row.member.name }}</span>
+          }
+          <span
+            class="feed-who__emoji"
+            role="img"
+            [attr.aria-label]="'feed.reactions.types.' + row.type | transloco"
+            >{{ emoji[row.type] }}</span
+          >
+        </li>
+      }
+    </ul>
+  }
+</dialog>

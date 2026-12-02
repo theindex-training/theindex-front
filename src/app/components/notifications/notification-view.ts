@@ -48,6 +48,13 @@ export function notificationLink(notification: AppNotification): string {
     case 'MONTHLY_CHALLENGE_STARTED':
     case 'MONTHLY_CHALLENGE_LAST_WEEK':
       return '/badges';
+    case 'FEED_REACTIONS':
+    case 'FEED_COMMENTS':
+      return `/feed/posts/${notification.subjectId}`;
+    case 'FEED_REPORTED': {
+      const postId = notification.params?.['postId'];
+      return typeof postId === 'string' ? `/feed/posts/${postId}` : '/feed';
+    }
     case 'ATTENDANCE_REGISTERED':
     case 'SUBSCRIPTION_SOLD':
     case 'SUBSCRIPTION_ENDING':
@@ -211,6 +218,23 @@ function badgeView(
   };
 }
 
+/** What a feed notification is about: "Your personal best in Snatch", "Your class"... */
+function feedPostLine(
+  p: Record<string, unknown>,
+  texts: NotificationTexts,
+): string {
+  const type = str(p['postType']);
+  const benchmark = str(p['benchmark']);
+  if (type === 'RECORD' && benchmark) {
+    return texts.t('notifications.types.feedPost.RECORD', { benchmark });
+  }
+  return texts.t(
+    `notifications.types.feedPost.${
+      ['TRAINING', 'JOINED', 'BADGES'].includes(type) ? type : 'OTHER'
+    }`,
+  );
+}
+
 /** The notification's icon, colour, title, text lines and link, in the current language. */
 export function notificationView(
   notification: AppNotification,
@@ -331,6 +355,55 @@ export function notificationView(
           days: num(p['daysLeft']) ?? 0,
         }),
         lines,
+        link,
+      };
+    }
+    case 'FEED_REACTIONS':
+      return {
+        icon: 'feed',
+        tone: 'accent',
+        title: t('notifications.types.feedReactions.title', {
+          name: str(p['latestName']),
+          others: Math.max(0, (num(p['count']) ?? 1) - 1),
+        }),
+        lines: [feedPostLine(p, texts)],
+        link,
+      };
+    case 'FEED_COMMENTS': {
+      const relation = str(p['relation']);
+      const excerpt = str(p['excerpt']);
+      return {
+        icon: 'feed',
+        tone: 'accent',
+        title: t(
+          `notifications.types.feedComments.${
+            ['COACH', 'COMMENTER', 'REPLY'].includes(relation)
+              ? relation
+              : 'OWNER'
+          }`,
+          {
+            name: str(p['latestName']),
+            others: Math.max(0, (num(p['count']) ?? 1) - 1),
+          },
+        ),
+        lines: excerpt ? [t('common.quoted', { text: excerpt })] : [],
+        link,
+      };
+    }
+    case 'FEED_REPORTED': {
+      const excerpt = str(p['excerpt']);
+      return {
+        icon: 'alert',
+        tone: 'warning',
+        title: t(
+          p['kind'] === 'COMMENT'
+            ? 'notifications.types.feedReported.comment'
+            : 'notifications.types.feedReported.post',
+        ),
+        lines: [
+          ...(excerpt ? [t('common.quoted', { text: excerpt })] : []),
+          t('notifications.types.feedReported.text'),
+        ],
         link,
       };
     }

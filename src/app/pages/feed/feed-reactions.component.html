@@ -1,0 +1,73 @@
+<div class="reactions">
+  @if (summary.total) {
+    <button
+      class="reactions__summary"
+      type="button"
+      [attr.data-testid]="'feed-reactions-' + postId"
+      [attr.aria-label]="
+        'feed.reactions.who' | transloco: { count: summary.total }
+      "
+      (click)="showWho.emit()"
+    >
+      <span class="reactions__emoji" aria-hidden="true">
+        @for (type of summary.top; track type) {
+          {{ emoji[type] }}
+        }
+      </span>
+      <span class="num">{{ summary.total }}</span>
+    </button>
+  }
+  @if (canReact) {
+    <div class="reactions__actions">
+      <button
+        class="btn btn--ghost reactions__button"
+        type="button"
+        [attr.aria-pressed]="!!summary.mine"
+        [disabled]="busy"
+        (click)="toggle()"
+        (pointerdown)="pressStart($event)"
+        (pointerup)="pressEnd()"
+        (pointerleave)="pressEnd()"
+        (pointercancel)="pressEnd()"
+        (contextmenu)="$event.preventDefault()"
+      >
+        <span aria-hidden="true">{{ emoji[shown] }}</span>
+        {{ 'feed.reactions.types.' + shown | transloco }}
+      </button>
+      <button
+        class="icon-btn"
+        type="button"
+        [attr.aria-label]="'feed.reactions.choose' | transloco"
+        [attr.aria-expanded]="open"
+        [attr.aria-controls]="'feed-picker-' + postId"
+        [disabled]="busy"
+        (click)="togglePicker()"
+      >
+        <app-icon name="smile" />
+      </button>
+    </div>
+    @if (open) {
+      <div
+        class="reactions__picker"
+        role="group"
+        [id]="'feed-picker-' + postId"
+        [attr.aria-label]="'feed.reactions.picker' | transloco"
+        (keydown.escape)="close()"
+      >
+        @for (type of types; track type) {
+          <button
+            class="reactions__pick"
+            type="button"
+            [class.is-mine]="summary.mine === type"
+            [attr.aria-pressed]="summary.mine === type"
+            [attr.aria-label]="'feed.reactions.types.' + type | transloco"
+            [attr.title]="'feed.reactions.types.' + type | transloco"
+            (click)="pick(type)"
+          >
+            <span aria-hidden="true">{{ emoji[type] }}</span>
+          </button>
+        }
+      </div>
+    }
+  }
+</div>

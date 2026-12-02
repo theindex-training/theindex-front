@@ -87,7 +87,8 @@
       "money": "Money"
     },
     "badges": "Badges",
-    "badgeCatalogue": "Badges"
+    "badgeCatalogue": "Badges",
+    "feed": "Feed"
   },
   "enums": {
     "role": {
@@ -2270,13 +2271,14 @@
       "heading": "Why we use it, and on what basis",
       "contract": "To run your membership: your account, bookings, attendance, subscriptions and payments, and the trainers’ payouts for the trainings they lead. Basis: our contract with you (Art. 6(1)(b) GDPR).",
       "legal": "To meet our legal obligations, such as accounting for payments. Basis: legal obligation (Art. 6(1)(c)).",
-      "consent": "To send you emails about your membership and news from The Index, and for the data you choose to add: photo, social profiles and results. Basis: your consent (Art. 6(1)(a)). You can withdraw it at any time; that doesn’t affect processing before the withdrawal.",
+      "consent": "To send you emails about your membership and news from The Index, and for the data you choose to add or share: photo, social profiles, results and what you share in the Feed. Basis: your consent (Art. 6(1)(a)). You can withdraw it at any time; that doesn’t affect processing before the withdrawal.",
       "security": "To keep the app secure and working. Basis: our legitimate interest (Art. 6(1)(f))."
     },
     "visibility": {
       "heading": "Who sees your data",
       "staff": "The Index’s trainers and administrators see your data to run trainings, memberships and payments.",
-      "members": "Other members see only your name and photo next to your results on the leaderboards. For trainings, they see how many people booked, but not who.",
+      "members": "Other members see your name and photo next to your results on the leaderboards. For trainings, they see how many people booked, but not who. In the Feed, they see how many trained in each class with its coach, and only what you choose to share there.",
+      "feed": "In the Feed you choose what the other members see: the classes you attended (day, time, gym and coach), the badges you claim, your personal bests and that you joined. Nothing is shared until you turn it on, and turning it off hides what you shared.",
       "noSale": "We don’t sell your data or share it for advertising."
     },
     "processors": {
@@ -2291,6 +2293,7 @@
       "accounting": "We keep subscriptions, payments and the attendance linked to them for as long as accounting and tax law requires, even if you asked us to delete your account.",
       "yours": "We keep your photo, social profiles and results until you remove them or your profile is deleted.",
       "notifications": "We delete notifications 6 months after we send them.",
+      "feed": "We delete Feed posts 12 months after they are posted.",
       "technical": "We keep technical server records briefly, as long as security needs them."
     },
     "storage": {
@@ -2607,6 +2610,27 @@
         "BOOKED_SHARE": "Book your next trainings: {percent}% need to be booked.",
         "STEADY_WEEKS": "{left, plural, one {# more week} other {# more weeks}} with at least {weekly} trainings win it.",
         "grandSlam": "It keeps {name} in reach."
+      },
+      "feedReactions": {
+        "title": "{others, plural, =0 {{name} reacted to your post} one {{name} and # other reacted to your post} other {{name} and # others reacted to your post}}"
+      },
+      "feedComments": {
+        "OWNER": "{others, plural, =0 {{name} commented on your post} one {{name} and # other commented on your post} other {{name} and # others commented on your post}}",
+        "COACH": "{others, plural, =0 {{name} commented on your class} one {{name} and # other commented on your class} other {{name} and # others commented on your class}}",
+        "COMMENTER": "{name} also commented on a post you commented on",
+        "REPLY": "{name} replied to your comment"
+      },
+      "feedReported": {
+        "post": "A post was reported",
+        "comment": "A comment was reported",
+        "text": "Open it to remove it or dismiss the report."
+      },
+      "feedPost": {
+        "RECORD": "Your personal best in {benchmark}",
+        "TRAINING": "Your class",
+        "JOINED": "Your welcome to The Index",
+        "BADGES": "Your badges",
+        "OTHER": "Your post"
       }
     }
   },
@@ -2884,6 +2908,178 @@
       "staff": "{name}: {won} of {total} months won",
       "staffOut": "{name}: out of reach",
       "staffWon": "{name}: won"
+    }
+  },
+  "feed": {
+    "title": "Feed",
+    "subtitle": "What the community trains and achieves.",
+    "tabs": {
+      "label": "Show",
+      "everyone": "Everyone",
+      "mine": "Mine"
+    },
+    "settingsLink": "What I share",
+    "loading": "Loading the feed",
+    "loadError": "Couldn't load the feed",
+    "loadErrorMessage": "Please try again in a moment.",
+    "listLabel": "Posts",
+    "showMore": "Show more",
+    "end": "You're all caught up.",
+    "newPosts": "{count, plural, one {# new post} other {# new posts}}",
+    "empty": {
+      "title": "Nothing here yet",
+      "message": "Trainings appear here once they end, with the badges and personal bests people share.",
+      "mineTitle": "Nothing of yours yet",
+      "mineMessage": "Your trainings, badges and personal bests will appear here."
+    },
+    "invite": {
+      "title": "Share your activity with the community",
+      "text": "Let the others see what you do and cheer each other on:",
+      "privacy": "Nothing is shared until you choose. You can change it any time, and turning it off hides what you shared.",
+      "shareAll": "Share my activity",
+      "choose": "Choose what to share",
+      "notNow": "Not now",
+      "reminder": "You aren't sharing anything in the feed yet.",
+      "error": "Couldn't save your choice. Please try again."
+    },
+    "post": {
+      "you": "You",
+      "hidden": "Only you see this: it's off the feed.",
+      "hiddenCard": "You took yourself off this card.",
+      "training": {
+        "title": "Training with {coach}",
+        "when": "{day} · {start}–{end}",
+        "workout": "Workout: {title}",
+        "trainedLabel": "Who trained",
+        "andOthers": "{count, plural, one {and # other trained} other {and # others trained}}",
+        "trained": "{count, plural, one {# person trained} other {# people trained}}"
+      },
+      "joined": {
+        "title": "Welcome {name} to The Index!",
+        "coachTitle": "Welcome Coach {name}!",
+        "text": "A new face in the community. Say hello!"
+      },
+      "badges": {
+        "title": "{name} {count, plural, one {unlocked a badge} other {unlocked # badges}}",
+        "month": "{month} challenge",
+        "level": "{name} · {material}",
+        "grandSlam": "Grand Slam"
+      },
+      "record": {
+        "title": "{name} set a new personal best in {benchmark}",
+        "first": "{name} logged their first {benchmark}",
+        "logged": "{name} logged {benchmark}",
+        "previous": "Previous best: {score}"
+      },
+      "openMember": "Open {name}'s page"
+    },
+    "actions": {
+      "hide": "Remove from feed",
+      "hideCard": "Remove me from this card",
+      "show": "Show again",
+      "remove": "Remove for everyone",
+      "removeConfirm": "Remove this post for everyone? This can't be undone.",
+      "error": "Couldn't do that. Please try again."
+    },
+    "settings": {
+      "title": "What I share",
+      "subtitle": "Choose what the other members see of you in the feed.",
+      "back": "Back to the feed",
+      "loading": "Loading your choices...",
+      "loadError": "Couldn't load your choices.",
+      "saveError": "Couldn't save your choices. Please try again.",
+      "notMember": "Only members with a trainee or trainer profile share in the feed. You can read it and remove posts.",
+      "legend": "Share with everyone at The Index",
+      "note": "Classes are posted for everyone either way, with how many trained; turning on your trainings adds your name to them. Turning a switch off hides what you shared of that kind.",
+      "save": "Save",
+      "saved": "Saved.",
+      "trainings": {
+        "label": "The trainings I attend",
+        "hint": "Your name and photo on the classes you trained in."
+      },
+      "badges": {
+        "label": "The badges I claim",
+        "hint": "Monthly challenges, achievements and the Grand Slam."
+      },
+      "records": {
+        "label": "My personal bests",
+        "hint": "Benchmarks and heavy lifts, with your score and note."
+      },
+      "joined": {
+        "label": "That I joined",
+        "hint": "A welcome when your account starts."
+      }
+    },
+    "reactions": {
+      "who": "{count, plural, one {# reaction: see who} other {# reactions: see who}}",
+      "choose": "Choose a reaction",
+      "picker": "Reactions",
+      "title": "Reactions",
+      "loading": "Loading reactions...",
+      "loadError": "Couldn't load the reactions.",
+      "types": {
+        "LIKE": "Like",
+        "LOVE": "Love",
+        "FIRE": "Fire",
+        "STRONG": "Strong",
+        "CLAP": "Respect",
+        "HAHA": "Haha",
+        "SAD": "Sad"
+      }
+    },
+    "comments": {
+      "count": "{count, plural, one {# comment} other {# comments}}",
+      "first": "Comment",
+      "title": "{count, plural, =0 {Comments} one {# comment} other {# comments}}",
+      "empty": "No comments yet. Be the first!",
+      "label": "Write a comment",
+      "hint": "{count} of {max} characters.",
+      "post": "Post comment",
+      "reply": "Reply",
+      "replyLabel": "Reply to {name}",
+      "edit": "Edit",
+      "editLabel": "Edit your comment",
+      "save": "Save",
+      "delete": "Delete",
+      "remove": "Remove",
+      "deleteConfirm": "Delete your comment?",
+      "removeConfirm": "Remove this comment for everyone?",
+      "edited": "edited",
+      "deleted": "Comment deleted",
+      "removed": "Comment removed",
+      "by": "Comment by {name}",
+      "gone": "A comment that is gone",
+      "error": "Couldn't do that. Please try again."
+    },
+    "reports": {
+      "report": "Report",
+      "count": "{count, plural, one {# report waiting} other {# reports waiting}}",
+      "dismiss": "Dismiss reports",
+      "confirmPost": "Report this post to the admins?",
+      "confirmComment": "Report this comment to the admins?",
+      "thanks": "Thanks. The admins will have a look."
+    },
+    "postPage": {
+      "title": "Post",
+      "back": "Back to the feed",
+      "loading": "Loading the post...",
+      "loadError": "Couldn't load the post"
+    },
+    "member": {
+      "title": "Member",
+      "loading": "Loading the member",
+      "loadError": "Couldn't load this member",
+      "about": "About",
+      "since": "Member since {date}",
+      "trainings": "Trainings",
+      "badges": "Badges",
+      "sharesNothing": "{name} doesn't share their activity yet.",
+      "ownHint": "This is how the others see your page, plus what you don't share.",
+      "bests": "Personal bests",
+      "noBests": "No personal bests yet.",
+      "posts": "Posts",
+      "noPosts": "No posts to show",
+      "noPostsMessage": "Their trainings, badges and personal bests appear here when they share them."
     }
   }
 }

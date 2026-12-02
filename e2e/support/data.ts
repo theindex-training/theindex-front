@@ -322,3 +322,92 @@ export const batchPreview = (trainees: object[]) => ({
   count: trainees.length,
   trainees,
 });
+
+/** A member as the feed shows them (theindex-api `feed`). */
+export const feedMember = (name: string, accountId: string | null) => ({
+  accountId,
+  name,
+  photoUrl: null,
+  profileType: 'TRAINEE',
+});
+
+/** What a viewer may do with a feed post: a member's defaults, changed by `over`. */
+export const feedActions = (over: object = {}) => ({
+  hide: false,
+  show: false,
+  remove: false,
+  react: true,
+  comment: true,
+  report: true,
+  ...over,
+});
+
+/** A post's reactions: none, changed by `over`. */
+export const feedReactions = (over: object = {}) => ({
+  counts: { LIKE: 0, LOVE: 0, FIRE: 0, STRONG: 0, CLAP: 0, HAHA: 0, SAD: 0 },
+  total: 0,
+  top: [],
+  mine: null,
+  ...over,
+});
+
+/** What every feed post carries besides its own fields. */
+const quietPost = () => ({
+  reactions: feedReactions(),
+  commentCount: 0,
+  latestComment: null,
+  reportCount: null,
+});
+
+/** A class's card in the feed: Coach Petar's 18:30 at Lozenets, the viewer and four others. */
+export const feedTrainingPost = (over: object = {}) => ({
+  id: 'post-class',
+  cursor: 'cursor-class',
+  type: 'TRAINING',
+  postedAt: '2026-12-01T17:30:00.000Z',
+  actor: null,
+  hidden: false,
+  training: {
+    gym: { id: 'gym-1', name: 'Lozenets' },
+    startsAt: '2026-12-01T16:30:00.000Z',
+    endsAt: '2026-12-01T17:30:00.000Z',
+    workoutTitle: 'Fran Friday',
+    coach: { ...feedMember('Petar', null), profileType: 'TRAINER' },
+    participants: [feedMember('Ana', 'account-trainee')],
+    othersCount: 4,
+    includesMe: true,
+  },
+  badges: null,
+  record: null,
+  ...quietPost(),
+  can: feedActions({ hide: true, report: false }),
+  ...over,
+});
+
+/** A welcome post in the feed. */
+export const feedJoinedPost = (over: object = {}) => ({
+  id: 'post-joined',
+  cursor: 'cursor-joined',
+  type: 'JOINED',
+  postedAt: '2026-12-01T09:00:00.000Z',
+  actor: feedMember('Ivan', 'account-ivan'),
+  hidden: false,
+  training: null,
+  badges: null,
+  record: null,
+  ...quietPost(),
+  can: feedActions(),
+  ...over,
+});
+
+/** `GET /api/feed/settings`: a member who hasn't answered the invitation, sharing nothing. */
+export const feedSettings = (over: object = {}) => ({
+  member: true,
+  applicable: ['trainings', 'badges', 'records', 'joined'],
+  trainings: false,
+  badges: false,
+  records: false,
+  joined: false,
+  decidedAt: null,
+  ...over,
+});

@@ -914,7 +914,8 @@ Since the trainings calendar, the phone test fixes the clock to 31 Oct 2026 so i
 ### J23. Exercise library (P2) [desktop, mobile]
 ✅ `e2e/journeys/j23-exercise-library.e2e.ts`. Unit specs: section 19.
 1. Desktop and phone, trainee: Exercises is the navigation item after Schedule; the list asks for `active=true` and has no status filter; searching an other name leaves Thruster; its page shows the other names, the description with its line breaks and, once played, the youtube-nocookie player; Back returns to the list.
-2. Phone: four tabs (Home, Schedule, Exercises, Records) and Stats as the Account sheet's tile.
+1. (Updated with the Feed: Exercises is after Schedule and the Feed, desktop only.)
+2. Phone: four tabs (Home, Schedule, Feed, Records); Exercises, Stats and Badges are the Account sheet's tiles, and Exercises opens the library from there.
 
 ### J24. Dashboards (P1) [desktop, mobile]
 ✅ `e2e/journeys/j24-dashboards.e2e.ts`. Unit specs: section 8.
@@ -961,6 +962,13 @@ Since the trainings calendar, the phone test fixes the clock to 31 Oct 2026 so i
 ✅ `e2e/journeys/j30-badge-admin.e2e.ts`. Unit specs: section 21.
 1. Desktop and phone, admin: `/badges/catalogue`, the Months tab (`?tab=months`), February's page; Upload artwork through the file chooser sends `PUT /api/badges/feb/image` and the button becomes Replace; raising the highest target to 12 updates the preview; switching the goal to Book ahead hides the preview and shows everyone's target; Save sends `PATCH /api/badges/months/feb` with the goal and its fields and returns to the Months tab.
 2. Desktop and phone, admin: the Grand Slam's link on the Months tab opens its page; a new name is sent with `PATCH /api/badges/years/y2027` and the page returns to the Months tab.
+
+### J31. Feed (P1) [desktop, mobile]
+✅ `e2e/journeys/j31-feed.e2e.ts`. Unit specs: `pages/feed/feed-view.spec.ts`, `pages/feed/feed.component.spec.ts`, `pages/feed/feed-settings.component.spec.ts`, `components/navigation/navigation.spec.ts`, `app.routes.spec.ts`.
+1. Desktop and phone, trainee: the Feed from the navigation; the invitation's "Share my activity" sends every switch on (`PUT /api/feed/settings`), goes away and reloads the feed; the class shows its coach, gym, workout and "You and 4 others trained"; "Remove me from this card" (`POST …/hide`) says so and offers "Show again"; Mine asks for `tab=mine` and keeps it in the address.
+2. Desktop, admin without a profile: no invitation or tabs; "Remove for everyone" asks, sends `DELETE /api/feed/posts/:id` and the post goes.
+3. Desktop and phone, trainee: Fire from the reaction picker (`PUT …/reaction` `{ type: 'FIRE' }`) shows "1 reaction"; the post's comments link opens `/feed/posts/:id`, where a comment is posted and shown; Ivan's avatar opens his page, which says he shares nothing and lists his welcome.
+Unit specs also: `pages/feed/feed-list.component.spec.ts` (reactions at once and as the API counts them, set back when refused, who reacted, report, an admin's dismissal, the comment preview), `pages/feed/feed-post-page.component.spec.ts` (the thread, posting, replying, editing, deleting, a placeholder, reporting a comment, an admin's removal and dismissal, a post one can't see), `pages/feed/member-page.component.spec.ts` and `components/notifications/notification-view-feed.spec.ts`. From the Codex review on PR #125 (each failed before its fix): a second reaction tap waits for the first (one change per post at a time), and a pending "Show more" is cancelled when another member's page opens.
 
 ---
 
