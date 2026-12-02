@@ -28,6 +28,7 @@ import {
   FeedSettings,
   FeedTab,
 } from '../../services/feed.service';
+import { FriendsService } from '../../services/friends.service';
 import { FeedListComponent } from './feed-list.component';
 import { inviteState, shareAllChange } from './feed-view';
 
@@ -38,7 +39,9 @@ export const NEW_POSTS_POLL_MS = 60_000;
 
 /**
  * The members' feed (`/feed`, every role): what the community trains and achieves, newest first,
- * on the Everyone tab, and the member's own posts and classes on Mine (`?tab=mine`). Members who
+ * on the Everyone tab, what of it is about their friends on Friends (`?tab=friends`), and the
+ * member's own posts and classes on Mine (`?tab=mine`). Members get a link to their friends, with
+ * how many requests wait for an answer. Members who
  * share nothing get an invitation to share at the top ("Share my activity" turns every switch on);
  * "Not now" brings a slim reminder back after two weeks. The list grows as its end comes into
  * view (an IntersectionObserver), with "Show more" for keyboards and browsers without one; a pill
@@ -63,6 +66,7 @@ export const NEW_POSTS_POLL_MS = 60_000;
 })
 export class FeedComponent implements OnInit {
   private readonly feed = inject(FeedService);
+  private readonly friends = inject(FriendsService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -83,6 +87,8 @@ export class FeedComponent implements OnInit {
   invite: 'full' | 'reminder' | null = null;
   savingInvite = false;
   newCount = 0;
+  /** Friend requests waiting for the member's answer (the Friends link's badge). */
+  incomingRequests = 0;
 
   private request?: Subscription;
   private observer?: IntersectionObserver;
@@ -104,6 +110,7 @@ export class FeedComponent implements OnInit {
   get tabOptions(): SegmentedOption<FeedTab>[] {
     return [
       { value: 'everyone', label: 'feed.tabs.everyone' },
+      { value: 'friends', label: 'feed.tabs.friends' },
       { value: 'mine', label: 'feed.tabs.mine' },
     ];
   }
@@ -118,7 +125,8 @@ export class FeedComponent implements OnInit {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
-        this.tab = params.get('tab') === 'mine' ? 'mine' : 'everyone';
+        const tab = params.get('tab');
+        this.tab = tab === 'mine' || tab === 'friends' ? tab : 'everyone';
         this.load();
       });
     const timer = setInterval(() => this.checkNew(), NEW_POSTS_POLL_MS);
@@ -186,18 +194,19 @@ export class FeedComponent implements OnInit {
       });
   }
 
-  /** Asks how many posts came in above the newest one shown (Everyone only). */
+  /** Asks how many posts came in above the newest one shown (Everyone and Friends). */
   checkNew(): void {
     const newest = this.posts[0];
+    const tab = this.tab;
     if (
-      this.tab !== 'everyone' ||
+      tab === 'mine' ||
       this.loading ||
       !newest ||
       document.visibilityState === 'hidden'
     ) {
       return;
     }
-    this.feed.newCount(newest.cursor).subscribe({
+    this.feed.newCount(newest.cursor, tab).subscribe({
       next: ({ count }) => {
         this.newCount = count;
         this.cdr.detectChanges();
@@ -242,7 +251,19 @@ export class FeedComponent implements OnInit {
     });
   }
 
+  private loadIncoming(): void {
+    this.friends.incomingCount().subscribe({
+      next: ({ incoming }) => {
+        this.incomingRequests = incoming;
+        this.cdr.detectChanges();
+      },
+      // The link works without its count.
+      error: () => undefined,
+    });
+  }
+
   private useSettings(settings: FeedSettings): void {
+    if (settings.member && !this.settings?.member) this.loadIncoming();
     this.settings = settings;
     this.invite = inviteState(settings, new Date());
     this.cdr.detectChanges();

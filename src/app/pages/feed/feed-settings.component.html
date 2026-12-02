@@ -19,30 +19,28 @@
     </p>
   } @else {
     <form class="panel" (submit)="$event.preventDefault(); save()">
-      <fieldset class="form-grid feed-settings__fields">
-        <legend class="panel__title">
-          {{ 'feed.settings.legend' | transloco }}
-        </legend>
+      <h2 class="panel__title">{{ 'feed.settings.legend' | transloco }}</h2>
+      <div class="form-grid">
         @for (key of settings.applicable; track key) {
-          <label class="form-field form-field--check">
-            <input
-              type="checkbox"
-              [checked]="!!values[key]"
-              [attr.aria-describedby]="'feed-setting-' + key + '-help'"
-              (change)="toggle(key, $any($event.target).checked)"
-            />
-            <span>
+          <div
+            class="feed-settings__row"
+            [attr.data-testid]="'feed-setting-' + key"
+          >
+            <p class="form-field__label" aria-hidden="true">
               {{ 'feed.settings.' + key + '.label' | transloco }}
-              <span
-                class="form-field__hint"
-                [id]="'feed-setting-' + key + '-help'"
-              >
-                {{ 'feed.settings.' + key + '.hint' | transloco }}
-              </span>
-            </span>
-          </label>
+            </p>
+            <app-segmented-control
+              [label]="'feed.settings.' + key + '.label' | transloco"
+              [options]="audienceOptions"
+              [value]="values[key] ?? 'NOBODY'"
+              (valueChange)="choose(key, $event)"
+            />
+            <p class="form-field__hint">
+              {{ 'feed.settings.' + key + '.hint' | transloco }}
+            </p>
+          </div>
         }
-      </fieldset>
+      </div>
       <p class="form-field__hint">{{ 'feed.settings.note' | transloco }}</p>
       @if (errorMessage) {
         <p class="notice notice--danger" role="alert">
@@ -60,5 +58,56 @@
         </button>
       </div>
     </form>
+
+    <section class="panel" aria-labelledby="feed-blocked-title">
+      <h2 class="panel__title" id="feed-blocked-title">
+        {{ 'feed.settings.blocked.title' | transloco }}
+      </h2>
+      <p class="form-field__hint">
+        {{ 'feed.settings.blocked.hint' | transloco }}
+      </p>
+      @if (blockedError) {
+        <p class="notice notice--danger" role="alert">
+          {{ blockedError | uiMessage }}
+        </p>
+      }
+      @if (blocked === null) {
+        <p class="text-muted" role="status">
+          {{ 'feed.settings.blocked.loading' | transloco }}
+        </p>
+      } @else if (!blocked.length) {
+        <p class="text-muted" data-testid="feed-blocked-none">
+          {{ 'feed.settings.blocked.none' | transloco }}
+        </p>
+      } @else {
+        <ul class="list-card" data-testid="feed-blocked">
+          @for (row of blocked; track row.member.accountId) {
+            <li class="record">
+              <div class="record__main feed-settings__person">
+                <app-avatar
+                  [name]="row.member.name"
+                  [photoUrl]="row.member.photoUrl"
+                />
+                <span class="record__title">{{ row.member.name }}</span>
+              </div>
+              <div class="record__aside">
+                <button
+                  class="btn btn--secondary"
+                  type="button"
+                  [disabled]="unblocking"
+                  [attr.aria-label]="
+                    'feed.settings.blocked.unblockLabel'
+                      | transloco: { name: row.member.name }
+                  "
+                  (click)="unblock(row)"
+                >
+                  {{ 'feed.settings.blocked.unblock' | transloco }}
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
   }
 </section>

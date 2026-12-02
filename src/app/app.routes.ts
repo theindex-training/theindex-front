@@ -259,6 +259,14 @@ export const routes: Routes = [
           import('./pages/feed/feed.component').then((m) => m.FeedComponent),
       },
       {
+        path: 'feed/friends',
+        title: 'feed.friends.title',
+        loadComponent: () =>
+          import('./pages/feed/friends.component').then(
+            (m) => m.FriendsComponent,
+          ),
+      },
+      {
         path: 'feed/settings',
         title: 'feed.settings.title',
         loadComponent: () =>

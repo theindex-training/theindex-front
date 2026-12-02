@@ -5,6 +5,7 @@ import {
   FeedRecord,
   FeedSettings,
   FeedSettingsChange,
+  MemberPage,
   ReactionSummary,
   ReactionType,
 } from '../../services/feed.service';
@@ -21,9 +22,9 @@ export interface FeedTexts extends ScoreFormat {
 /** How long "Not now" keeps the full invitation away; after it a slim reminder shows. */
 export const INVITE_REMINDER_DAYS = 14;
 
-/** Whether the member shares any kind of post. */
+/** Whether the member shares any kind of post, with friends or with everyone. */
 export function sharesAnything(settings: FeedSettings): boolean {
-  return settings.applicable.some((key) => settings[key]);
+  return settings.applicable.some((key) => settings[key] !== 'NOBODY');
 }
 
 /**
@@ -42,9 +43,33 @@ export function inviteState(
   return days >= INVITE_REMINDER_DAYS ? 'reminder' : null;
 }
 
-/** "Share my activity": every switch that applies to the member, on. */
+/** "Share my activity": every switch that applies to the member, with everyone. */
 export function shareAllChange(settings: FeedSettings): FeedSettingsChange {
-  return Object.fromEntries(settings.applicable.map((key) => [key, true]));
+  return Object.fromEntries(
+    settings.applicable.map((key) => [key, 'EVERYONE' as const]),
+  );
+}
+
+/**
+ * What a member's page says about how they share: nothing beyond their name (`nothing`), only
+ * with friends while the viewer isn't one (`friendsOnly`, so asking makes sense), or null when
+ * something shows (and always on one's own page).
+ */
+export function memberSharing(
+  page: MemberPage,
+): 'nothing' | 'friendsOnly' | null {
+  if (
+    page.isMe ||
+    page.trainings !== null ||
+    page.badges !== null ||
+    page.personalBests !== null
+  ) {
+    return null;
+  }
+  const audiences = Object.values(page.shares);
+  return page.relation !== 'FRIENDS' && audiences.includes('FRIENDS')
+    ? 'friendsOnly'
+    : 'nothing';
 }
 
 /** A badge as a post names it: the month's challenge, the Grand Slam, or an achievement's level. */

@@ -33,6 +33,7 @@ interface Fixtures {
  *   `GET /api/my-profile` (the navigation's avatar) is answered by default with `myProfile()`,
  *   `GET /api/auth/google/config` with no client id (the login page shows no Google button),
  *   `GET /api/notifications/unread-count` (the shell's bell) with nothing unread,
+ *   `GET /api/friends/requests/count` (the feed's Friends link) with no requests waiting,
  *   and the dashboards' requests (`dashboardDefaults`, a trainee's year in review and badges
  *   included) with nothing to show.
  * - The UI starts in English (localStorage `lang`), so `t()` selectors apply. Seeded values are
@@ -50,6 +51,8 @@ export const test = base.extend<Fixtures>({
     api.on('GET', '/api/auth/google/config', { body: { clientId: null } });
     // The bell's unread count, which the app shell asks for on every page: nothing unread.
     api.on('GET', '/api/notifications/unread-count', { body: { unread: 0 } });
+    // The feed's Friends link, for members: no friend requests waiting.
+    api.on('GET', '/api/friends/requests/count', { body: { incoming: 0 } });
     dashboardDefaults(api);
     await api.install(page);
     await use(api);

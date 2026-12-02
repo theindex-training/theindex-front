@@ -31,8 +31,43 @@
           <p class="member__since">
             {{ 'feed.member.since' | transloco: { date: since(page) } }}
           </p>
+          @if (page.friendsSince) {
+            <p class="member__since" data-testid="member-friends-since">
+              {{
+                'feed.friends.since'
+                  | transloco: { date: friendsSince(page.friendsSince) }
+              }}
+            </p>
+          }
         </div>
       </div>
+
+      @if (canBefriend && !page.isMe) {
+        <div class="member__actions" data-testid="member-actions">
+          <app-friend-button
+            [relation]="page.relation"
+            [name]="page.member.name"
+            [busy]="acting"
+            (action)="act($event)"
+          />
+          <button
+            class="btn btn--ghost member__block"
+            type="button"
+            [disabled]="acting"
+            [attr.aria-label]="
+              'feed.member.blockLabel' | transloco: { name: page.member.name }
+            "
+            (click)="block()"
+          >
+            {{ 'feed.member.block' | transloco }}
+          </button>
+        </div>
+        @if (actionError) {
+          <p class="notice notice--danger" role="alert">
+            {{ actionError | uiMessage }}
+          </p>
+        }
+      }
 
       @if (page.trainings !== null || page.badges !== null) {
         <dl class="stats">
@@ -59,12 +94,23 @@
         </dl>
       }
 
-      @if (sharesNothing(page)) {
-        <p class="notice" data-testid="member-shares-nothing">
-          {{
-            'feed.member.sharesNothing' | transloco: { name: page.member.name }
-          }}
-        </p>
+      @switch (sharing(page)) {
+        @case ('nothing') {
+          <p class="notice" data-testid="member-shares-nothing">
+            {{
+              'feed.member.sharesNothing'
+                | transloco: { name: page.member.name }
+            }}
+          </p>
+        }
+        @case ('friendsOnly') {
+          <p class="notice" data-testid="member-shares-friends">
+            {{
+              'feed.member.sharesWithFriends'
+                | transloco: { name: page.member.name }
+            }}
+          </p>
+        }
       }
       @if (page.isMe) {
         <p class="member__own">

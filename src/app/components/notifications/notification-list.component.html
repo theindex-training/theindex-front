@@ -6,6 +6,7 @@
         class="notification"
         [class.is-unread]="readState.isUnread(notification)"
         [routerLink]="item.link"
+        [queryParams]="item.query ?? null"
         [attr.data-testid]="'notification-' + notification.id"
         (click)="opened.emit(notification)"
       >

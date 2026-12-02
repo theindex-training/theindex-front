@@ -109,4 +109,25 @@ describe('notificationView: the feed', () => {
       ).title,
     ).toBe('A post was reported');
   });
+
+  it('friends: a request leads to the requests, an acceptance to their page', () => {
+    const request = notification('FRIEND_REQUEST', { name: 'Maria' }, 'acc-1');
+    expect(notificationView(request, texts)).toEqual({
+      icon: 'user-plus',
+      tone: 'accent',
+      title: 'Maria wants to be friends',
+      lines: [
+        'Accept to see what they share with friends, and the other way round.',
+      ],
+      link: '/feed/friends',
+      query: { tab: 'requests' },
+    });
+    const accepted = notification('FRIEND_ACCEPTED', { name: 'Ivan' }, 'acc-2');
+    expect(notificationView(accepted, texts)).toMatchObject({
+      icon: 'users',
+      tone: 'success',
+      title: 'Ivan accepted your friend request',
+      link: '/members/acc-2',
+    });
+  });
 });

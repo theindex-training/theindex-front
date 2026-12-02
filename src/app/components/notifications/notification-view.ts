@@ -14,6 +14,8 @@ export interface NotificationView {
   lines: string[];
   /** Where opening it goes. */
   link: string;
+  /** The link's query parameters, when it has any (a `routerLink` path can't carry them). */
+  query?: Record<string, string>;
 }
 
 /** What the view needs: the translator and the locale's date formats (LocaleFormatService). */
@@ -55,6 +57,10 @@ export function notificationLink(notification: AppNotification): string {
       const postId = notification.params?.['postId'];
       return typeof postId === 'string' ? `/feed/posts/${postId}` : '/feed';
     }
+    case 'FRIEND_REQUEST':
+      return '/feed/friends';
+    case 'FRIEND_ACCEPTED':
+      return `/members/${notification.subjectId}`;
     case 'ATTENDANCE_REGISTERED':
     case 'SUBSCRIPTION_SOLD':
     case 'SUBSCRIPTION_ENDING':
@@ -407,6 +413,27 @@ export function notificationView(
         link,
       };
     }
+    case 'FRIEND_REQUEST':
+      return {
+        icon: 'user-plus',
+        tone: 'accent',
+        title: t('notifications.types.friendRequest.title', {
+          name: str(p['name']),
+        }),
+        lines: [t('notifications.types.friendRequest.text')],
+        link,
+        query: { tab: 'requests' },
+      };
+    case 'FRIEND_ACCEPTED':
+      return {
+        icon: 'users',
+        tone: 'success',
+        title: t('notifications.types.friendAccepted.title', {
+          name: str(p['name']),
+        }),
+        lines: [t('notifications.types.friendAccepted.text')],
+        link,
+      };
     default:
       return {
         icon: 'bell',

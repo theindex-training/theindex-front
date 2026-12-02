@@ -19,7 +19,9 @@ export type NotificationType =
   | 'MONTHLY_CHALLENGE_LAST_WEEK'
   | 'FEED_REACTIONS'
   | 'FEED_COMMENTS'
-  | 'FEED_REPORTED';
+  | 'FEED_REPORTED'
+  | 'FRIEND_REQUEST'
+  | 'FRIEND_ACCEPTED';
 
 /**
  * One notification of the signed-in account (theindex-api `GET /api/notifications`). `params`

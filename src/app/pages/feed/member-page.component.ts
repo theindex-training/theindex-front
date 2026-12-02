@@ -7,9 +7,9 @@ import {
   inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Subscription, forkJoin } from 'rxjs';
+import { Observable, Subscription, forkJoin } from 'rxjs';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { ChipComponent } from '../../components/chip/chip.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
@@ -26,15 +26,21 @@ import {
   MemberPage,
   MemberPersonalBest,
 } from '../../services/feed.service';
+import { FriendsService, RelationChange } from '../../services/friends.service';
+import { canLogResults } from '../records/records-access';
 import { scoreText } from '../records/score-format';
 import { FeedListComponent } from './feed-list.component';
+import { memberSharing } from './feed-view';
 import { FEED_PAGE_SIZE } from './feed.component';
+import { FriendAction, FriendButtonComponent } from './friend-button.component';
 
 /**
  * A member's page (`/members/:accountId`, every role; their name in the feed links here): who
- * they are, the trainings and badges they share, their personal bests (best of each benchmark),
- * and their posts as the viewer sees them, with "Show more". On one's own page everything shows,
- * with a link to what one shares.
+ * they are, the trainings and badges they share with the viewer, their personal bests (best of
+ * each benchmark), and their posts as the viewer sees them, with "Show more". Members get the
+ * friendship actions (Add friend, Withdraw, Accept / Decline, Unfriend) and Block, which leaves
+ * for the feed (the two stop seeing each other). On one's own page everything shows, with a link
+ * to what one shares.
  */
 @Component({
   selector: 'app-member-page',
@@ -49,6 +55,7 @@ import { FEED_PAGE_SIZE } from './feed.component';
     PageHeaderComponent,
     SkeletonListComponent,
     FeedListComponent,
+    FriendButtonComponent,
   ],
   templateUrl: './member-page.component.html',
   styleUrl: './member-page.component.scss',
@@ -56,13 +63,20 @@ import { FEED_PAGE_SIZE } from './feed.component';
 })
 export class MemberPageComponent implements OnInit {
   private readonly feed = inject(FeedService);
+  private readonly friends = inject(FriendsService);
+  private readonly router = inject(Router);
   private readonly language = inject(LanguageService);
   private readonly format = inject(LocaleFormatService);
   private readonly route = inject(ActivatedRoute);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly myAccountId = inject(AuthService).getAccountId();
+  private readonly auth = inject(AuthService);
+  readonly myAccountId = this.auth.getAccountId();
+  /** Members (a trainee or trainer profile) befriend and block; an admin without one doesn't. */
+  readonly canBefriend = canLogResults(this.auth);
+  acting = false;
+  actionError: UiMessage | null = null;
 
   accountId = '';
   page: MemberPage | null = null;
@@ -90,6 +104,7 @@ export class MemberPageComponent implements OnInit {
     this.more?.unsubscribe();
     this.loadingMore = false;
     this.moreError = null;
+    this.actionError = null;
     this.loading = true;
     this.errorMessage = null;
     this.cdr.detectChanges();
@@ -138,14 +153,78 @@ export class MemberPageComponent implements OnInit {
       });
   }
 
-  /** Nothing to show beyond the name: they share none of it (never on one's own page). */
-  sharesNothing(page: MemberPage): boolean {
-    return (
-      !page.isMe &&
-      page.trainings === null &&
-      page.badges === null &&
-      page.personalBests === null
-    );
+  /** What to say when nothing shows: they share nothing, or only with their friends. */
+  sharing(page: MemberPage): 'nothing' | 'friendsOnly' | null {
+    return memberSharing(page);
+  }
+
+  friendsSince(since: string): string {
+    return this.format.date(since);
+  }
+
+  act(action: FriendAction): void {
+    const page = this.page;
+    if (!page) return;
+    if (
+      action === 'unfriend' &&
+      !window.confirm(
+        this.language.t('feed.friends.unfriendConfirm', {
+          name: page.member.name,
+        }),
+      )
+    ) {
+      return;
+    }
+    const id = this.accountId;
+    const requests: Record<FriendAction, () => Observable<RelationChange>> = {
+      request: () => this.friends.request(id),
+      withdraw: () => this.friends.withdraw(id),
+      accept: () => this.friends.accept(id),
+      decline: () => this.friends.decline(id),
+      unfriend: () => this.friends.unfriend(id),
+    };
+    this.acting = true;
+    this.actionError = null;
+    this.cdr.detectChanges();
+    requests[action]().subscribe({
+      // Friendship changes what they share with the viewer: the page is asked for again.
+      next: () => {
+        this.acting = false;
+        this.load();
+      },
+      error: (error: unknown) => {
+        this.acting = false;
+        this.actionError = apiErrorMessage(error, 'feed.friends.error');
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  /** Blocks them (after confirming); the two stop seeing each other, so back to the feed. */
+  block(): void {
+    const page = this.page;
+    if (
+      !page ||
+      !window.confirm(
+        this.language.t('feed.member.blockConfirm', { name: page.member.name }),
+      )
+    ) {
+      return;
+    }
+    this.acting = true;
+    this.actionError = null;
+    this.cdr.detectChanges();
+    this.friends.block(this.accountId).subscribe({
+      next: () => {
+        this.acting = false;
+        void this.router.navigateByUrl('/feed');
+      },
+      error: (error: unknown) => {
+        this.acting = false;
+        this.actionError = apiErrorMessage(error, 'feed.friends.error');
+        this.cdr.detectChanges();
+      },
+    });
   }
 
   since(page: MemberPage): string {
