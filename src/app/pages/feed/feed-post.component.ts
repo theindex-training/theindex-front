@@ -8,9 +8,14 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import {
+  ActionMenuComponent,
+  ActionMenuItem,
+} from '../../components/action-menu/action-menu.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { BadgeArtComponent } from '../../components/badge-art/badge-art.component';
 import { ChipComponent } from '../../components/chip/chip.component';
+import { IconComponent } from '../../components/icon/icon.component';
 import { relativeTime } from '../../components/notifications/notification-view';
 import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
@@ -32,10 +37,12 @@ export const CARD_AVATARS = 6;
 
 /**
  * One post of the feed: who or what it is about, when, and its body by type (a class with its
- * coach and who trained, a welcome, claimed badges, a personal best), then the viewer's actions:
- * Remove from feed / Show again (their own post, or themselves off a class's card), Report and, for
- * admins, Remove (for everyone) and Dismiss reports. Then its reactions and, in a list, the newest
- * comment and a link to the post's page with its comments. The list does the requests.
+ * coach and who trained, a welcome, claimed badges, a personal best). The seldom used actions are
+ * in the "⋯" menu by the title: Report, Remove from feed (their own post, or themselves off a
+ * class's card) and, for admins, Remove for everyone. A hidden post says so with Show again. Then
+ * one bar of icons (react, choose a reaction, in a list the comments' link with their count; who
+ * reacted at its end), in a list the newest comment, and for admins the waiting reports with
+ * Dismiss reports. The list does the requests.
  */
 @Component({
   selector: 'app-feed-post',
@@ -47,6 +54,8 @@ export const CARD_AVATARS = 6;
     BadgeArtComponent,
     ChipComponent,
     FeedReactionsComponent,
+    IconComponent,
+    ActionMenuComponent,
   ],
   templateUrl: './feed-post.component.html',
   styleUrl: './feed-post.component.scss',
@@ -128,6 +137,43 @@ export class FeedPostComponent {
     return this.improvement() || !this.post.record
       ? null
       : previousBestText(this.post.record, this.texts);
+  }
+
+  /** The "⋯" menu's actions this viewer has (none: no menu). */
+  menuItems(): ActionMenuItem[] {
+    const can = this.post.can;
+    const items: ActionMenuItem[] = [];
+    if (can.report) {
+      items.push({
+        id: 'report',
+        label: this.language.t('feed.reports.report'),
+        icon: 'flag',
+      });
+    }
+    if (can.hide) {
+      items.push({
+        id: 'hide',
+        label: this.language.t(
+          this.post.training ? 'feed.actions.hideCard' : 'feed.actions.hide',
+        ),
+        icon: 'eye-off',
+      });
+    }
+    if (can.remove) {
+      items.push({
+        id: 'remove',
+        label: this.language.t('feed.actions.remove'),
+        icon: 'trash',
+        danger: true,
+      });
+    }
+    return items;
+  }
+
+  choose(id: string): void {
+    if (id === 'report') this.report.emit(this.post);
+    else if (id === 'hide') this.hide.emit(this.post);
+    else if (id === 'remove') this.remove.emit(this.post);
   }
 
   performedOn(): string {

@@ -5,21 +5,26 @@
   />
 
   @if (member) {
-    <div class="list-toolbar">
+    <div class="feed__toolbar">
       <app-segmented-control
         [label]="'feed.tabs.label' | transloco"
         [options]="tabOptions"
         [value]="tab"
+        [fit]="true"
         (valueChange)="selectTab($event)"
       />
       <div class="feed__links">
         <a
-          class="btn btn--secondary"
+          class="icon-btn feed__link"
           routerLink="/feed/friends"
           [queryParams]="incomingRequests ? { tab: 'requests' } : {}"
+          [attr.title]="'feed.friends.link' | transloco"
           data-testid="feed-friends-link"
         >
-          {{ 'feed.friends.link' | transloco }}
+          <app-icon name="users" />
+          <span class="visually-hidden">{{
+            'feed.friends.link' | transloco
+          }}</span>
           @if (incomingRequests) {
             <span class="feed__badge" aria-hidden="true">{{
               incomingRequests
@@ -29,8 +34,15 @@
             }}</span>
           }
         </a>
-        <a class="btn btn--ghost" routerLink="/feed/settings">
-          {{ 'feed.settingsLink' | transloco }}
+        <a
+          class="icon-btn feed__link"
+          routerLink="/feed/settings"
+          [attr.title]="'feed.settingsLink' | transloco"
+        >
+          <app-icon name="settings" />
+          <span class="visually-hidden">{{
+            'feed.settingsLink' | transloco
+          }}</span>
         </a>
       </div>
     </div>

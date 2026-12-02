@@ -99,6 +99,8 @@ test.describe('J31 feed', () => {
           },
         }),
       });
+      // Seldom used actions are in the post's "⋯" menu.
+      await card.getByRole('button', { name: t('feed.post.menu') }).click();
       await card
         .getByRole('button', { name: t('feed.actions.hideCard') })
         .click();
@@ -180,6 +182,7 @@ test.describe('J31 feed', () => {
       ).toHaveCount(0);
 
       page.once('dialog', (dialog) => void dialog.accept());
+      await welcome.getByRole('button', { name: t('feed.post.menu') }).click();
       await welcome
         .getByRole('button', { name: t('feed.actions.remove') })
         .click();

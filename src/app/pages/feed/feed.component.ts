@@ -13,6 +13,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
+import { IconComponent } from '../../components/icon/icon.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import {
   SegmentedControlComponent,
@@ -55,6 +56,7 @@ export const NEW_POSTS_POLL_MS = 60_000;
     TranslocoPipe,
     UiMessagePipe,
     EmptyStateComponent,
+    IconComponent,
     PageHeaderComponent,
     SegmentedControlComponent,
     SkeletonListComponent,

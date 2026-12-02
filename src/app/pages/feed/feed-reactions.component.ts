@@ -21,9 +21,11 @@ import { REACTION_EMOJI } from './feed-view';
 export const LONG_PRESS_MS = 500;
 
 /**
- * A post's reactions: the three most given and the total (a button listing who reacted), then,
- * for members, the reaction button (a tap gives Like or takes one's reaction back; a long press
- * opens the picker) and a button that opens the picker of the seven reactions.
+ * A post's action bar, icons only: for members the reaction button (an outlined thumb, or the
+ * viewer's emoji once they reacted; a tap gives Like or takes one's reaction back, a long press
+ * opens the picker) and a button that opens the picker of the seven reactions, then what the post
+ * projects (its comments' link), and at the end the three most given reactions and the total (a
+ * button listing who reacted).
  */
 @Component({
   selector: 'app-feed-reactions',

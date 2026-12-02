@@ -46,6 +46,10 @@
     font-size: var(--text-base);
     letter-spacing: 0.04em;
   }
+
+  .segmented--fit {
+    grid-auto-columns: auto;
+  }
 }
 
 .segmented__option:hover {

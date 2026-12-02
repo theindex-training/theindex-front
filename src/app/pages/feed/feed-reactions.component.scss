@@ -2,7 +2,45 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  margin-inline: calc(var(--space-2) * -1);
+}
+
+// The bar's icon buttons (react, choose a reaction, and the post's comment link, which the post
+// styles the same way): borderless, 44px, icons a little larger than in forms.
+.reactions__icon {
+  display: inline-grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  --icon-size: 1.5rem;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-2);
+  }
+
+  &:disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+}
+
+.reactions__button {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.reactions__mine {
+  font-size: var(--text-xl);
+  line-height: 1;
 }
 
 .reactions__summary {
@@ -10,6 +48,7 @@
   align-items: center;
   gap: var(--space-1);
   min-height: var(--touch-target);
+  margin-left: auto;
   padding: 0 var(--space-2);
   border: 0;
   border-radius: var(--radius-pill);
@@ -27,29 +66,10 @@
   letter-spacing: -0.15em;
 }
 
-.reactions__actions {
-  display: inline-flex;
-  align-items: center;
-  margin-left: auto;
-}
-
-.reactions__button {
-  touch-action: manipulation;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-
-  &[aria-pressed='true'] {
-    background: var(--accent-soft);
-    color: var(--accent-text);
-  }
-}
-
 .reactions__picker {
   display: flex;
   flex-wrap: wrap;
   flex-basis: 100%;
-  justify-content: flex-end;
   gap: var(--space-1);
 }
 

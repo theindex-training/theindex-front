@@ -36,11 +36,29 @@
   overflow-wrap: anywhere;
 }
 
-.feed-post__meta,
-.feed-post__hidden {
+.feed-post__meta {
   margin: 0;
   color: var(--muted);
   font-size: var(--text-sm);
+}
+
+.feed-post__menu {
+  align-self: flex-start;
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) 0 auto;
+}
+
+.feed-post__hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+
+  p {
+    margin: 0;
+  }
 }
 
 .feed-post__body {
@@ -111,13 +129,6 @@
   overflow-wrap: anywhere;
 }
 
-.feed-post__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
-}
-
 .feed-post__person {
   border-radius: var(--avatar-radius, var(--radius-md));
 }
@@ -136,11 +147,22 @@
 }
 
 .feed-post__comments {
-  justify-self: start;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: var(--touch-target);
   min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--text);
   font-weight: 600;
+  text-decoration: none;
+  --icon-size: 1.5rem;
+
+  &:hover {
+    background: var(--surface-2);
+  }
 }
 
 .feed-post__reports {
