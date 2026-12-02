@@ -1,0 +1,28 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+}
+
+.profile__avatar {
+  --avatar-size: 4rem;
+  flex: none;
+}
+
+.profile__details {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .profile {
+    flex-direction: row;
+    gap: var(--space-5);
+  }
+
+  .profile__details {
+    width: auto;
+  }
+}

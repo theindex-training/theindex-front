@@ -1,4 +1,3 @@
-import { sofiaDayKey } from '../../holidays/holiday-calendar';
 import { IconName } from '../icon/icon.component';
 
 export interface NavItem {
@@ -16,19 +15,7 @@ export interface NavItem {
   excludes?: string[];
   /** Roles that may see the item; omitted means every role the route allows. */
   roles?: string[];
-  /** Shown only from this gym-local day on ('YYYY-MM-DD', Europe/Sofia); omitted means always. */
-  from?: string;
 }
-
-/**
- * The day trainees' badges start (theindex-api's default `BADGES_LAUNCH_DAY`): their Badges item
- * shows from then on. Before it, `/badges` only says when badges start.
- *
- * TODO(after 2027-01-01): this date check is only needed until launch. Once the date has passed,
- * remove `from` from the Badges item, this constant, `NavItem.from` and its filter in
- * `buildNavigation` (with the dated cases in `navigation.spec.ts`), and the note in CLAUDE.md.
- */
-export const BADGES_NAV_FROM = '2027-01-01';
 
 /** A labelled group of the sidebar and the sheet. */
 export interface NavGroup {
@@ -169,57 +156,46 @@ const STAFF_TAB_ROUTES = [
   '/trainees',
 ];
 
+/**
+ * Trainees' order, on the sidebar and the phone's tab bar alike. The tab bar takes the first four
+ * (Home, Feed, Schedule, Badges); the rest (Records, Stats, Exercises) are in the Account sheet.
+ * Badges is always listed: until badges start, its page says when they do.
+ */
 const TRAINEE_ITEMS: NavItem[] = [
   { label: 'nav.home', route: '/home', icon: 'home' },
-  { label: 'nav.schedule', route: '/schedule', icon: 'calendar' },
   { label: 'nav.feed', route: '/feed', icon: 'feed' },
-  { label: 'nav.exercises', route: '/exercises', icon: 'dumbbell' },
-  { label: 'nav.stats', route: '/stats', icon: 'chart' },
+  { label: 'nav.schedule', route: '/schedule', icon: 'calendar' },
+  { label: 'nav.badges', route: '/badges', icon: 'award' },
   { label: 'nav.records', route: '/records', icon: 'trophy' },
-  {
-    label: 'nav.badges',
-    route: '/badges',
-    icon: 'award',
-    from: BADGES_NAV_FROM,
-  },
+  { label: 'nav.stats', route: '/stats', icon: 'chart' },
+  { label: 'nav.exercises', route: '/exercises', icon: 'dumbbell' },
 ];
 
-/** Exercises, Stats and Badges are used least, so on phones they are in the Account sheet. */
-const TRAINEE_TAB_ROUTES = ['/home', '/schedule', '/feed', '/records'];
+const TRAINEE_TAB_ROUTES = TRAINEE_ITEMS.slice(0, 4).map((item) => item.route);
 
-function visibleTo(
-  items: NavItem[],
-  role: string | null,
-  today: string,
-): NavItem[] {
+function visibleTo(items: NavItem[], role: string | null): NavItem[] {
   return items.filter(
-    (item) =>
-      (!item.roles || (!!role && item.roles.includes(role))) &&
-      (!item.from || today >= item.from),
+    (item) => !item.roles || (!!role && item.roles.includes(role)),
   );
 }
 
 /**
- * Navigation for a role on a day (now by default; the gym's calendar day decides dated items).
- * Role checks here only shape the UI; routes are still guarded by roleGuard.
+ * Navigation for a role. Role checks here only shape the UI; routes are still guarded by
+ * roleGuard.
  */
-export function buildNavigation(
-  role: string | null,
-  now: Date = new Date(),
-): Navigation {
+export function buildNavigation(role: string | null): Navigation {
   const trainee = role === 'TRAINEE';
-  const today = sofiaDayKey(now);
   const groups: NavGroup[] = trainee
     ? [
         {
           id: 'main',
           label: null,
-          items: visibleTo(TRAINEE_ITEMS, role, today),
+          items: visibleTo(TRAINEE_ITEMS, role),
         },
       ]
     : STAFF_GROUPS.map((group) => ({
         ...group,
-        items: visibleTo(group.items, role, today),
+        items: visibleTo(group.items, role),
       })).filter((group) => group.items.length);
   const tabRoutes = trainee ? TRAINEE_TAB_ROUTES : STAFF_TAB_ROUTES;
   const items = groups.flatMap((group) => group.items);

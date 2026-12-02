@@ -141,7 +141,7 @@ test.describe('J8 trainee self-service', () => {
       );
       await expect(shown(page, 'Monthly')).toBeVisible();
 
-      // 3–4. Stats from the Account sheet, Records from the tab bar.
+      // 3–4. Stats and Records from the Account sheet.
       await tabs(page)
         .getByRole('button', { name: t('nav.account') })
         .click();
@@ -155,6 +155,10 @@ test.describe('J8 trainee self-service', () => {
       // Records opens on the benchmarks' leaderboards (J21 covers the page itself).
       api.on('GET', '/api/leaderboards', { body: [] });
       await tabs(page)
+        .getByRole('button', { name: t('nav.account') })
+        .click();
+      await page
+        .getByRole('dialog', { name: t('nav.account') })
         .getByRole('link', { name: t('nav.records') })
         .click();
       await expect(page.getByText(t('records.emptyBenchmarks'))).toBeVisible();
@@ -298,11 +302,9 @@ test.describe('J8 trainee self-service', () => {
   );
 
   test(
-    'on desktop, the sidebar offers only the trainee pages, Badges from Jan 1, 2027',
+    'on desktop, the sidebar offers only the trainee pages, in order',
     { tag: '@desktop' },
     async ({ page, api, signInAs }) => {
-      // TODO(after 2027-01-01): drop the dated part with `BADGES_NAV_FROM` (navigation.ts).
-      await page.clock.setFixedTime('2026-11-30T12:00:00+02:00');
       await signInAs('TRAINEE');
       mockTraineeData(api);
 
@@ -310,23 +312,12 @@ test.describe('J8 trainee self-service', () => {
       const nav = page.getByRole('navigation', { name: t('nav.mainLabel') });
       await expect(nav.getByRole('link')).toHaveText([
         t('nav.home'),
-        t('nav.schedule'),
         t('nav.feed'),
-        t('nav.exercises'),
-        t('nav.stats'),
-        t('nav.records'),
-      ]);
-
-      await page.clock.setFixedTime('2027-01-12T12:00:00+02:00');
-      await page.reload();
-      await expect(nav.getByRole('link')).toHaveText([
-        t('nav.home'),
         t('nav.schedule'),
-        t('nav.feed'),
-        t('nav.exercises'),
-        t('nav.stats'),
-        t('nav.records'),
         t('nav.badges'),
+        t('nav.records'),
+        t('nav.stats'),
+        t('nav.exercises'),
       ]);
     },
   );
