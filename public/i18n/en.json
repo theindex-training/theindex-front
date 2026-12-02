@@ -2983,7 +2983,8 @@
         "logged": "{name} logged {benchmark}",
         "previous": "Previous best: {score}"
       },
-      "openMember": "Open {name}'s page"
+      "openMember": "Open {name}'s page",
+      "menu": "More actions"
     },
     "actions": {
       "hide": "Remove from feed",

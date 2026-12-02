@@ -34,6 +34,11 @@ export class SegmentedControlComponent<T extends string = string> {
   @Input({ required: true }) value!: T;
   /** false when the labels are already text (e.g. gym names), not translation keys. */
   @Input() translateLabels = true;
+  /**
+   * Phones: each option as wide as its label (the spare width shared out), instead of equal
+   * widths, so the control fits beside other controls on one line.
+   */
+  @Input() fit = false;
   @Output() readonly valueChange = new EventEmitter<T>();
 
   readonly name = `segmented-${nextId++}`;

@@ -86,7 +86,16 @@ describe('FeedComponent', () => {
   const button = (text: string) =>
     page
       .queryAll<HTMLButtonElement>('button')
-      .find((b) => b.textContent?.trim() === text);
+      .find(
+        (b) =>
+          b.getAttribute('aria-label') === text ||
+          b.textContent?.trim() === text,
+      );
+  /** Opens a post's "⋯" menu, where Report and the Remove actions are. */
+  const openMenu = async () => {
+    button('More actions')!.click();
+    await page.settle();
+  };
 
   it('shows each kind of post newest first, with a class named by its coach and counted', async () => {
     signInAs('TRAINEE', { sub: 'account-ana' });
@@ -270,6 +279,8 @@ describe('FeedComponent', () => {
       settings({ records: 'EVERYONE' }),
     );
 
+    expect(button('Remove from feed')).toBeUndefined();
+    await openMenu();
     button('Remove from feed')!.click();
     const hide = http.expectOne('/api/feed/posts/post-record/hide');
     expect(hide.request.method).toBe('POST');
@@ -298,12 +309,14 @@ describe('FeedComponent', () => {
     await open({ posts: [post, trainingPost()], nextCursor: null });
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
 
+    await openMenu();
     button('Remove for everyone')!.click();
     expect(confirm).toHaveBeenCalledWith(
       "Remove this post for everyone? This can't be undone.",
     );
 
     confirm.mockReturnValue(true);
+    await openMenu();
     button('Remove for everyone')!.click();
     const notFound = apiError('Post not found', 404);
     http
@@ -313,6 +326,7 @@ describe('FeedComponent', () => {
     expect(page.alert()).toBe('Post not found');
     expect(posts()).toHaveLength(2);
 
+    await openMenu();
     button('Remove for everyone')!.click();
     const remove = http.expectOne('/api/feed/posts/post-joined');
     expect(remove.request.method).toBe('DELETE');
@@ -394,9 +408,11 @@ describe('FeedComponent', () => {
       '[data-testid="feed-friends-link"]',
     )!;
     expect(link.querySelector('.feed__badge')?.textContent?.trim()).toBe('2');
-    expect(link.querySelector('.visually-hidden')?.textContent?.trim()).toBe(
-      '2 requests waiting',
-    );
+    expect(
+      [...link.querySelectorAll('.visually-hidden')].map((e) =>
+        e.textContent?.trim(),
+      ),
+    ).toEqual(['Friends', '2 requests waiting']);
     expect(link.getAttribute('href')).toBe('/feed/friends?tab=requests');
   });
 });

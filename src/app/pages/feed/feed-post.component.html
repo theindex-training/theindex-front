@@ -28,6 +28,17 @@
         <time [attr.datetime]="post.postedAt">{{ when() }}</time>
       </p>
     </div>
+    @if (menuItems(); as items) {
+      @if (items.length) {
+        <app-action-menu
+          class="feed-post__menu"
+          [label]="'feed.post.menu' | transloco"
+          [items]="items"
+          [disabled]="busy"
+          (choose)="choose($event)"
+        />
+      }
+    }
   </header>
 
   @switch (post.type) {
@@ -144,12 +155,24 @@
   }
 
   @if (post.hidden) {
-    <p class="feed-post__hidden">
-      {{
-        (post.training ? 'feed.post.hiddenCard' : 'feed.post.hidden')
-          | transloco
-      }}
-    </p>
+    <div class="feed-post__hidden">
+      <p>
+        {{
+          (post.training ? 'feed.post.hiddenCard' : 'feed.post.hidden')
+            | transloco
+        }}
+      </p>
+      @if (post.can.show) {
+        <button
+          class="btn btn--secondary"
+          type="button"
+          [disabled]="busy"
+          (click)="show.emit(post)"
+        >
+          {{ 'feed.actions.show' | transloco }}
+        </button>
+      }
+    </div>
   }
 
   <app-feed-reactions
@@ -159,7 +182,28 @@
     [busy]="busy"
     (react)="react.emit($event)"
     (showWho)="showReactions.emit(post)"
-  />
+  >
+    @if (!detail) {
+      <a
+        class="feed-post__comments"
+        [routerLink]="['/feed/posts', post.id]"
+        [attr.data-testid]="'feed-comments-' + post.id"
+        [attr.aria-label]="
+          (post.commentCount ? 'feed.comments.count' : 'feed.comments.first')
+            | transloco: { count: post.commentCount }
+        "
+        [attr.title]="
+          (post.commentCount ? 'feed.comments.count' : 'feed.comments.first')
+            | transloco: { count: post.commentCount }
+        "
+      >
+        <app-icon name="message-circle" />
+        @if (post.commentCount) {
+          <span class="num" aria-hidden="true">{{ post.commentCount }}</span>
+        }
+      </a>
+    }
+  </app-feed-reactions>
 
   @if (!detail) {
     @if (post.latestComment; as latest) {
@@ -168,16 +212,6 @@
         {{ latest.body }}
       </p>
     }
-    <a
-      class="feed-post__comments"
-      [routerLink]="['/feed/posts', post.id]"
-      [attr.data-testid]="'feed-comments-' + post.id"
-    >
-      {{
-        (post.commentCount ? 'feed.comments.count' : 'feed.comments.first')
-          | transloco: { count: post.commentCount }
-      }}
-    </a>
   }
 
   @if (post.reportCount) {
@@ -194,53 +228,5 @@
         {{ 'feed.reports.dismiss' | transloco }}
       </button>
     </p>
-  }
-
-  @if (post.can.hide || post.can.show || post.can.remove || post.can.report) {
-    <div class="feed-post__actions">
-      @if (post.can.report) {
-        <button
-          class="btn btn--ghost"
-          type="button"
-          [disabled]="busy"
-          (click)="report.emit(post)"
-        >
-          {{ 'feed.reports.report' | transloco }}
-        </button>
-      }
-      @if (post.can.hide) {
-        <button
-          class="btn btn--ghost"
-          type="button"
-          [disabled]="busy"
-          (click)="hide.emit(post)"
-        >
-          {{
-            (post.training ? 'feed.actions.hideCard' : 'feed.actions.hide')
-              | transloco
-          }}
-        </button>
-      }
-      @if (post.can.show) {
-        <button
-          class="btn btn--ghost"
-          type="button"
-          [disabled]="busy"
-          (click)="show.emit(post)"
-        >
-          {{ 'feed.actions.show' | transloco }}
-        </button>
-      }
-      @if (post.can.remove) {
-        <button
-          class="btn btn--danger"
-          type="button"
-          [disabled]="busy"
-          (click)="remove.emit(post)"
-        >
-          {{ 'feed.actions.remove' | transloco }}
-        </button>
-      }
-    </div>
   }
 </article>

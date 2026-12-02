@@ -1,21 +1,54 @@
-.feed__links {
+// The tabs, then the Friends and What I share links as icons on the same line (on their own
+// line only when a phone is too narrow for both, about 320px).
+.feed__toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
+
+  app-segmented-control {
+    flex: 0 1 auto;
+    // As wide as its labels at least (the shared control may shrink to nothing), so the
+    // links wrap rather than squeeze them.
+    min-width: auto;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .feed__toolbar app-segmented-control {
+    flex-grow: 1;
+  }
+}
+
+.feed__links {
+  display: flex;
+  gap: var(--space-1);
   margin-left: auto;
 }
 
+.feed__link {
+  position: relative;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text);
+  --icon-size: 1.5rem;
+}
+
 .feed__badge {
+  position: absolute;
+  top: 0;
+  right: 0;
   display: inline-grid;
   place-items: center;
-  min-width: 1.5rem;
-  height: 1.5rem;
-  margin-left: var(--space-2);
+  min-width: 1.25rem;
+  height: 1.25rem;
   padding-inline: var(--space-1);
   border-radius: var(--radius-pill);
   background: var(--accent);
   color: var(--on-accent);
   font-size: var(--text-xs);
+  font-weight: 600;
+  line-height: 1;
 }
 
 .feed-invite,

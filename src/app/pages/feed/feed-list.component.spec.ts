@@ -79,7 +79,7 @@ describe('FeedListComponent', () => {
 
   it('a tap gives Like at once and keeps the API’s count; another takes it back', async () => {
     await render([recordPost()]);
-    const like = button('👍 Like')!;
+    const like = button('Like')!;
     expect(like.getAttribute('aria-pressed')).toBe('false');
 
     like.click();
@@ -100,7 +100,7 @@ describe('FeedListComponent', () => {
     expect(button('3 reactions: see who')).toBeDefined();
     expect(changes.at(-1)?.[0].reactions.total).toBe(3);
 
-    button('👍 Like')!.click();
+    button('Like')!.click();
     const del = http.expectOne('/api/feed/posts/post-record/reaction');
     expect(del.request.method).toBe('DELETE');
     del.flush(
@@ -116,10 +116,10 @@ describe('FeedListComponent', () => {
 
   it('one reaction change at a time per post: a second tap waits for the first (Codex review)', async () => {
     await render([recordPost()]);
-    button('👍 Like')!.click();
+    button('Like')!.click();
     await page.settle();
-    expect(button('👍 Like')!.disabled).toBe(true);
-    button('👍 Like')!.click();
+    expect(button('Like')!.disabled).toBe(true);
+    button('Like')!.click();
     const [put] = http.match('/api/feed/posts/post-record/reaction');
     expect(http.match('/api/feed/posts/post-record/reaction')).toEqual([]);
     put.flush(
@@ -131,7 +131,7 @@ describe('FeedListComponent', () => {
       }),
     );
     await page.settle();
-    expect(button('👍 Like')!.disabled).toBe(false);
+    expect(button('Like')!.disabled).toBe(false);
   });
 
   it('the picker gives another reaction; a refused one is set back and says so', async () => {
@@ -177,7 +177,14 @@ describe('FeedListComponent', () => {
   it('reports a post after confirming, and thanks', async () => {
     await render([recordPost()]);
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    // Report is in the post's "⋯" menu, which closes once an action is chosen.
+    expect(button('Report')).toBeUndefined();
+    button('More actions')!.click();
+    await page.settle();
+    expect(button('More actions')!.getAttribute('aria-expanded')).toBe('true');
     button('Report')!.click();
+    await page.settle();
+    expect(button('Report')).toBeUndefined();
     expect(confirm).toHaveBeenCalledWith('Report this post to the admins?');
     const post = http.expectOne('/api/feed/posts/post-record/report');
     expect(post.request.method).toBe('POST');
@@ -200,7 +207,7 @@ describe('FeedListComponent', () => {
       }),
     ]);
     expect(page.text()).toContain('2 reports waiting');
-    expect(button('👍 Like')).toBeUndefined();
+    expect(button('Like')).toBeUndefined();
     button('Dismiss reports')!.click();
     const dismiss = http.expectOne('/api/feed/reports/dismiss');
     expect(dismiss.request.body).toEqual({ postId: 'post-record' });
@@ -224,7 +231,8 @@ describe('FeedListComponent', () => {
     const link = page.query<HTMLAnchorElement>(
       '[data-testid="feed-comments-post-record"]',
     )!;
-    expect(link.textContent?.trim()).toBe('2 comments');
+    expect(link.getAttribute('aria-label')).toBe('2 comments');
+    expect(link.textContent?.trim()).toBe('2');
     expect(link.getAttribute('href')).toBe('/feed/posts/post-record');
     expect(page.text()).toContain('Boris Strong!');
   });

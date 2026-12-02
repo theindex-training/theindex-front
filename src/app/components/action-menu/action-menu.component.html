@@ -1,0 +1,32 @@
+<button
+  #trigger
+  class="icon-btn action-menu__trigger"
+  type="button"
+  [attr.aria-label]="label"
+  [attr.title]="label"
+  [attr.aria-expanded]="open"
+  [attr.aria-controls]="menuId"
+  [disabled]="disabled"
+  (click)="toggle()"
+>
+  <app-icon name="more" />
+</button>
+@if (open) {
+  <ul class="action-menu__list" [id]="menuId">
+    @for (item of items; track item.id) {
+      <li>
+        <button
+          class="action-menu__item"
+          type="button"
+          [class.action-menu__item--danger]="item.danger"
+          (click)="pick(item)"
+        >
+          @if (item.icon) {
+            <app-icon [name]="item.icon" />
+          }
+          {{ item.label }}
+        </button>
+      </li>
+    }
+  </ul>
+}

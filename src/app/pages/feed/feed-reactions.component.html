@@ -1,4 +1,41 @@
 <div class="reactions">
+  @if (canReact) {
+    <button
+      class="reactions__icon reactions__button"
+      type="button"
+      [attr.aria-label]="'feed.reactions.types.' + shown | transloco"
+      [attr.title]="'feed.reactions.types.' + shown | transloco"
+      [attr.aria-pressed]="!!summary.mine"
+      [disabled]="busy"
+      (click)="toggle()"
+      (pointerdown)="pressStart($event)"
+      (pointerup)="pressEnd()"
+      (pointerleave)="pressEnd()"
+      (pointercancel)="pressEnd()"
+      (contextmenu)="$event.preventDefault()"
+    >
+      @if (summary.mine; as mine) {
+        <span class="reactions__mine" aria-hidden="true">{{
+          emoji[mine]
+        }}</span>
+      } @else {
+        <app-icon name="thumbs-up" />
+      }
+    </button>
+    <button
+      class="reactions__icon"
+      type="button"
+      [attr.aria-label]="'feed.reactions.choose' | transloco"
+      [attr.title]="'feed.reactions.choose' | transloco"
+      [attr.aria-expanded]="open"
+      [attr.aria-controls]="'feed-picker-' + postId"
+      [disabled]="busy"
+      (click)="togglePicker()"
+    >
+      <app-icon name="smile-plus" />
+    </button>
+  }
+  <ng-content />
   @if (summary.total) {
     <button
       class="reactions__summary"
@@ -17,57 +54,27 @@
       <span class="num">{{ summary.total }}</span>
     </button>
   }
-  @if (canReact) {
-    <div class="reactions__actions">
-      <button
-        class="btn btn--ghost reactions__button"
-        type="button"
-        [attr.aria-pressed]="!!summary.mine"
-        [disabled]="busy"
-        (click)="toggle()"
-        (pointerdown)="pressStart($event)"
-        (pointerup)="pressEnd()"
-        (pointerleave)="pressEnd()"
-        (pointercancel)="pressEnd()"
-        (contextmenu)="$event.preventDefault()"
-      >
-        <span aria-hidden="true">{{ emoji[shown] }}</span>
-        {{ 'feed.reactions.types.' + shown | transloco }}
-      </button>
-      <button
-        class="icon-btn"
-        type="button"
-        [attr.aria-label]="'feed.reactions.choose' | transloco"
-        [attr.aria-expanded]="open"
-        [attr.aria-controls]="'feed-picker-' + postId"
-        [disabled]="busy"
-        (click)="togglePicker()"
-      >
-        <app-icon name="smile" />
-      </button>
+  @if (canReact && open) {
+    <div
+      class="reactions__picker"
+      role="group"
+      [id]="'feed-picker-' + postId"
+      [attr.aria-label]="'feed.reactions.picker' | transloco"
+      (keydown.escape)="close()"
+    >
+      @for (type of types; track type) {
+        <button
+          class="reactions__pick"
+          type="button"
+          [class.is-mine]="summary.mine === type"
+          [attr.aria-pressed]="summary.mine === type"
+          [attr.aria-label]="'feed.reactions.types.' + type | transloco"
+          [attr.title]="'feed.reactions.types.' + type | transloco"
+          (click)="pick(type)"
+        >
+          <span aria-hidden="true">{{ emoji[type] }}</span>
+        </button>
+      }
     </div>
-    @if (open) {
-      <div
-        class="reactions__picker"
-        role="group"
-        [id]="'feed-picker-' + postId"
-        [attr.aria-label]="'feed.reactions.picker' | transloco"
-        (keydown.escape)="close()"
-      >
-        @for (type of types; track type) {
-          <button
-            class="reactions__pick"
-            type="button"
-            [class.is-mine]="summary.mine === type"
-            [attr.aria-pressed]="summary.mine === type"
-            [attr.aria-label]="'feed.reactions.types.' + type | transloco"
-            [attr.title]="'feed.reactions.types.' + type | transloco"
-            (click)="pick(type)"
-          >
-            <span aria-hidden="true">{{ emoji[type] }}</span>
-          </button>
-        }
-      </div>
-    }
   }
 </div>

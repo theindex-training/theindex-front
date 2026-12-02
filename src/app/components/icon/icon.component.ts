@@ -46,6 +46,7 @@ export type IconName =
   | 'snowflake'
   | 'lock'
   | 'smile'
+  | 'smile-plus'
   | 'lightbulb'
   | 'star'
   | 'info'
@@ -54,7 +55,10 @@ export type IconName =
   | 'award'
   | 'flame'
   | 'calendar-check'
-  | 'feed';
+  | 'feed'
+  | 'thumbs-up'
+  | 'message-circle'
+  | 'flag';
 
 /**
  * Inline stroke icons in the Lucide style (24px grid, 2px round strokes, currentColor).

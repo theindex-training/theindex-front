@@ -2983,7 +2983,8 @@
         "logged": "{name} записа резултат на {benchmark}",
         "previous": "Предишен рекорд: {score}"
       },
-      "openMember": "Отворете страницата на {name}"
+      "openMember": "Отворете страницата на {name}",
+      "menu": "Още действия"
     },
     "actions": {
       "hide": "Премахни от общността",
