@@ -1,8 +1,8 @@
 .feed-invite-dialog {
   width: calc(100% - 2 * var(--space-4));
-  max-width: 32rem;
+  max-width: 46rem;
   max-height: calc(100dvh - 2 * var(--space-4));
-  padding: var(--space-6);
+  padding: var(--space-4);
   overflow-y: auto;
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-xl);
@@ -13,7 +13,15 @@
 
 .feed-invite-dialog[open] {
   display: grid;
+  // A long label (Bulgarian at 320px) wraps instead of widening the column.
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .feed-invite-dialog {
+    padding: var(--space-6);
+  }
 }
 
 .feed-invite-dialog::backdrop {
@@ -26,6 +34,7 @@
   justify-content: space-between;
   gap: var(--space-2);
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+  min-width: 0;
 }
 
 .feed-invite-dialog__title {
@@ -47,4 +56,8 @@
 .feed-invite-dialog .notice,
 .feed-invite-dialog .form-actions {
   margin: 0;
+}
+
+.feed-invite-dialog .btn {
+  white-space: normal;
 }
