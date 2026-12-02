@@ -4,7 +4,7 @@ import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
 /**
- * J23: a trainee opens Exercises from the navigation (after Schedule and the Feed), finds a movement by
+ * J23: a trainee opens Exercises from the navigation (the last item), finds a movement by
  * one of its other names and opens it: its other names, the video played in the page and the
  * description. On phones Exercises is in the Account sheet (the Feed has its tab).
  */
@@ -42,10 +42,10 @@ test.describe('J23 exercise library', () => {
 
       await page.goto('/home');
       const links = mainNav(page).getByRole('link');
-      await expect(links.nth(1)).toHaveAccessibleName(t('nav.schedule'));
-      await expect(links.nth(2)).toHaveAccessibleName(t('nav.feed'));
-      await expect(links.nth(3)).toHaveAccessibleName(t('nav.exercises'));
-      await links.nth(3).click();
+      await expect(links.nth(1)).toHaveAccessibleName(t('nav.feed'));
+      await expect(links.nth(2)).toHaveAccessibleName(t('nav.schedule'));
+      await expect(links.nth(6)).toHaveAccessibleName(t('nav.exercises'));
+      await links.nth(6).click();
 
       await expect(page).toHaveURL(/\/exercises$/);
       await expect
@@ -97,11 +97,9 @@ test.describe('J23 exercise library', () => {
   );
 
   test(
-    'on a phone, the Feed is a tab and Exercises, Stats and Badges are in the Account sheet',
+    'on a phone, Home, Feed, Schedule and Badges are tabs and Records, Stats and Exercises are in the Account sheet',
     { tag: '@mobile' },
     async ({ page, api, signInAs }) => {
-      // After badges start (Jan 1, 2027), when Badges is in the sheet.
-      await page.clock.setFixedTime('2027-01-12T12:00:00+02:00');
       await signInAs('TRAINEE', { traineeProfileId: 'trainee-1' });
       mockTraineeHome(api);
       api.on('GET', '/api/exercises', { body: [RUN, THRUSTER] });
@@ -109,7 +107,12 @@ test.describe('J23 exercise library', () => {
       await page.goto('/home');
       const tabs = mainNav(page).getByRole('link');
       await expect(tabs).toHaveCount(4);
-      await expect(tabs.nth(2)).toHaveAccessibleName(t('nav.feed'));
+      await expect(tabs).toHaveText([
+        t('nav.home'),
+        t('nav.feed'),
+        t('nav.schedule'),
+        t('nav.badges'),
+      ]);
       await expect(
         mainNav(page).getByRole('link', { name: t('nav.stats') }),
       ).toHaveCount(0);
@@ -122,7 +125,7 @@ test.describe('J23 exercise library', () => {
           .getByRole('dialog', { name: t('nav.account') })
           .getByRole('navigation', { name: t('nav.morePages') })
           .getByRole('link'),
-      ).toHaveText([t('nav.exercises'), t('nav.stats'), t('nav.badges')]);
+      ).toHaveText([t('nav.records'), t('nav.stats'), t('nav.exercises')]);
 
       await page
         .getByRole('dialog', { name: t('nav.account') })

@@ -4,7 +4,7 @@ import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
 /**
- * J21: a trainee opens Records from the tab bar, sees Fran with its Rx and scaled leaderboards,
+ * J21: a trainee opens Records from the navigation, sees Fran with its Rx and scaled leaderboards,
  * opens it, reads what it is, logs a scaled time with a note and finds it on the scaled board
  * and in their own results. Heavy lifts are the other tab, with one list each. From the Mine
  * tab they edit a result (and land back on the tab) and delete another.
@@ -129,10 +129,19 @@ test.describe('J21 records', () => {
       api.on('GET', '/api/benchmark-results/mine', { body: [] });
 
       await page.goto('/home');
-      await page
-        .getByRole('navigation', { name: t('nav.mainLabel') })
-        .getByRole('link', { name: t('nav.records') })
-        .click();
+      const mainNav = page.getByRole('navigation', {
+        name: t('nav.mainLabel'),
+      });
+      // On a phone Records is in the Account sheet (the tab bar has Home, Feed, Schedule, Badges).
+      if ((page.viewportSize()?.width ?? 1280) < 1024) {
+        await mainNav.getByRole('button', { name: t('nav.account') }).click();
+        await page
+          .getByRole('dialog', { name: t('nav.account') })
+          .getByRole('link', { name: t('nav.records') })
+          .click();
+      } else {
+        await mainNav.getByRole('link', { name: t('nav.records') }).click();
+      }
       await expect(page).toHaveURL(/\/records$/);
 
       const card = page.getByTestId('benchmark-card-fran');

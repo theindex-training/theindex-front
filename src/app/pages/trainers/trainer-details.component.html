@@ -13,47 +13,57 @@
     </p>
   } @else if (trainer) {
     <div class="panel">
-      <dl class="detail-list">
-        <div>
-          <dt>{{ 'trainers.fields.name' | transloco }}</dt>
-          <dd>{{ trainer.name }}</dd>
-        </div>
-        <div>
-          <dt>{{ 'trainers.fields.nickname' | transloco }}</dt>
-          <dd>{{ formatNickname() }}</dd>
-        </div>
-        @if (trainer.phone) {
+      <div class="profile">
+        <app-avatar
+          class="profile__avatar"
+          [name]="trainer.name"
+          [photoUrl]="trainer.photoUrl"
+          [muted]="!trainer.isActive"
+        />
+        <dl class="detail-list profile__details">
           <div>
-            <dt>{{ 'contact.phone' | transloco }}</dt>
-            <dd class="num">{{ trainer.phone }}</dd>
+            <dt>{{ 'trainers.fields.name' | transloco }}</dt>
+            <dd>{{ trainer.name }}</dd>
           </div>
-        }
-        <app-social-links [profile]="trainer" />
-        <div>
-          <dt>{{ 'trainers.fields.account' | transloco }}</dt>
-          <dd>
-            @if (hasLinkedAccount()) {
-              <span class="linked-mark">{{ 'common.linked' | transloco }}</span>
-            } @else {
-              <span class="text-muted">{{
-                'common.notLinked' | transloco
-              }}</span>
-            }
-          </dd>
-        </div>
-        <div>
-          <dt>{{ 'common.status' | transloco }}</dt>
-          <dd>
-            <app-status-dot [tone]="trainer.isActive ? 'success' : 'neutral'">
-              {{
-                trainer.isActive
-                  ? ('trainers.status.active' | transloco)
-                  : ('trainers.status.inactive' | transloco)
-              }}
-            </app-status-dot>
-          </dd>
-        </div>
-      </dl>
+          <div>
+            <dt>{{ 'trainers.fields.nickname' | transloco }}</dt>
+            <dd>{{ formatNickname() }}</dd>
+          </div>
+          @if (trainer.phone) {
+            <div>
+              <dt>{{ 'contact.phone' | transloco }}</dt>
+              <dd class="num">{{ trainer.phone }}</dd>
+            </div>
+          }
+          <app-social-links [profile]="trainer" />
+          <div>
+            <dt>{{ 'trainers.fields.account' | transloco }}</dt>
+            <dd>
+              @if (hasLinkedAccount()) {
+                <span class="linked-mark">{{
+                  'common.linked' | transloco
+                }}</span>
+              } @else {
+                <span class="text-muted">{{
+                  'common.notLinked' | transloco
+                }}</span>
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ 'common.status' | transloco }}</dt>
+            <dd>
+              <app-status-dot [tone]="trainer.isActive ? 'success' : 'neutral'">
+                {{
+                  trainer.isActive
+                    ? ('trainers.status.active' | transloco)
+                    : ('trainers.status.inactive' | transloco)
+                }}
+              </app-status-dot>
+            </dd>
+          </div>
+        </dl>
+      </div>
 
       @if (account) {
         <section class="panel-section" aria-labelledby="trainer-account-title">

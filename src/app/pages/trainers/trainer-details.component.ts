@@ -17,6 +17,7 @@ import {
 } from '../../services/trainers.service';
 
 import { displayValue } from '../../utils/display.util';
+import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -29,6 +30,7 @@ import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
   standalone: true,
   imports: [
     SocialLinksComponent,
+    AvatarComponent,
     EnumLabelPipe,
     UiMessagePipe,
     TranslocoPipe,
@@ -39,6 +41,7 @@ import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trainer-details.component.html',
+  styleUrl: './trainer-details.component.scss',
 })
 export class TrainerDetailsComponent implements OnInit {
   trainer: TrainerProfile | null = null;
