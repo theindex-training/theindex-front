@@ -87,6 +87,57 @@ describe('StatsComponent', () => {
     expect(bg.stats).toBeDefined();
   });
 
+  it('shows only the first 10 of each list, with the partners as avatars', async () => {
+    const many = <T>(make: (n: number) => T): T[] =>
+      Array.from({ length: 12 }, (_, n) => make(n + 1));
+    http.expectOne('/api/trainees/me/training-insights').flush({
+      ...INSIGHTS,
+      topTrainingPartners: many((n) => ({
+        traineeId: `t${n}`,
+        traineeName: `Partner ${n}`,
+        trainingsTogether: 30 - n,
+        photoUrl: n === 1 ? '/photos/p1.jpg' : null,
+      })),
+      topTrainers: many((n) => ({
+        trainerId: `tr${n}`,
+        trainerName: `Trainer ${n}`,
+        trainingsCount: 30 - n,
+      })),
+      topGyms: many((n) => ({
+        gymId: `g${n}`,
+        gymName: `Gym ${n}`,
+        trainingsCount: 30 - n,
+      })),
+      topTimeSlots: many((n) => ({
+        timeSlot: `${n + 6}:00`,
+        trainingsCount: 30 - n,
+      })),
+      topWeekdays: many((n) => ({
+        weekday: `Day ${n}`,
+        weekdayNumber: 0,
+        trainingsCount: 30 - n,
+      })),
+    });
+    await page.settle();
+
+    expect(component.partners.length).toBe(10);
+    expect(component.weekdays.length).toBe(10);
+    expect(component.timeSlots.length).toBe(10);
+    expect(component.trainers.length).toBe(10);
+    expect(component.gyms.length).toBe(10);
+    expect(page.text()).toContain('Partner 10');
+    expect(page.text()).not.toContain('Partner 11');
+    expect(page.text()).not.toContain('Gym 11');
+
+    const root = page.root();
+    const avatars = root.querySelectorAll('app-avatar');
+    expect(avatars.length).toBe(10);
+    expect(avatars[0].querySelector('img')?.getAttribute('src')).toBe(
+      '/photos/p1.jpg',
+    );
+    expect(avatars[1].textContent?.trim()).toBe('P2');
+  });
+
   it('shows empty lists before anything is loaded', () => {
     expect(component.partners).toEqual([]);
     expect(component.weekdays).toEqual([]);

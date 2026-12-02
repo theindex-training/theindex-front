@@ -15,6 +15,9 @@
       @for (item of items; track $index) {
         <li class="ranked__item">
           <span class="ranked__rank" aria-hidden="true">{{ $index + 1 }}</span>
+          @if (showAvatar) {
+            <app-avatar [name]="item.label" [photoUrl]="item.photoUrl" />
+          }
           <span class="ranked__body">
             <span class="ranked__row">
               <span class="ranked__label">{{ item.label }}</span>

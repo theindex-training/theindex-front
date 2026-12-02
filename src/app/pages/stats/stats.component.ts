@@ -21,6 +21,9 @@ import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import { apiErrorMessage, UiMessage } from '../../i18n/ui-message';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
 
+/** Each list shows its first ten entries. */
+const TOP_COUNT = 10;
+
 @Component({
   selector: 'app-stats',
   standalone: true,
@@ -52,38 +55,47 @@ export class StatsComponent implements OnInit {
   }
 
   get partners(): RankedItem[] {
-    return (this.insights?.topTrainingPartners ?? []).map((item) => ({
-      label: item.traineeName,
-      value: item.trainingsTogether,
-    }));
+    return (this.insights?.topTrainingPartners ?? [])
+      .slice(0, TOP_COUNT)
+      .map((item) => ({
+        label: item.traineeName,
+        value: item.trainingsTogether,
+        photoUrl: item.photoUrl,
+      }));
   }
 
   get weekdays(): RankedItem[] {
-    return (this.insights?.topWeekdays ?? []).map((item) => ({
-      // The API sends an English day name plus the ISO number (1 = Monday); localize from the number.
-      label: item.weekdayNumber
-        ? this.format.weekday(item.weekdayNumber)
-        : item.weekday,
-      value: item.trainingsCount,
-    }));
+    return (this.insights?.topWeekdays ?? [])
+      .slice(0, TOP_COUNT)
+      .map((item) => ({
+        // The API sends an English day name plus the ISO number (1 = Monday); localize from the number.
+        label: item.weekdayNumber
+          ? this.format.weekday(item.weekdayNumber)
+          : item.weekday,
+        value: item.trainingsCount,
+      }));
   }
 
   get timeSlots(): RankedItem[] {
-    return (this.insights?.topTimeSlots ?? []).map((item) => ({
-      label: item.timeSlot,
-      value: item.trainingsCount,
-    }));
+    return (this.insights?.topTimeSlots ?? [])
+      .slice(0, TOP_COUNT)
+      .map((item) => ({
+        label: item.timeSlot,
+        value: item.trainingsCount,
+      }));
   }
 
   get trainers(): RankedItem[] {
-    return (this.insights?.topTrainers ?? []).map((item) => ({
-      label: item.trainerName,
-      value: item.trainingsCount,
-    }));
+    return (this.insights?.topTrainers ?? [])
+      .slice(0, TOP_COUNT)
+      .map((item) => ({
+        label: item.trainerName,
+        value: item.trainingsCount,
+      }));
   }
 
   get gyms(): RankedItem[] {
-    return (this.insights?.topGyms ?? []).map((item) => ({
+    return (this.insights?.topGyms ?? []).slice(0, TOP_COUNT).map((item) => ({
       label: item.gymName,
       value: item.trainingsCount,
     }));

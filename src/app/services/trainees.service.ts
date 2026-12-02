@@ -65,6 +65,7 @@ export interface TraineeTrainingInsights {
     traineeId: string;
     traineeName: string;
     trainingsTogether: number;
+    photoUrl?: string | null;
   }[];
   topTrainers: {
     trainerId: string;

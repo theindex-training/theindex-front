@@ -40,6 +40,12 @@
   font-weight: 700;
 }
 
+app-avatar {
+  --avatar-size: 2.25rem;
+  --avatar-radius: var(--radius-sm);
+  --avatar-font-size: var(--text-sm);
+}
+
 .ranked__item:first-child .ranked__rank {
   background: var(--accent);
   color: var(--on-accent);

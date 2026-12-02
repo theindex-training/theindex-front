@@ -365,6 +365,7 @@ One table-driven spec per page type (`crud-details.spec.ts`, `crud-forms.spec.ts
 **`pages/stats/stats.component.ts`**
 - [x] `GET /api/trainees/me/training-insights` maps into the five ranked lists.
 - [x] A weekday label comes from `weekdayNumber` in the active language (7 → Sunday / Неделя). Number 0 or missing → the API's `weekday` string.
+- [x] Each ranked list shows only its first 10 entries; the training partners show an avatar (photo, else initials) between the rank and the name (`app-ranked-list` `showAvatar`).
 - [x] Error → API message or fallback.
 
 ### 9. Navigation shell (P1)

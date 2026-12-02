@@ -52,4 +52,29 @@ describe('RankedListComponent', () => {
     );
     expect(fixture.componentInstance.barWidth(0)).toBe(0);
   });
+
+  it('shows an avatar between the rank and the name only when asked to', async () => {
+    const fixture = TestBed.createComponent(RankedListComponent);
+    const root = fixture.nativeElement as HTMLElement;
+    fixture.componentRef.setInput('title', 'Top partners');
+    fixture.componentRef.setInput('items', [
+      { label: 'Georgi Petrov', value: 5, photoUrl: '/photos/g.jpg' },
+      { label: 'Maria Ivanova', value: 3 },
+    ]);
+    await fixture.whenStable();
+    expect(root.querySelectorAll('app-avatar').length).toBe(0);
+
+    fixture.componentRef.setInput('showAvatar', true);
+    await fixture.whenStable();
+
+    const rows = root.querySelectorAll('li');
+    expect(root.querySelectorAll('app-avatar').length).toBe(2);
+    const first = rows[0];
+    expect(first.querySelector('app-avatar img')?.getAttribute('src')).toBe(
+      '/photos/g.jpg',
+    );
+    expect(rows[1].querySelector('app-avatar')?.textContent?.trim()).toBe('MI');
+    const order = Array.from(first.children).map((el) => el.tagName);
+    expect(order).toEqual(['SPAN', 'APP-AVATAR', 'SPAN']);
+  });
 });
