@@ -10,9 +10,9 @@ import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
 /**
- * J31: the members' feed. A trainee opens it from the navigation, is invited to share and shares
- * everything, sees the class they trained in with "You", takes themselves off its card and finds
- * their own posts on Mine. An admin without a profile reads it and removes a post for everyone.
+ * J31: the members' feed. A trainee opening the app is asked in a popup what to share and shares
+ * everything, opens the feed from the navigation, sees the class they trained in with "You",
+ * takes themselves off its card and finds their own posts on Mine. An admin without a profile reads it and removes a post for everyone.
  */
 test.describe('J31 feed', () => {
   /** Tuesday 1 Dec 2026, 20:00 in Sofia: the 18:30 class is over. */
@@ -25,33 +25,34 @@ test.describe('J31 feed', () => {
       await page.clock.setFixedTime(NOW);
       await signInAs('TRAINEE');
       mockTraineeHome(api);
-      api.on('GET', '/api/feed/settings', { body: feedSettings() });
-      api.on('PUT', '/api/feed/settings', (request) => ({
-        body: feedSettings({
+      let mine = feedSettings();
+      api.on('GET', '/api/feed/settings', () => ({ body: mine }));
+      api.on('PUT', '/api/feed/settings', (request) => {
+        mine = feedSettings({
           ...(request.body as object),
           decidedAt: '2026-12-01T18:00:00.000Z',
-        }),
-      }));
+        });
+        return { body: mine };
+      });
       api.on('GET', '/api/feed', {
         body: { posts: [feedTrainingPost()], nextCursor: null },
       });
       api.on('GET', '/api/feed/new-count', { body: { count: 0 } });
 
+      // Opening the app asks what to share, in a popup.
       await page.goto('/home');
-      await page
-        .getByRole('navigation', { name: t('nav.mainLabel') })
-        .getByRole('link', { name: t('nav.feed') })
-        .click();
-      await expect(page).toHaveURL(/\/feed$/);
-      await expect(
-        page.getByRole('heading', { level: 1, name: t('feed.title') }),
-      ).toBeVisible();
+      const invite = page.getByRole('dialog', {
+        name: t('feed.invite.title'),
+      });
+      await expect(invite).toBeVisible();
+      // Closed without an answer, nothing is saved and it asks again next time.
+      await page.keyboard.press('Escape');
+      await expect(invite).toBeHidden();
+      await page.reload();
+      await expect(invite).toBeVisible();
+      expect(api.calls('PUT', '/api/feed/settings')).toHaveLength(0);
 
-      // The invitation: "Share my activity" turns on every switch.
-      const invite = page.getByTestId('feed-invite');
-      await expect(
-        invite.getByRole('heading', { name: t('feed.invite.title') }),
-      ).toBeVisible();
+      // "Share my activity" turns on every switch.
       await invite
         .getByRole('button', { name: t('feed.invite.shareAll') })
         .click();
@@ -63,8 +64,16 @@ test.describe('J31 feed', () => {
           records: 'EVERYONE',
           joined: 'EVERYONE',
         });
-      await expect(invite).toHaveCount(0);
-      await expect.poll(() => api.calls('GET', '/api/feed').length).toBe(2);
+      await expect(invite).toBeHidden();
+
+      await page
+        .getByRole('navigation', { name: t('nav.mainLabel') })
+        .getByRole('link', { name: t('nav.feed') })
+        .click();
+      await expect(page).toHaveURL(/\/feed$/);
+      await expect(
+        page.getByRole('heading', { level: 1, name: t('feed.title') }),
+      ).toBeVisible();
 
       // The class: its coach, gym and workout, and the viewer as "You".
       const card = page.getByTestId('feed-post-post-class');
@@ -176,7 +185,7 @@ test.describe('J31 feed', () => {
         }),
       ).toBeVisible();
       // Not a member: no invitation, no tabs.
-      await expect(page.getByTestId('feed-invite')).toHaveCount(0);
+      await expect(page.getByTestId('feed-invite')).toBeHidden();
       await expect(
         page.getByRole('group', { name: t('feed.tabs.label') }),
       ).toHaveCount(0);

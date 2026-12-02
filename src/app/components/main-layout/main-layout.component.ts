@@ -13,6 +13,7 @@ import { filter, map } from 'rxjs';
 import { AuthService } from '../../services/auth.service';
 import { HolidayLightsComponent } from '../../holidays/holiday-lights.component';
 import { SurvachkaDialogComponent } from '../../holidays/survachka-dialog.component';
+import { FeedInviteDialogComponent } from '../../pages/feed/feed-invite-dialog.component';
 import { BrandComponent } from '../brand/brand.component';
 import { NavSheetComponent } from '../nav-sheet/nav-sheet.component';
 import { NotificationBellComponent } from '../notifications/notification-bell.component';
@@ -34,6 +35,7 @@ const DESKTOP_QUERY = '(min-width: 1024px)';
     BrandComponent,
     HolidayLightsComponent,
     SurvachkaDialogComponent,
+    FeedInviteDialogComponent,
     SidebarComponent,
     TabBarComponent,
     NavSheetComponent,

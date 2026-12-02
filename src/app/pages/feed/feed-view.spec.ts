@@ -5,7 +5,7 @@ import {
   FeedTexts,
   badgeTitle,
   commentValid,
-  inviteState,
+  needsSharingChoice,
   participantNames,
   postTitle,
   previousBestText,
@@ -45,30 +45,29 @@ const texts: FeedTexts = {
     value.toLocaleString('en-GB', { month: 'long', year: 'numeric' }),
 };
 
-describe('inviteState', () => {
-  const now = new Date('2026-12-20T10:00:00Z');
-
-  it('invites a member who shares nothing and has not answered', () => {
-    expect(inviteState(settings(), now)).toBe('full');
+describe('needsSharingChoice', () => {
+  it('asks a member who shares nothing and has not answered', () => {
+    expect(needsSharingChoice(settings())).toBe(true);
   });
 
-  it('is quiet for two weeks after "Not now", then reminds', () => {
+  it('never again once they answered, "Not now" included', () => {
     expect(
-      inviteState(settings({ decidedAt: '2026-12-10T10:00:00Z' }), now),
-    ).toBeNull();
+      needsSharingChoice(settings({ decidedAt: '2026-12-10T10:00:00Z' })),
+    ).toBe(false);
+    // Long after "Not now" too: there is no reminder any more.
     expect(
-      inviteState(settings({ decidedAt: '2026-12-06T10:00:00Z' }), now),
-    ).toBe('reminder');
+      needsSharingChoice(settings({ decidedAt: '2025-01-01T10:00:00Z' })),
+    ).toBe(false);
   });
 
   it('never for someone who shares, or who is not a member', () => {
-    expect(inviteState(settings({ records: 'EVERYONE' }), now)).toBeNull();
+    expect(needsSharingChoice(settings({ records: 'EVERYONE' }))).toBe(false);
     // Sharing with friends only is sharing too.
-    expect(inviteState(settings({ joined: 'FRIENDS' }), now)).toBeNull();
+    expect(needsSharingChoice(settings({ joined: 'FRIENDS' }))).toBe(false);
     expect(
-      inviteState(settings({ member: false, applicable: [] }), now),
-    ).toBeNull();
-    expect(inviteState(null, now)).toBeNull();
+      needsSharingChoice(settings({ member: false, applicable: [] })),
+    ).toBe(false);
+    expect(needsSharingChoice(null)).toBe(false);
   });
 
   it('a switch that does not apply (a trainer’s trainings) is no sharing', () => {
@@ -76,7 +75,7 @@ describe('inviteState', () => {
       applicable: ['records', 'joined'],
       trainings: 'EVERYONE',
     });
-    expect(inviteState(coach, now)).toBe('full');
+    expect(needsSharingChoice(coach)).toBe(true);
   });
 });
 

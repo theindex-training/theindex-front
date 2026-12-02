@@ -31,7 +31,7 @@ import {
 } from '../../services/feed.service';
 import { FriendsService } from '../../services/friends.service';
 import { FeedListComponent } from './feed-list.component';
-import { inviteState, shareAllChange } from './feed-view';
+import { sharesAnything } from './feed-view';
 
 /** Posts per request; the next ones load as the end of the list comes into view. */
 export const FEED_PAGE_SIZE = 20;
@@ -42,10 +42,9 @@ export const NEW_POSTS_POLL_MS = 60_000;
  * The members' feed (`/feed`, every role): what the community trains and achieves, newest first,
  * on the Everyone tab, what of it is about their friends on Friends (`?tab=friends`), and the
  * member's own posts and classes on Mine (`?tab=mine`). Members get a link to their friends, with
- * how many requests wait for an answer. Members who
- * share nothing get an invitation to share at the top ("Share my activity" turns every switch on);
- * "Not now" brings a slim reminder back after two weeks. The list grows as its end comes into
- * view (an IntersectionObserver), with "Show more" for keyboards and browsers without one; a pill
+ * how many requests wait for an answer. (Members who haven't chosen what to share are asked by
+ * the shell's popup, `app-feed-invite-dialog`; a choice saved there reloads the list.) The list
+ * grows as its end comes into view (an IntersectionObserver), with "Show more" for keyboards and browsers without one; a pill
  * says when new posts came in.
  */
 @Component({
@@ -82,12 +81,10 @@ export class FeedComponent implements OnInit {
   loading = true;
   loadingMore = false;
   errorMessage: UiMessage | null = null;
-  /** A failed "Show more" or invitation answer: the list stays. */
+  /** A failed "Show more": the list stays. */
   actionError: UiMessage | null = null;
 
   settings: FeedSettings | null = null;
-  invite: 'full' | 'reminder' | null = null;
-  savingInvite = false;
   newCount = 0;
   /** Friend requests waiting for the member's answer (the Friends link's badge). */
   incomingRequests = 0;
@@ -120,9 +117,17 @@ export class FeedComponent implements OnInit {
   ngOnInit(): void {
     this.feed.settings().subscribe({
       next: (settings) => this.useSettings(settings),
-      // Without settings the feed still reads; there is just no invitation.
+      // Without settings the feed still reads, as for someone who isn't a member.
       error: () => undefined,
     });
+    // A choice saved in the sharing popup while the feed is open.
+    this.feed.settingsSaved
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((settings) => {
+        this.useSettings(settings);
+        // Their own name now shows on the cards of the classes they trained in.
+        if (sharesAnything(settings)) this.load();
+      });
     // The page is reused when only `?tab=` changes.
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -222,37 +227,6 @@ export class FeedComponent implements OnInit {
     window.scrollTo({ top: 0 });
   }
 
-  shareAll(): void {
-    if (!this.settings) return;
-    this.saveInvite(shareAllChange(this.settings), true);
-  }
-
-  notNow(): void {
-    this.saveInvite({}, false);
-  }
-
-  private saveInvite(
-    change: Parameters<FeedService['updateSettings']>[0],
-    reload: boolean,
-  ): void {
-    this.savingInvite = true;
-    this.actionError = null;
-    this.cdr.detectChanges();
-    this.feed.updateSettings(change).subscribe({
-      next: (settings) => {
-        this.savingInvite = false;
-        this.useSettings(settings);
-        // Their own name now shows on the cards of the classes they trained in.
-        if (reload) this.load();
-      },
-      error: (error: unknown) => {
-        this.savingInvite = false;
-        this.actionError = apiErrorMessage(error, 'feed.invite.error');
-        this.cdr.detectChanges();
-      },
-    });
-  }
-
   private loadIncoming(): void {
     this.friends.incomingCount().subscribe({
       next: ({ incoming }) => {
@@ -267,7 +241,6 @@ export class FeedComponent implements OnInit {
   private useSettings(settings: FeedSettings): void {
     if (settings.member && !this.settings?.member) this.loadIncoming();
     this.settings = settings;
-    this.invite = inviteState(settings, new Date());
     this.cdr.detectChanges();
   }
 }
