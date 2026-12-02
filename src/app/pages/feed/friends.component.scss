@@ -1,0 +1,30 @@
+// A person's row: the avatar beside the name; the actions wrap under it on narrow screens.
+.record {
+  flex-wrap: wrap;
+}
+
+.friends__person {
+  flex: 1 1 12rem;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  --avatar-size: 2.75rem;
+}
+
+// The actions may take the row's whole width on phones, and wrap inside it.
+.record__aside {
+  flex-shrink: 1;
+  max-width: 100%;
+}
+
+.friends__actions {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+h2 {
+  margin: 0;
+  font-size: var(--text-xl);
+}

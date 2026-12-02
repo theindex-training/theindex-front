@@ -400,14 +400,14 @@ export const feedJoinedPost = (over: object = {}) => ({
   ...over,
 });
 
-/** `GET /api/feed/settings`: a member who hasn't answered the invitation, sharing nothing. */
+/** `GET /api/feed/settings`: a member who hasn't answered the invitation, sharing with nobody. */
 export const feedSettings = (over: object = {}) => ({
   member: true,
   applicable: ['trainings', 'badges', 'records', 'joined'],
-  trainings: false,
-  badges: false,
-  records: false,
-  joined: false,
+  trainings: 'NOBODY',
+  badges: 'NOBODY',
+  records: 'NOBODY',
+  joined: 'NOBODY',
   decidedAt: null,
   ...over,
 });

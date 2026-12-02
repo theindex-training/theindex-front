@@ -10,9 +10,20 @@ import {
 } from './badges.service';
 import { BenchmarkKind, BenchmarkScoreType, Score } from './benchmarks.service';
 
-export type FeedTab = 'everyone' | 'mine';
+export type FeedTab = 'everyone' | 'friends' | 'mine';
 export type FeedPostType = 'TRAINING' | 'JOINED' | 'BADGES' | 'RECORD';
 export type FeedSettingKey = 'trainings' | 'badges' | 'records' | 'joined';
+
+/** Who a member shares a kind of post with (theindex-api `FeedAudience`); opt-in: `NOBODY` first. */
+export const FEED_AUDIENCES = ['NOBODY', 'FRIENDS', 'EVERYONE'] as const;
+export type FeedAudience = (typeof FEED_AUDIENCES)[number];
+
+/**
+ * How the viewer stands with another member (theindex-api `FriendRelation`). A request the other
+ * declined still reads `REQUEST_SENT`: nobody is told of a decline.
+ */
+export type FriendRelation =
+  'SELF' | 'FRIENDS' | 'REQUEST_SENT' | 'REQUEST_RECEIVED' | 'BLOCKED' | 'NONE';
 
 /** The reactions, in the picker's order (theindex-api `REACTION_TYPES`). */
 export const REACTION_TYPES = [
@@ -58,6 +69,8 @@ export interface FeedComment {
   editedAt: string | null;
   deleted: boolean;
   removed: boolean;
+  /** From a member the viewer has a block with: a placeholder, kept for its replies. */
+  unavailable: boolean;
   /** Admins: reports waiting on it; null for everyone else. */
   reportCount: number | null;
   can: { edit: boolean; delete: boolean; remove: boolean; report: boolean };
@@ -77,8 +90,12 @@ export interface MemberPage {
   member: FeedMember;
   isMe: boolean;
   memberSince: string;
-  shares: Partial<Record<FeedSettingKey, boolean>>;
-  /** Null unless they share it (everything on one's own page). */
+  /** Who they share each kind with (the switches that apply to them). */
+  shares: Partial<Record<FeedSettingKey, FeedAudience>>;
+  relation: FriendRelation;
+  /** Since when the viewer and they are friends; null otherwise. */
+  friendsSince: string | null;
+  /** Null unless they share it with the viewer (everything on one's own page). */
   trainings: number | null;
   badges: number | null;
   personalBests: MemberPersonalBest[] | null;
@@ -180,15 +197,15 @@ export interface FeedSettings {
   member: boolean;
   /** The switches that apply (trainers: records and joined). */
   applicable: FeedSettingKey[];
-  trainings: boolean;
-  badges: boolean;
-  records: boolean;
-  joined: boolean;
+  trainings: FeedAudience;
+  badges: FeedAudience;
+  records: FeedAudience;
+  joined: FeedAudience;
   /** When they last answered the invitation; null: not yet. */
   decidedAt: string | null;
 }
 
-export type FeedSettingsChange = Partial<Record<FeedSettingKey, boolean>>;
+export type FeedSettingsChange = Partial<Record<FeedSettingKey, FeedAudience>>;
 
 /** The members' feed (theindex-api `feed`), always as the signed-in account sees it. */
 @Injectable({ providedIn: 'root' })
@@ -304,10 +321,16 @@ export class FeedService {
     );
   }
 
-  /** Posts newer than the one at `after` (its `cursor`). */
-  newCount(after: string): Observable<{ count: number }> {
+  /** Posts of a tab newer than the one at `after` (its `cursor`). */
+  newCount(
+    after: string,
+    tab: 'everyone' | 'friends' = 'everyone',
+  ): Observable<{ count: number }> {
     return this.http.get<{ count: number }>(`${this.baseUrl}/new-count`, {
-      params: buildHttpParams({ after }),
+      params: buildHttpParams({
+        after,
+        tab: tab === 'everyone' ? undefined : tab,
+      }),
     });
   }
 

@@ -1,5 +1,5 @@
 import en from '../../../../public/i18n/en.json';
-import { FeedBadge } from '../../services/feed.service';
+import { FeedBadge, MemberPage } from '../../services/feed.service';
 import { recordPost, settings, trainingPost } from '../../../testing/feed';
 import {
   FeedTexts,
@@ -11,9 +11,10 @@ import {
   previousBestText,
   recordImprovement,
   shareAllChange,
+  memberSharing,
   withMyReaction,
 } from './feed-view';
-import { noReactions } from '../../../testing/feed';
+import { member, noReactions } from '../../../testing/feed';
 
 /** English texts with `{param}` filled in and ICU plurals picked by `count`. */
 function translate(key: string, params: Record<string, unknown> = {}): string {
@@ -61,7 +62,9 @@ describe('inviteState', () => {
   });
 
   it('never for someone who shares, or who is not a member', () => {
-    expect(inviteState(settings({ records: true }), now)).toBeNull();
+    expect(inviteState(settings({ records: 'EVERYONE' }), now)).toBeNull();
+    // Sharing with friends only is sharing too.
+    expect(inviteState(settings({ joined: 'FRIENDS' }), now)).toBeNull();
     expect(
       inviteState(settings({ member: false, applicable: [] }), now),
     ).toBeNull();
@@ -71,23 +74,63 @@ describe('inviteState', () => {
   it('a switch that does not apply (a trainer’s trainings) is no sharing', () => {
     const coach = settings({
       applicable: ['records', 'joined'],
-      trainings: true,
+      trainings: 'EVERYONE',
     });
     expect(inviteState(coach, now)).toBe('full');
   });
 });
 
 describe('shareAllChange', () => {
-  it('turns on every switch that applies', () => {
+  it('shares every switch that applies with everyone', () => {
     expect(shareAllChange(settings())).toEqual({
-      trainings: true,
-      badges: true,
-      records: true,
-      joined: true,
+      trainings: 'EVERYONE',
+      badges: 'EVERYONE',
+      records: 'EVERYONE',
+      joined: 'EVERYONE',
     });
     expect(
       shareAllChange(settings({ applicable: ['records', 'joined'] })),
-    ).toEqual({ records: true, joined: true });
+    ).toEqual({ records: 'EVERYONE', joined: 'EVERYONE' });
+  });
+});
+
+describe('memberSharing', () => {
+  const page = (extra: Partial<MemberPage> = {}): MemberPage => ({
+    member: member('Maria'),
+    isMe: false,
+    memberSince: '2026-01-01T00:00:00.000Z',
+    shares: {
+      trainings: 'NOBODY',
+      badges: 'NOBODY',
+      records: 'NOBODY',
+      joined: 'NOBODY',
+    },
+    relation: 'NONE',
+    friendsSince: null,
+    trainings: null,
+    badges: null,
+    personalBests: null,
+    ...extra,
+  });
+
+  it('says when nothing shows, and when asking to be friends would show more', () => {
+    expect(memberSharing(page())).toBe('nothing');
+    expect(
+      memberSharing(
+        page({ shares: { trainings: 'FRIENDS', joined: 'NOBODY' } }),
+      ),
+    ).toBe('friendsOnly');
+    // Friends already: what they share with friends would show; nothing does.
+    expect(
+      memberSharing(
+        page({ relation: 'FRIENDS', shares: { joined: 'FRIENDS' } }),
+      ),
+    ).toBe('nothing');
+  });
+
+  it('nothing to say once something shows, or on one’s own page', () => {
+    expect(memberSharing(page({ trainings: 4 }))).toBeNull();
+    expect(memberSharing(page({ isMe: true }))).toBeNull();
   });
 });
 

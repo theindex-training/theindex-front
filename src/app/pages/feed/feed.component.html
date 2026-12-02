@@ -12,9 +12,27 @@
         [value]="tab"
         (valueChange)="selectTab($event)"
       />
-      <a class="btn btn--ghost feed__settings-link" routerLink="/feed/settings">
-        {{ 'feed.settingsLink' | transloco }}
-      </a>
+      <div class="feed__links">
+        <a
+          class="btn btn--secondary"
+          routerLink="/feed/friends"
+          [queryParams]="incomingRequests ? { tab: 'requests' } : {}"
+          data-testid="feed-friends-link"
+        >
+          {{ 'feed.friends.link' | transloco }}
+          @if (incomingRequests) {
+            <span class="feed__badge" aria-hidden="true">{{
+              incomingRequests
+            }}</span>
+            <span class="visually-hidden">{{
+              'feed.friends.waiting' | transloco: { count: incomingRequests }
+            }}</span>
+          }
+        </a>
+        <a class="btn btn--ghost" routerLink="/feed/settings">
+          {{ 'feed.settingsLink' | transloco }}
+        </a>
+      </div>
     </div>
   }
 
@@ -109,15 +127,19 @@
   } @else if (!posts.length) {
     <app-empty-state
       icon="feed"
-      [title]="
-        (tab === 'mine' ? 'feed.empty.mineTitle' : 'feed.empty.title')
-          | transloco
-      "
-      [message]="
-        (tab === 'mine' ? 'feed.empty.mineMessage' : 'feed.empty.message')
-          | transloco
-      "
-    />
+      [title]="'feed.empty.' + tab + 'Title' | transloco"
+      [message]="'feed.empty.' + tab + 'Message' | transloco"
+    >
+      @if (tab === 'friends') {
+        <a
+          class="btn btn--primary"
+          routerLink="/feed/friends"
+          [queryParams]="{ tab: 'find' }"
+        >
+          {{ 'feed.friends.findPeople' | transloco }}
+        </a>
+      }
+    </app-empty-state>
   } @else {
     <app-feed-list
       [(posts)]="posts"

@@ -259,13 +259,14 @@ function replaced(comments: FeedComment[], saved: FeedComment): FeedComment[] {
   );
 }
 
-/** Comments the post's count counts: those not gone, replies included. */
+/** Comments the post's count counts: those not gone (nor hidden by a block), replies included. */
 function countOf(comments: FeedComment[]): number {
   return comments.reduce(
     (sum, c) =>
       sum +
-      (c.deleted || c.removed ? 0 : 1) +
-      c.replies.filter((r) => !r.deleted && !r.removed).length,
+      (c.deleted || c.removed || c.unavailable ? 0 : 1) +
+      c.replies.filter((r) => !r.deleted && !r.removed && !r.unavailable)
+        .length,
     0,
   );
 }

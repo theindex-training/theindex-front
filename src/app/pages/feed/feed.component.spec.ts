@@ -62,6 +62,7 @@ describe('FeedComponent', () => {
     mine: FeedSettings = settings(),
     url = '/feed',
     request = everyone,
+    incoming = 0,
   ) {
     harness = await RouterTestingHarness.create();
     await harness.navigateByUrl(url, FeedComponent);
@@ -70,6 +71,10 @@ describe('FeedComponent', () => {
       () => harness.fixture.whenStable(),
     );
     http.expectOne('/api/feed/settings').flush(mine);
+    // Members' Friends link says how many requests wait for them.
+    if (mine.member) {
+      http.expectOne('/api/friends/requests/count').flush({ incoming });
+    }
     http.expectOne(request).flush(feedPage);
     await page.settle();
   }
@@ -140,17 +145,17 @@ describe('FeedComponent', () => {
     const save = http.expectOne('/api/feed/settings');
     expect(save.request.method).toBe('PUT');
     expect(save.request.body).toEqual({
-      trainings: true,
-      badges: true,
-      records: true,
-      joined: true,
+      trainings: 'EVERYONE',
+      badges: 'EVERYONE',
+      records: 'EVERYONE',
+      joined: 'EVERYONE',
     });
     save.flush(
       settings({
-        trainings: true,
-        badges: true,
-        records: true,
-        joined: true,
+        trainings: 'EVERYONE',
+        badges: 'EVERYONE',
+        records: 'EVERYONE',
+        joined: 'EVERYONE',
         decidedAt: '2026-12-01T10:00:00Z',
       }),
     );
@@ -189,7 +194,10 @@ describe('FeedComponent', () => {
 
   it('Mine asks for the member’s own posts, kept in the address', async () => {
     signInAs('TRAINEE');
-    await open({ posts: [], nextCursor: null }, settings({ records: true }));
+    await open(
+      { posts: [], nextCursor: null },
+      settings({ records: 'EVERYONE' }),
+    );
 
     await page.click('app-segmented-control input[value="mine"]');
     http
@@ -205,7 +213,7 @@ describe('FeedComponent', () => {
     signInAs('TRAINEE');
     await open(
       { posts: [trainingPost()], nextCursor: 'next-1' },
-      settings({ records: true }),
+      settings({ records: 'EVERYONE' }),
     );
 
     button('Show more')!.click();
@@ -227,7 +235,7 @@ describe('FeedComponent', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
     await open(
       { posts: [trainingPost()], nextCursor: null },
-      settings({ records: true }),
+      settings({ records: 'EVERYONE' }),
     );
 
     vi.advanceTimersByTime(NEW_POSTS_POLL_MS);
@@ -259,7 +267,7 @@ describe('FeedComponent', () => {
     });
     await open(
       { posts: [mine], nextCursor: null },
-      settings({ records: true }),
+      settings({ records: 'EVERYONE' }),
     );
 
     button('Remove from feed')!.click();
@@ -321,7 +329,10 @@ describe('FeedComponent', () => {
       () => harness.routeNativeElement!,
       () => harness.fixture.whenStable(),
     );
-    http.expectOne('/api/feed/settings').flush(settings({ records: true }));
+    http
+      .expectOne('/api/feed/settings')
+      .flush(settings({ records: 'EVERYONE' }));
+    http.expectOne('/api/friends/requests/count').flush({ incoming: 0 });
     const failed = apiError('Server down', 500);
     http.expectOne(everyone).flush(failed.body, failed.options);
     await page.settle();
@@ -333,5 +344,59 @@ describe('FeedComponent', () => {
       .flush({ posts: [trainingPost()], nextCursor: null });
     await page.settle();
     expect(posts()).toEqual(['feed-post-post-training']);
+  });
+
+  it('Friends asks for the friends’ posts, keeps its own new-posts count, and links to finding people when empty', async () => {
+    signInAs('TRAINEE');
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const friendsTab = `/api/feed?tab=friends&limit=${FEED_PAGE_SIZE}`;
+    await open(
+      { posts: [joinedPost()], nextCursor: null },
+      settings({ records: 'EVERYONE' }),
+      '/feed?tab=friends',
+      friendsTab,
+    );
+    expect(
+      page.query<HTMLInputElement>(
+        'app-segmented-control input[value="friends"]',
+      )?.checked,
+    ).toBe(true);
+
+    vi.advanceTimersByTime(NEW_POSTS_POLL_MS);
+    const poll = http.expectOne((r) => r.url === '/api/feed/new-count');
+    expect(poll.request.params.get('after')).toBe('cursor-joined');
+    expect(poll.request.params.get('tab')).toBe('friends');
+    poll.flush({ count: 0 });
+
+    await page.click('app-segmented-control input[value="everyone"]');
+    http.expectOne(everyone).flush({ posts: [], nextCursor: null });
+    await page.settle();
+    await page.click('app-segmented-control input[value="friends"]');
+    http.expectOne(friendsTab).flush({ posts: [], nextCursor: null });
+    await page.settle();
+    expect(page.text()).toContain('Nothing from your friends yet');
+    const find = page
+      .queryAll<HTMLAnchorElement>('a')
+      .find((a) => a.textContent?.trim() === 'Find people');
+    expect(find?.getAttribute('href')).toBe('/feed/friends?tab=find');
+  });
+
+  it('the Friends link says how many requests wait, and opens them', async () => {
+    signInAs('TRAINEE');
+    await open(
+      { posts: [], nextCursor: null },
+      settings({ records: 'EVERYONE' }),
+      '/feed',
+      everyone,
+      2,
+    );
+    const link = page.query<HTMLAnchorElement>(
+      '[data-testid="feed-friends-link"]',
+    )!;
+    expect(link.querySelector('.feed__badge')?.textContent?.trim()).toBe('2');
+    expect(link.querySelector('.visually-hidden')?.textContent?.trim()).toBe(
+      '2 requests waiting',
+    );
+    expect(link.getAttribute('href')).toBe('/feed/friends?tab=requests');
   });
 });

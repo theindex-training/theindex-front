@@ -1,0 +1,320 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'feed.friends.title' | transloco"
+    [subtitle]="'feed.friends.subtitle' | transloco"
+    [back]="{ label: 'feed.settings.back' | transloco, link: '/feed' }"
+  />
+
+  <div class="list-toolbar">
+    <app-segmented-control
+      [label]="'feed.friends.tabs.label' | transloco"
+      [options]="tabOptions"
+      [value]="tab"
+      [translateLabels]="false"
+      (valueChange)="selectTab($event)"
+    />
+  </div>
+
+  @if (actionError) {
+    <p class="notice notice--danger" role="alert">
+      {{ actionError | uiMessage }}
+    </p>
+  }
+
+  @if (tab === 'find') {
+    @if (suggestions.length) {
+      <section
+        class="page-stack"
+        aria-labelledby="friends-suggestions-title"
+        data-testid="friends-suggestions"
+      >
+        <div class="section-header">
+          <h2 id="friends-suggestions-title">
+            {{ 'feed.friends.find.suggestions' | transloco }}
+          </h2>
+          <p class="text-muted">
+            {{ 'feed.friends.find.suggestionsHint' | transloco }}
+          </p>
+        </div>
+        <ul class="list-card">
+          @for (s of suggestions; track s.member.accountId) {
+            <li
+              class="record"
+              [attr.data-testid]="'friends-suggestion-' + s.member.accountId"
+            >
+              <div class="record__main friends__person">
+                <app-avatar
+                  [name]="s.member.name"
+                  [photoUrl]="s.member.photoUrl"
+                />
+                <div>
+                  <a
+                    class="record__title"
+                    [routerLink]="['/members', s.member.accountId]"
+                    >{{ s.member.name }}</a
+                  >
+                  <p class="record__meta">{{ trainedTogether(s) }}</p>
+                </div>
+              </div>
+              <div class="record__aside friends__actions">
+                <button
+                  class="btn btn--ghost"
+                  type="button"
+                  [disabled]="busyId === s.member.accountId"
+                  [attr.aria-label]="
+                    'feed.friends.find.dismissLabel'
+                      | transloco: { name: s.member.name }
+                  "
+                  (click)="dismiss(s)"
+                >
+                  {{ 'feed.friends.find.dismiss' | transloco }}
+                </button>
+                <app-friend-button
+                  relation="NONE"
+                  [name]="s.member.name"
+                  [busy]="busyId === s.member.accountId"
+                  (action)="act(s.member, $event)"
+                />
+              </div>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+
+    <section class="page-stack" aria-labelledby="friends-directory-title">
+      <div class="section-header">
+        <h2 id="friends-directory-title">
+          {{ 'feed.friends.find.directory' | transloco }}
+        </h2>
+        <p class="text-muted">
+          {{ 'feed.friends.find.directoryHint' | transloco }}
+        </p>
+      </div>
+      <div class="list-toolbar">
+        <app-search-field
+          class="list-toolbar__search"
+          [label]="'feed.friends.find.search' | transloco"
+          [placeholder]="'feed.friends.find.searchPlaceholder' | transloco"
+          [value]="term"
+          (valueChange)="search($event)"
+        />
+        @if (directoryLoaded) {
+          <p class="list-toolbar__count" aria-live="polite">
+            {{
+              'feed.friends.find.count' | transloco: { count: directoryTotal }
+            }}
+          </p>
+        }
+      </div>
+      @if (directoryLoading) {
+        <app-skeleton-list [label]="'feed.friends.find.loading' | transloco" />
+      } @else if (directoryError && !directory.length) {
+        <app-empty-state
+          tone="danger"
+          [title]="'feed.friends.find.loadError' | transloco"
+          [message]="directoryError | uiMessage"
+        >
+          <button
+            class="btn btn--secondary"
+            type="button"
+            (click)="loadDirectory()"
+          >
+            {{ 'common.tryAgain' | transloco }}
+          </button>
+        </app-empty-state>
+      } @else if (!directory.length) {
+        <app-empty-state
+          icon="users"
+          [title]="
+            (term.trim()
+              ? 'feed.friends.find.noMatches'
+              : 'feed.friends.find.empty'
+            ) | transloco
+          "
+          [message]="'feed.friends.find.emptyMessage' | transloco"
+        />
+      } @else {
+        <ul class="list-card" data-testid="friends-directory">
+          @for (row of directory; track row.member.accountId) {
+            <li class="record">
+              <div class="record__main friends__person">
+                <app-avatar
+                  [name]="row.member.name"
+                  [photoUrl]="row.member.photoUrl"
+                />
+                <a
+                  class="record__title"
+                  [routerLink]="['/members', row.member.accountId]"
+                  >{{ row.member.name }}</a
+                >
+              </div>
+              <div class="record__aside">
+                <app-friend-button
+                  [relation]="row.relation"
+                  [name]="row.member.name"
+                  [canUnfriend]="false"
+                  [busy]="busyId === row.member.accountId"
+                  (action)="act(row.member, $event)"
+                />
+              </div>
+            </li>
+          }
+        </ul>
+        @if (directoryError) {
+          <p class="notice notice--danger" role="alert">
+            {{ directoryError | uiMessage }}
+          </p>
+        }
+        @if (directory.length < directoryTotal) {
+          <div class="form-actions">
+            <button
+              class="btn btn--secondary"
+              type="button"
+              [disabled]="loadingMore"
+              (click)="showMore()"
+            >
+              {{
+                (loadingMore ? 'common.loading' : 'feed.showMore') | transloco
+              }}
+            </button>
+          </div>
+        }
+      }
+    </section>
+  } @else if (loading) {
+    <app-skeleton-list [label]="'feed.friends.loading' | transloco" />
+  } @else if (errorMessage || !overview) {
+    <app-empty-state
+      tone="danger"
+      [title]="'feed.friends.loadError' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else if (tab === 'requests') {
+    <section class="page-stack" aria-labelledby="friends-incoming-title">
+      <h2 id="friends-incoming-title">
+        {{ 'feed.friends.requests.incoming' | transloco }}
+      </h2>
+      @if (overview.incoming.length) {
+        <ul class="list-card" data-testid="friends-incoming">
+          @for (r of overview.incoming; track r.member.accountId) {
+            <li class="record">
+              <div class="record__main friends__person">
+                <app-avatar
+                  [name]="r.member.name"
+                  [photoUrl]="r.member.photoUrl"
+                />
+                <a
+                  class="record__title"
+                  [routerLink]="['/members', r.member.accountId]"
+                  >{{ r.member.name }}</a
+                >
+              </div>
+              <div class="record__aside">
+                <app-friend-button
+                  relation="REQUEST_RECEIVED"
+                  [name]="r.member.name"
+                  [busy]="busyId === r.member.accountId"
+                  (action)="act(r.member, $event)"
+                />
+              </div>
+            </li>
+          }
+        </ul>
+        <p class="form-field__hint">
+          {{ 'feed.friends.requests.declineHint' | transloco }}
+        </p>
+      } @else {
+        <p class="text-muted">
+          {{ 'feed.friends.requests.noIncoming' | transloco }}
+        </p>
+      }
+    </section>
+    <section class="page-stack" aria-labelledby="friends-outgoing-title">
+      <h2 id="friends-outgoing-title">
+        {{ 'feed.friends.requests.outgoing' | transloco }}
+      </h2>
+      @if (overview.outgoing.length) {
+        <ul class="list-card" data-testid="friends-outgoing">
+          @for (r of overview.outgoing; track r.member.accountId) {
+            <li class="record">
+              <div class="record__main friends__person">
+                <app-avatar
+                  [name]="r.member.name"
+                  [photoUrl]="r.member.photoUrl"
+                />
+                <a
+                  class="record__title"
+                  [routerLink]="['/members', r.member.accountId]"
+                  >{{ r.member.name }}</a
+                >
+              </div>
+              <div class="record__aside">
+                <app-friend-button
+                  relation="REQUEST_SENT"
+                  [name]="r.member.name"
+                  [busy]="busyId === r.member.accountId"
+                  (action)="act(r.member, $event)"
+                />
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-muted">
+          {{ 'feed.friends.requests.noOutgoing' | transloco }}
+        </p>
+      }
+    </section>
+  } @else if (!overview.friends.length) {
+    <app-empty-state
+      icon="users"
+      [title]="'feed.friends.empty' | transloco"
+      [message]="'feed.friends.emptyMessage' | transloco"
+    >
+      <button
+        class="btn btn--primary"
+        type="button"
+        (click)="selectTab('find')"
+      >
+        {{ 'feed.friends.findPeople' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else {
+    <ul class="list-card" data-testid="friends-list">
+      @for (f of overview.friends; track f.member.accountId) {
+        <li class="record">
+          <div class="record__main friends__person">
+            <app-avatar [name]="f.member.name" [photoUrl]="f.member.photoUrl" />
+            <div>
+              <a
+                class="record__title"
+                [routerLink]="['/members', f.member.accountId]"
+                >{{ f.member.name }}</a
+              >
+              <p class="record__meta">{{ friendsSince(f.since) }}</p>
+            </div>
+          </div>
+          <div class="record__aside">
+            <button
+              class="btn btn--ghost"
+              type="button"
+              [disabled]="busyId === f.member.accountId"
+              [attr.aria-label]="
+                'feed.friends.unfriendLabel'
+                  | transloco: { name: f.member.name }
+              "
+              (click)="act(f.member, 'unfriend')"
+            >
+              {{ 'feed.friends.unfriend' | transloco }}
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</section>

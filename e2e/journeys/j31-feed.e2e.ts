@@ -58,10 +58,10 @@ test.describe('J31 feed', () => {
       await expect
         .poll(() => api.last('PUT', '/api/feed/settings')?.body)
         .toEqual({
-          trainings: true,
-          badges: true,
-          records: true,
-          joined: true,
+          trainings: 'EVERYONE',
+          badges: 'EVERYONE',
+          records: 'EVERYONE',
+          joined: 'EVERYONE',
         });
       await expect(invite).toHaveCount(0);
       await expect.poll(() => api.calls('GET', '/api/feed').length).toBe(2);
@@ -200,7 +200,7 @@ test.describe('J31 feed', () => {
       const welcome = feedJoinedPost();
       api.on('GET', '/api/feed/settings', {
         body: feedSettings({
-          trainings: true,
+          trainings: 'EVERYONE',
           decidedAt: '2026-11-01T10:00:00Z',
         }),
       });
@@ -261,6 +261,7 @@ test.describe('J31 feed', () => {
           editedAt: null,
           deleted: false,
           removed: false,
+          unavailable: false,
           reportCount: null,
           can: { edit: true, delete: true, remove: false, report: false },
           replies: [],
@@ -293,11 +294,13 @@ test.describe('J31 feed', () => {
           isMe: false,
           memberSince: '2026-12-01T09:00:00.000Z',
           shares: {
-            trainings: false,
-            badges: false,
-            records: false,
-            joined: true,
+            trainings: 'NOBODY',
+            badges: 'NOBODY',
+            records: 'NOBODY',
+            joined: 'EVERYONE',
           },
+          relation: 'NONE',
+          friendsSince: null,
           trainings: null,
           badges: null,
           personalBests: null,

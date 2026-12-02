@@ -2278,7 +2278,8 @@
       "heading": "Who sees your data",
       "staff": "The Index’s trainers and administrators see your data to run trainings, memberships and payments.",
       "members": "Other members see your name and photo next to your results on the leaderboards. For trainings, they see how many people booked, but not who. In the Feed, they see how many trained in each class with its coach, and only what you choose to share there.",
-      "feed": "In the Feed you choose what the other members see: the classes you attended (day, time, gym and coach), the badges you claim, your personal bests and that you joined. Nothing is shared until you turn it on, and turning it off hides what you shared.",
+      "feed": "In the Feed you choose, for each kind, whether nobody, your friends or everyone sees it: the classes you attended (day, time, gym and coach), the badges you claim, your personal bests and that you joined. Nothing is shared until you choose, being friends never shows what you share with nobody, and sharing with fewer people hides what you shared from the others.",
+      "friends": "Friends are mutual: a member asks, the other accepts. Nobody else sees who your friends are. Declining a request, unfriending and blocking are silent. If you share your trainings with everyone, members who trained in at least 3 of the same classes in the last 90 days may see you suggested, with how many classes you shared; members who share their trainings only with friends, or with nobody, are never suggested. A block hides you and that member from each other in the Feed.",
       "noSale": "We don’t sell your data or share it for advertising."
     },
     "processors": {
@@ -2293,7 +2294,7 @@
       "accounting": "We keep subscriptions, payments and the attendance linked to them for as long as accounting and tax law requires, even if you asked us to delete your account.",
       "yours": "We keep your photo, social profiles and results until you remove them or your profile is deleted.",
       "notifications": "We delete notifications 6 months after we send them.",
-      "feed": "We delete Feed posts 12 months after they are posted.",
+      "feed": "We delete Feed posts 12 months after they are posted. Friendships, requests and blocks are kept until you or the other member end them, or an account is deleted; a declined request is kept for 30 days.",
       "technical": "We keep technical server records briefly, as long as security needs them."
     },
     "storage": {
@@ -2631,6 +2632,14 @@
         "JOINED": "Your welcome to The Index",
         "BADGES": "Your badges",
         "OTHER": "Your post"
+      },
+      "friendRequest": {
+        "title": "{name} wants to be friends",
+        "text": "Accept to see what they share with friends, and the other way round."
+      },
+      "friendAccepted": {
+        "title": "{name} accepted your friend request",
+        "text": "You now see what you share with friends."
       }
     }
   },
@@ -2916,7 +2925,8 @@
     "tabs": {
       "label": "Show",
       "everyone": "Everyone",
-      "mine": "Mine"
+      "mine": "Mine",
+      "friends": "Friends"
     },
     "settingsLink": "What I share",
     "loading": "Loading the feed",
@@ -2927,8 +2937,10 @@
     "end": "You're all caught up.",
     "newPosts": "{count, plural, one {# new post} other {# new posts}}",
     "empty": {
-      "title": "Nothing here yet",
-      "message": "Trainings appear here once they end, with the badges and personal bests people share.",
+      "everyoneTitle": "Nothing here yet",
+      "everyoneMessage": "Trainings appear here once they end, with the badges and personal bests people share.",
+      "friendsTitle": "Nothing from your friends yet",
+      "friendsMessage": "What your friends share, and the classes they train in, appear here.",
       "mineTitle": "Nothing of yours yet",
       "mineMessage": "Your trainings, badges and personal bests will appear here."
     },
@@ -2989,8 +3001,8 @@
       "loadError": "Couldn't load your choices.",
       "saveError": "Couldn't save your choices. Please try again.",
       "notMember": "Only members with a trainee or trainer profile share in the feed. You can read it and remove posts.",
-      "legend": "Share with everyone at The Index",
-      "note": "Classes are posted for everyone either way, with how many trained; turning on your trainings adds your name to them. Turning a switch off hides what you shared of that kind.",
+      "legend": "Who sees what",
+      "note": "Classes are posted for everyone either way, with how many trained; sharing your trainings adds your name to them for the people you choose. Choosing fewer people hides what you shared of that kind from the others too. Being friends never shows what you share with nobody.",
       "save": "Save",
       "saved": "Saved.",
       "trainings": {
@@ -3008,6 +3020,15 @@
       "joined": {
         "label": "That I joined",
         "hint": "A welcome when your account starts."
+      },
+      "blocked": {
+        "title": "Blocked members",
+        "hint": "You and they don’t see each other in the feed. Nobody is told.",
+        "loading": "Loading...",
+        "none": "You haven’t blocked anyone.",
+        "unblock": "Unblock",
+        "unblockLabel": "Unblock {name}",
+        "loadError": "Couldn’t load the members you blocked."
       }
     },
     "reactions": {
@@ -3049,7 +3070,8 @@
       "removed": "Comment removed",
       "by": "Comment by {name}",
       "gone": "A comment that is gone",
-      "error": "Couldn't do that. Please try again."
+      "error": "Couldn't do that. Please try again.",
+      "unavailable": "Comment unavailable"
     },
     "reports": {
       "report": "Report",
@@ -3079,7 +3101,74 @@
       "noBests": "No personal bests yet.",
       "posts": "Posts",
       "noPosts": "No posts to show",
-      "noPostsMessage": "Their trainings, badges and personal bests appear here when they share them."
+      "noPostsMessage": "Their trainings, badges and personal bests appear here when they share them.",
+      "block": "Block",
+      "blockLabel": "Block {name}",
+      "blockConfirm": "Block {name}? You and they won’t see each other in the feed, and any friendship ends. Nobody is told; you can unblock them in “What I share”.",
+      "sharesWithFriends": "{name} shares with friends only. Ask to be friends to see it."
+    },
+    "audience": {
+      "NOBODY": "Nobody",
+      "FRIENDS": "Friends",
+      "EVERYONE": "Everyone"
+    },
+    "friends": {
+      "link": "Friends",
+      "waiting": "{count, plural, one {# request waiting} other {# requests waiting}}",
+      "title": "Friends",
+      "subtitle": "Friends see what you share with friends, and you see theirs.",
+      "loading": "Loading your friends",
+      "loadError": "Couldn’t load your friends",
+      "error": "Couldn’t do that. Please try again.",
+      "since": "Friends since {date}",
+      "empty": "No friends yet",
+      "emptyMessage": "Find the people you train with and ask them to be friends.",
+      "findPeople": "Find people",
+      "add": "Add friend",
+      "addLabel": "Add {name} as a friend",
+      "sent": "Request sent",
+      "withdraw": "Withdraw",
+      "withdrawLabel": "Withdraw your request to {name}",
+      "accept": "Accept",
+      "acceptLabel": "Accept {name}’s request",
+      "decline": "Decline",
+      "declineLabel": "Decline {name}’s request",
+      "friends": "Friends",
+      "unfriend": "Unfriend",
+      "unfriendLabel": "Unfriend {name}",
+      "unfriendConfirm": "Unfriend {name}? They aren’t told.",
+      "tabs": {
+        "label": "Show",
+        "friends": "Friends ({count})",
+        "friendsPlain": "Friends",
+        "requests": "Requests ({count})",
+        "requestsPlain": "Requests",
+        "find": "Find"
+      },
+      "requests": {
+        "incoming": "Waiting for you",
+        "outgoing": "Sent",
+        "noIncoming": "No requests waiting.",
+        "noOutgoing": "You haven’t asked anyone.",
+        "declineHint": "Declining is silent: they aren’t told."
+      },
+      "find": {
+        "suggestions": "People you train with",
+        "suggestionsHint": "Members who share their trainings and were in your classes lately.",
+        "together": "{count, plural, one {You trained together # time} other {You trained together # times}}",
+        "dismiss": "Not now",
+        "dismissLabel": "Don’t suggest {name} again",
+        "directory": "Members",
+        "directoryHint": "Everyone who shares something in the feed.",
+        "search": "Search members",
+        "searchPlaceholder": "Name",
+        "count": "{count, plural, one {# member} other {# members}}",
+        "loading": "Loading the members",
+        "loadError": "Couldn’t load the members",
+        "empty": "Nobody shares yet",
+        "emptyMessage": "Members appear here once they share something in the feed.",
+        "noMatches": "No members match"
+      }
     }
   }
 }

@@ -4,7 +4,7 @@ The members' community feed: what people at The Index train and achieve, with re
 comments, then friends. It is built across both repos (theindex-api first, then theindex-front)
 in phases, aiming to go live around **Dec 18–20, 2026**, before the badges launch on Jan 1, 2027.
 
-Status: **agreed** (Dec 1, 2026). Phases 1 and 2 are built (theindex-api and theindex-front, branch `claude/blissful-brown-y82fut`); phase 3 (friends) is next.
+Status: **agreed** (Dec 1, 2026). Phases 1 and 2 are built (theindex-api and theindex-front, branch `claude/blissful-brown-y82fut`); phase 3 (friends) is built on `claude/tender-hamilton-70do0v`, as decided in "Friends (phase 3)" below. The privacy policy's friends text waits for the owner's review.
 
 Built as specified, with these refinements: a post's page is `/feed/posts/:postId`; reporting the same item again after a dismissal reopens the report; an admin without a profile can read reactions and comments, remove comments and dismiss reports, but not react, comment or report.
 
@@ -23,7 +23,7 @@ Built as specified, with these refinements: a post's page is `/feed/posts/:postI
 | Reactions | One per person per post, changeable: Like, Love, Fire, Strong, Respect, Haha, Sad, drawn as emoji (an explicit exception to the "no emoji" UI rule). |
 | Comments | On every post type, one level of replies, up to 500 characters, edit and delete your own. Admins remove anything, everyone can report. Trainers don't moderate. |
 | Your posts | Anyone can take a post about them off the feed ("Remove from feed"), or take themselves off a training card. |
-| Friends | Mutual friend requests (phase 3), a searchable directory of members who share, profile pages. |
+| Friends | Mutual friend requests (phase 3), a searchable directory of members who share, profile pages. Each sharing switch is Nobody / Friends / Everyone; friendship never shows what isn't shared. See "Friends (phase 3)". |
 | Nav | Staff: "Feed" right after Dashboard in the sidebar, first in the More sheet on phones (the staff tabs stay). Trainees: "Feed" takes the Exercises tab; Exercises moves to the Account sheet. |
 | Trainings | Every class with attendance gets its card once it has ended, even when no attendee shares: it then shows the coach and how many trained. There is no separate setting for coaches. |
 | PRs | A PR post stays when a later result beats it (it was a PR on its day), so its reactions and comments are kept. Only deleting the result deletes it. |
@@ -38,8 +38,8 @@ Built as specified, with these refinements: a post's page is `/feed/posts/:postI
   (the member it is about; none for a training card) and `postedAt`, the moment it entered the
   feed. The feed is newest `postedAt` first.
 - **Sharing settings** (`feed_settings`, one row per member, created on first use): one switch
-  per kind of activity (`trainings`, `badges`, `records`, `joined`), all off until the person
-  chooses, plus `decidedAt`, when they last answered the prompt (null: show it). Trainers only get
+  per kind of activity (`trainings`, `badges`, `records`, `joined`), each `NOBODY` (until the
+  person chooses), `FRIENDS` or `EVERYONE`, plus `decidedAt`, when they last answered the prompt (null: show it). Trainers only get
   the switches that apply to them (`records`, `joined`): they don't attend or earn badges, and
   the classes they lead are posted anyway.
 - **Visibility is decided when the feed is read**, from the settings as they are then. No copy is
@@ -53,13 +53,14 @@ For a viewer V and a post P (pure `feed-visibility.ts`, unit-tested):
 1. Removed posts (by an admin) are never shown. A post hidden by its actor is shown to nobody but
    the actor (on "Mine", marked as hidden, with "Show again").
 2. A **personal post** (joined, badges, record): shown when V is the actor, or when the actor is
-   an active member who shares that kind and hasn't blocked V (phase 3). "Friends only" sharing
-   comes in phase 3.
+   an active member who shares that kind with V (`EVERYONE`, or `FRIENDS` and V is a friend) and
+   neither has blocked the other (admins see past blocks, to moderate).
 3. A **training card** is shown to every viewer: a class happened, with its coach and how many
    trained. Its **participants** are the attendees who are members (attendance at its gym, start
    and trainer) and haven't taken themselves off it. What V sees of it:
    - the coach (name and photo, always: trainees already see who leads a class on the schedule)
-   - the participants who share trainings, plus V themselves when V is one ("You")
+   - the participants who share trainings with V (everyone, or friends and V is one) and have no
+     block with V, plus V themselves when V is one ("You")
    - "and N others": every other attendee, account or not, counted only. With nobody sharing it
      reads "Coach Petar · 18:00 · 9 trained".
 4. Comments and reactions are actions a person takes in front of the members, so they are shown
@@ -170,7 +171,10 @@ Nobody is notified of their own actions. This needs an "upsert" producer in
 | `feed_comments` | as above; index (`postId`, `createdAt`). |
 | `feed_post_exclusions` | (`postId`, `accountId`) PK. |
 | `feed_reports` | `id`, `postId`, `commentId` (null for a post), `reporterAccountId`, `createdAt`, `resolvedAt`. Unique (reporter, post, comment). |
-| Phase 3 | `friendships` (`accountA` < `accountB`, `since`), `friend_requests` (`from`, `to`, `createdAt`), `blocks` (`blocker`, `blocked`). |
+| `friendships` | (`accountA`, `accountB`) PK, `accountA` < `accountB`; `since`. |
+| `friend_requests` | (`fromAccountId`, `toAccountId`) PK; `createdAt`, `declinedAt`, `withdrawnAt`. |
+| `member_blocks` | (`blockerAccountId`, `blockedAccountId`) PK; `createdAt`. |
+| `friend_suggestion_dismissals` | (`accountId`, `dismissedAccountId`) PK; `createdAt`. |
 
 Everything cascades from accounts and posts. Producers write posts inside their own transaction,
 as notifications do.
@@ -191,7 +195,9 @@ as notifications do.
 | `POST /api/feed/posts/:id/report`, `/comments/:id/report` | 200. 409 when it's your own. |
 | `POST /api/feed/reports/dismiss` `{ postId, commentId? }` (ADMIN) | Resolves the reports. |
 | `GET /api/feed/settings`, `PUT` `{ trainings, badges, records, joined }` | The switches; `PUT` sets `decidedAt`. |
-| `GET /api/members/:accountId` (phase 2) | A profile page: name, photo, coach or member, since, and within their sharing: trainings count, badges, PRs. Their posts come from `GET /api/feed?member=:accountId`. |
+| `GET /api/members/:accountId` (phase 2) | A profile page: name, photo, coach or member, since, and within their sharing: trainings count, badges, PRs. Their posts come from `GET /api/feed?member=:accountId`. Phase 3 adds `relation` and `friendsSince`; 404 across a block. |
+| `GET /api/feed?tab=friends`, `/new-count?tab=friends` (phase 3) | Friends' personal posts and the class cards a friend is named on or coached. |
+| `/api/friends` (phase 3, members) | `GET` (friends, incoming, outgoing), `GET /requests/count`, `POST /requests` `{ accountId }`, `DELETE /requests/:id`, `POST /requests/:id/accept` and `/decline`, `DELETE /:id` (unfriend), `GET /directory?q&offset&limit`, `GET /suggestions`, `POST /suggestions/:id/dismiss`, `GET /blocks`, `PUT`/`DELETE /blocks/:id`. |
 
 **A post** looks like `{ id, type, postedAt, actor: Member | null, params, training?, reactions: { top, total, mine }, commentCount, latestComment, hidden, can: { hide, remove, report } }`.
 - A `Member` is `{ accountId, name, photoUrl }`.
@@ -274,6 +280,35 @@ Updated in the phase 1 front PR, in both languages:
 | **3. Friends** | Requests, friendships, blocks, `FRIENDS` sharing, `?tab=friends`, directory and suggestions ("You trained together N times", among people who share trainings) | Friends tab, requests (and their notifications), directory, profile actions, block |
 
 Phases 1 and 2 are the target for about Dec 18–20. Phase 3 follows, by Jan 1 if time allows.
+
+## Friends (phase 3)
+Decided Dec 2, 2026, with the owner:
+- **Audiences:** each switch is `NOBODY` / `FRIENDS` / `EVERYONE`, `NOBODY` by default. Friends see
+  only what is shared with `FRIENDS` or `EVERYONE`: **friendship never bypasses the opt-in**. The
+  invitation's "Share my activity" shares everything with `EVERYONE`. Nobody had used the feed when
+  this shipped, so the switches' columns changed type and existing rows started at `NOBODY`.
+- **Requests** are mutual: asking someone who already asked accepts. A **decline is silent**: the
+  asker keeps seeing "Request sent", and asking again within 30 days tells nobody. Withdrawing and
+  unfriending are silent too. Notifications: `FRIEND_REQUEST` (to the one asked; read once
+  answered) and `FRIEND_ACCEPTED` (to the asker).
+- **Friends tab:** friends' personal posts the viewer can see, and the class cards a friend is
+  named on (shares trainings with friends or everyone, didn't take themselves off) or coached.
+- **Directory** (Find tab): members who share anything, with friends or with everyone, searchable by
+  name. Nobody sees anyone else's friends: a member's page shows only the viewer's own standing.
+- **Suggestions** ("You trained together N times"): trainees in at least 3 of the viewer's classes
+  (same gym, start and coach) over the last 90 days who share their trainings with **everyone**
+  (the count reveals when they trained, which friends-only sharing keeps from strangers), never
+  friends, anyone asked either way, blocked or dismissed ("Not now"); top 10, trainees only.
+- **Blocks** work both ways and everywhere: personal posts, names on class cards (counted instead;
+  a blocked coach keeps only their name, as the schedule shows it, without a link or photo),
+  comments (a neutral "Comment unavailable" placeholder where it has replies), reactions, member
+  pages (404), the directory and suggestions; no requests between them, and any friendship or
+  request ends. Nobody is told. Admins see past blocks, to moderate. Blocked members are listed in
+  "What I share" with Unblock.
+- **Front:** `/feed/friends` (Friends / Requests / Find, `?tab=`), linked from the feed's toolbar
+  with the waiting requests' count; Add friend, Request sent + Withdraw, Accept / Decline,
+  Unfriend (confirmed) and Block (confirmed) on members' pages; the settings choose an audience
+  per switch.
 
 ## Settled questions
 - **Admins without a profile** (production's "admin" account) never appear: no posts, reactions,

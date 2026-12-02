@@ -5,7 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { PageDriver, driver } from '../../../testing/dom';
 import { joinedPost, member, recordPost } from '../../../testing/feed';
@@ -39,13 +39,23 @@ describe('MemberPageComponent', () => {
     harness = await RouterTestingHarness.create();
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    vi.restoreAllMocks();
+  });
 
   const ana = (over: Partial<MemberPage> = {}): MemberPage => ({
     member: member('Ana'),
     isMe: false,
     memberSince: '2026-03-10T10:00:00Z',
-    shares: { trainings: true, badges: false, records: true, joined: true },
+    shares: {
+      trainings: 'EVERYONE',
+      badges: 'NOBODY',
+      records: 'EVERYONE',
+      joined: 'EVERYONE',
+    },
+    relation: 'NONE',
+    friendsSince: null,
     trainings: 42,
     badges: null,
     personalBests: [
@@ -147,5 +157,97 @@ describe('MemberPageComponent', () => {
     expect(page.query('a[href="/feed/settings"]')?.textContent?.trim()).toBe(
       'What I share',
     );
+  });
+
+  const buttonNamed = (name: string) =>
+    page.query<HTMLButtonElement>(`button[aria-label="${name}"]`);
+
+  it('asks to be friends, then shows the page again with the new standing', async () => {
+    await open(ana());
+    buttonNamed('Add Ana as a friend')!.click();
+    const ask = http.expectOne('/api/friends/requests');
+    expect(ask.request.method).toBe('POST');
+    expect(ask.request.body).toEqual({ accountId: 'account-ana' });
+    ask.flush({ relation: 'REQUEST_SENT' });
+    http
+      .expectOne('/api/members/account-ana')
+      .flush(ana({ relation: 'REQUEST_SENT' }));
+    http
+      .expectOne(`/api/feed?member=account-ana&limit=${FEED_PAGE_SIZE}`)
+      .flush({ posts: [], nextCursor: null });
+    await page.settle();
+    expect(page.text()).toContain('Request sent');
+    expect(buttonNamed('Withdraw your request to Ana')).not.toBeNull();
+  });
+
+  it('accepts a request; a friend is unfriended only after confirming', async () => {
+    await open(ana({ relation: 'REQUEST_RECEIVED' }));
+    buttonNamed('Accept Ana’s request')!.click();
+    const accept = http.expectOne('/api/friends/requests/account-ana/accept');
+    expect(accept.request.method).toBe('POST');
+    accept.flush({ relation: 'FRIENDS' });
+    http
+      .expectOne('/api/members/account-ana')
+      .flush(
+        ana({ relation: 'FRIENDS', friendsSince: '2026-12-01T10:00:00Z' }),
+      );
+    http
+      .expectOne(`/api/feed?member=account-ana&limit=${FEED_PAGE_SIZE}`)
+      .flush({ posts: [], nextCursor: null });
+    await page.settle();
+    expect(
+      page.query('[data-testid="member-friends-since"]')?.textContent?.trim(),
+    ).toBe('Friends since 1 Dec 2026');
+
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    buttonNamed('Unfriend Ana')!.click();
+    expect(confirm).toHaveBeenCalledWith('Unfriend Ana? They aren’t told.');
+    http.expectNone('/api/friends/account-ana');
+  });
+
+  it('says when they share only with friends, so asking makes sense', async () => {
+    await open(
+      ana({
+        trainings: null,
+        personalBests: null,
+        shares: { trainings: 'FRIENDS', records: 'NOBODY' },
+      }),
+    );
+    expect(
+      page.query('[data-testid="member-shares-friends"]')?.textContent,
+    ).toContain('Ana shares with friends only.');
+    expect(page.query('[data-testid="member-shares-nothing"]')).toBeNull();
+  });
+
+  it('blocks after confirming and goes back to the feed', async () => {
+    await open(ana());
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    buttonNamed('Block Ana')!.click();
+    expect(confirm.mock.calls[0][0]).toContain('Block Ana?');
+    const block = http.expectOne('/api/friends/blocks/account-ana');
+    expect(block.request.method).toBe('PUT');
+    block.flush({ relation: 'BLOCKED' });
+    await page.settle();
+    expect(TestBed.inject(Router).url).toBe('/feed');
+  });
+
+  it('a failed action says so and keeps the page', async () => {
+    await open(ana());
+    buttonNamed('Add Ana as a friend')!.click();
+    http
+      .expectOne('/api/friends/requests')
+      .flush(
+        { statusCode: 404, message: 'Member not found' },
+        { status: 404, statusText: 'Not Found' },
+      );
+    await page.settle();
+    expect(page.alert()).toBe('Member not found');
+    expect(page.query('[data-testid="member-trainings"]')).not.toBeNull();
+  });
+
+  it('an admin without a profile gets no friend actions', async () => {
+    signInAs('ADMIN');
+    await open(ana());
+    expect(page.query('[data-testid="member-actions"]')).toBeNull();
   });
 });

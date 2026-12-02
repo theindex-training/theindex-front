@@ -284,8 +284,12 @@
     } @else {
       <p class="feed-comment__gone">
         {{
-          (comment.removed ? 'feed.comments.removed' : 'feed.comments.deleted')
-            | transloco
+          (comment.unavailable
+            ? 'feed.comments.unavailable'
+            : comment.removed
+              ? 'feed.comments.removed'
+              : 'feed.comments.deleted'
+          ) | transloco
         }}
       </p>
     }

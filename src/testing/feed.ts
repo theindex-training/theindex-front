@@ -155,10 +155,10 @@ export function settings(extra: Partial<FeedSettings> = {}): FeedSettings {
   return {
     member: true,
     applicable: ['trainings', 'badges', 'records', 'joined'],
-    trainings: false,
-    badges: false,
-    records: false,
-    joined: false,
+    trainings: 'NOBODY',
+    badges: 'NOBODY',
+    records: 'NOBODY',
+    joined: 'NOBODY',
     decidedAt: null,
     ...extra,
   };
@@ -180,6 +180,7 @@ export function comment(
     editedAt: null,
     deleted: false,
     removed: false,
+    unavailable: false,
     reportCount: null,
     can: { edit: false, delete: false, remove: false, report: true },
     replies: [],
