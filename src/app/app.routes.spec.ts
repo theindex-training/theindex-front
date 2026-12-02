@@ -64,6 +64,7 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   notifications: null,
   // The members' feed and what they share in it: every role.
   feed: null,
+  'feed/friends': null,
   'feed/settings': null,
   'feed/posts/:postId': null,
   'members/:accountId': null,
