@@ -1,16 +1,19 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { AvatarComponent } from '../avatar/avatar.component';
 
 export interface RankedItem {
   label: string;
   value: number;
+  /** The person's photo, when the list shows avatars. */
+  photoUrl?: string | null;
 }
 
 /** Card with a top-N list: rank, label, count and a bar proportional to the largest count. */
 @Component({
   selector: 'app-ranked-list',
   standalone: true,
-  imports: [TranslocoPipe],
+  imports: [AvatarComponent, TranslocoPipe],
   templateUrl: './ranked-list.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ranked-list.component.scss',
@@ -24,6 +27,8 @@ export class RankedListComponent {
    * "{count, plural, one {# training} other {# trainings}}". Omit to show the bare number.
    */
   @Input() countKey = '';
+  /** Show each label's person as an avatar (their photo, else initials) after the rank. */
+  @Input() showAvatar = false;
   /** Already translated; defaults to "No data available." */
   @Input() emptyMessage = '';
 
