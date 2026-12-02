@@ -171,7 +171,9 @@ export class FriendsComponent implements OnInit {
   }
 
   loadDirectory(): void {
+    // A pending "Show more" is dropped with it, so it must not stay "loading".
     this.directoryRequest?.unsubscribe();
+    this.loadingMore = false;
     this.directoryLoading = true;
     this.directoryError = null;
     this.cdr.detectChanges();

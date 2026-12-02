@@ -299,7 +299,8 @@ Decided Dec 2, 2026, with the owner:
   (same gym, start and coach) over the last 90 days who share their trainings with **everyone**
   (the count reveals when they trained, which friends-only sharing keeps from strangers), never
   friends, anyone asked either way, blocked or dismissed ("Not now"); top 10, trainees only.
-- **Blocks** work both ways and everywhere: personal posts, names on class cards (counted instead),
+- **Blocks** work both ways and everywhere: personal posts, names on class cards (counted instead;
+  a blocked coach keeps only their name, as the schedule shows it, without a link or photo),
   comments (a neutral "Comment unavailable" placeholder where it has replies), reactions, member
   pages (404), the directory and suggestions; no requests between them, and any friendship or
   request ends. Nobody is told. Admins see past blocks, to moderate. Blocked members are listed in

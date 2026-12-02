@@ -212,6 +212,51 @@ describe('FriendsComponent', () => {
     expect(page.text()).toContain('No members match');
   });
 
+  it('a search while "Show more" is pending drops it and leaves "Show more" usable (Codex review)', async () => {
+    await open('/feed/friends?tab=find');
+    http.expectOne(directoryUrl()).flush({
+      total: 2,
+      offset: 0,
+      limit: DIRECTORY_PAGE_SIZE,
+      rows: [{ member: elena, relation: 'NONE' }],
+    });
+    http.expectOne('/api/friends/suggestions').flush([]);
+    await page.settle();
+    const showMore = () =>
+      Array.from(page.root().querySelectorAll('button')).find((b) =>
+        ['Show more', 'Loading'].includes(b.textContent?.trim() ?? ''),
+      );
+
+    showMore()!.click();
+    const pending = http.expectOne(directoryUrl('', 1));
+    await page.type('app-search-field input', 'el');
+    await new Promise((resolve) =>
+      setTimeout(resolve, DIRECTORY_SEARCH_DELAY_MS + 20),
+    );
+    expect(pending.cancelled).toBe(true);
+    http.expectOne(directoryUrl('el')).flush({
+      total: 2,
+      offset: 0,
+      limit: DIRECTORY_PAGE_SIZE,
+      rows: [{ member: elena, relation: 'NONE' }],
+    });
+    await page.settle();
+
+    expect(showMore()?.textContent?.trim()).toBe('Show more');
+    expect(showMore()?.disabled).toBe(false);
+    showMore()!.click();
+    http.expectOne(directoryUrl('el', 1)).flush({
+      total: 2,
+      offset: 1,
+      limit: DIRECTORY_PAGE_SIZE,
+      rows: [{ member: ivan, relation: 'NONE' }],
+    });
+    await page.settle();
+    expect(
+      page.query('[data-testid="friends-directory"]')?.textContent,
+    ).toContain('Ivan');
+  });
+
   it('a failed action says so and keeps the lists', async () => {
     await open('/feed/friends?tab=requests');
     buttonNamed('Accept Ivan’s request')!.click();
