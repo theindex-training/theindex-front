@@ -69,7 +69,7 @@ describe('AccountMenuComponent', () => {
     );
   });
 
-  it('closes on Escape (focus back on the avatar), on a second tap and on a click outside', async () => {
+  it('closes on Escape (focus back on the avatar), on a second tap, on a click outside and on a scroll', async () => {
     signInAs('TRAINER');
     const { trigger, panel } = await render();
 
@@ -86,6 +86,11 @@ describe('AccountMenuComponent', () => {
 
     trigger.click();
     document.body.click();
+    expect(panel()).toBeNull();
+
+    // A scroll (the page's or the sidebar's) moves the avatar away: it closes too.
+    trigger.click();
+    document.body.dispatchEvent(new Event('scroll'));
     expect(panel()).toBeNull();
   });
 

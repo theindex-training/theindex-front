@@ -5,6 +5,7 @@ import {
   ElementRef,
   HostListener,
   Input,
+  OnDestroy,
   ViewChild,
   inject,
 } from '@angular/core';
@@ -32,7 +33,7 @@ let nextId = 0;
   styleUrl: './account-menu.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
 })
-export class AccountMenuComponent {
+export class AccountMenuComponent implements OnDestroy {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly myProfile = inject(MyProfileService);
@@ -76,10 +77,16 @@ export class AccountMenuComponent {
     this.open = true;
     this.cdr.detectChanges();
     this.place();
-    this.panel?.nativeElement.querySelector<HTMLElement>('a, button')?.focus();
+    window.addEventListener('scroll', this.moved, true);
+    window.addEventListener('resize', this.moved);
+    // Without scrolling: a scroll would close it again.
+    this.panel?.nativeElement
+      .querySelector<HTMLElement>('a, button')
+      ?.focus({ preventScroll: true });
   }
 
   close(returnFocus = false): void {
+    this.stopWatching();
     if (!this.open) return;
     this.open = false;
     this.cdr.detectChanges();
@@ -113,10 +120,16 @@ export class AccountMenuComponent {
     if (next && !this.host.nativeElement.contains(next)) this.close();
   }
 
-  @HostListener('window:resize')
-  @HostListener('window:scroll')
-  moved(): void {
-    this.close();
+  ngOnDestroy(): void {
+    this.stopWatching();
+  }
+
+  /** Any scroll (the page's or the sidebar's) or a resize moves the avatar away. */
+  private readonly moved = (): void => this.close();
+
+  private stopWatching(): void {
+    window.removeEventListener('scroll', this.moved, true);
+    window.removeEventListener('resize', this.moved);
   }
 
   /** Under the avatar, its right edge on the avatar's, kept inside the window. */

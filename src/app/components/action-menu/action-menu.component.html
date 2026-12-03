@@ -12,7 +12,13 @@
   <app-icon name="more" />
 </button>
 @if (open) {
-  <ul class="action-menu__list" [id]="menuId">
+  <ul
+    #list
+    class="action-menu__list"
+    [id]="menuId"
+    [style.top.px]="position.top"
+    [style.left.px]="position.left"
+  >
     @for (item of items; track item.id) {
       <li>
         <button
