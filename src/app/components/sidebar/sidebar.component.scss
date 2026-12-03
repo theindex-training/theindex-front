@@ -17,9 +17,13 @@
 .sidebar__brand {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  gap: var(--space-1);
   padding: 0 var(--space-2);
+}
+
+// The bell and the account menu together at the row's end.
+.sidebar__bell {
+  margin-left: auto;
 }
 
 .sidebar__nav {

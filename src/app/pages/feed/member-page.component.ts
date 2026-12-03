@@ -10,6 +10,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, Subscription, forkJoin } from 'rxjs';
+import {
+  ActionMenuComponent,
+  ActionMenuItem,
+} from '../../components/action-menu/action-menu.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { ChipComponent } from '../../components/chip/chip.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
@@ -46,6 +50,7 @@ import { FriendAction, FriendButtonComponent } from './friend-button.component';
   selector: 'app-member-page',
   standalone: true,
   imports: [
+    ActionMenuComponent,
     RouterLink,
     TranslocoPipe,
     UiMessagePipe,
@@ -160,6 +165,33 @@ export class MemberPageComponent implements OnInit {
 
   friendsSince(since: string): string {
     return this.format.date(since);
+  }
+
+  /** The "⋯" menu: Unfriend while friends, and Block. */
+  memberActions(page: MemberPage): ActionMenuItem[] {
+    const items: ActionMenuItem[] = [];
+    if (page.relation === 'FRIENDS') {
+      items.push({
+        id: 'unfriend',
+        label: this.language.t('feed.friends.unfriend'),
+        icon: 'user-minus',
+        danger: true,
+        testId: 'member-unfriend',
+      });
+    }
+    items.push({
+      id: 'block',
+      label: this.language.t('feed.member.block'),
+      icon: 'ban',
+      danger: true,
+      testId: 'member-block',
+    });
+    return items;
+  }
+
+  memberAction(id: string): void {
+    if (id === 'unfriend') this.act('unfriend');
+    else if (id === 'block') this.block();
   }
 
   act(action: FriendAction): void {

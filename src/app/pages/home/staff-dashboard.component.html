@@ -118,29 +118,54 @@
                   [attr.data-testid]="'dashboard-training-' + training.id"
                 >
                   <div class="training__main">
-                    <span class="training__time num">{{
-                      range(training.trainingTime)
-                    }}</span>
+                    <div class="training__head">
+                      <a
+                        class="training__time num"
+                        [routerLink]="['/workouts/schedule', training.id]"
+                        [attr.aria-label]="
+                          'dashboard.trainings.detailsFor'
+                            | transloco: { training: describe(training) }
+                        "
+                        >{{ range(training.trainingTime) }}</a
+                      >
+                      @if (canRegister(training)) {
+                        <span class="training__actions">
+                          <a
+                            class="btn"
+                            [class.btn--primary]="state === 'UNREGISTERED'"
+                            [class.btn--secondary]="state !== 'UNREGISTERED'"
+                            routerLink="/attendance/new"
+                            [queryParams]="registerQuery(training)"
+                            [attr.aria-label]="
+                              'dashboard.trainings.registerFor'
+                                | transloco: { training: describe(training) }
+                            "
+                            >{{
+                              'dashboard.trainings.registerShort' | transloco
+                            }}</a
+                          >
+                        </span>
+                      }
+                    </div>
                     <span class="training__where"
                       >{{ training.gym.name }} ·
                       {{ training.trainer.name }}</span
                     >
-                    <span class="training__meta text-muted">
-                      {{
-                        training.workout
-                          ? training.workout.title ||
-                            ('workouts.list.untitled' | transloco)
-                          : ('dashboard.trainings.noWorkout' | transloco)
-                      }}
-                      ·
-                      {{
+                    <span class="training__facts">
+                      @if (training.workout) {
+                        <span
+                          class="training__workout"
+                          [title]="'schedules.days.hasWorkout' | transloco"
+                          ><app-icon name="clipboard" /><span
+                            class="visually-hidden"
+                            >{{ 'schedules.days.hasWorkout' | transloco }}</span
+                          ></span
+                        >
+                      }
+                      <span>{{
                         'schedules.days.booked'
                           | transloco: { count: training.bookedCount }
-                      }}
-                    </span>
-                  </div>
-                  <div class="training__aside">
-                    <span class="training__chips">
+                      }}</span>
                       @if (training.weekStatus === 'DRAFT') {
                         <app-chip tone="neutral">{{
                           'dashboard.trainings.draft' | transloco
@@ -176,43 +201,27 @@
                           >
                         }
                       }
-                    </span>
-                    @if (
-                      state === 'REGISTERED' &&
-                      training.unregisteredTraineeIds.length
-                    ) {
-                      <span class="training__note text-muted">{{
-                        'dashboard.trainings.bookedNotRegistered'
-                          | transloco
-                            : { count: training.unregisteredTraineeIds.length }
-                      }}</span>
-                    }
-                    <span class="training__actions">
-                      <a
-                        class="btn btn--ghost"
-                        [routerLink]="['/workouts/schedule', training.id]"
-                        [attr.aria-label]="
-                          'dashboard.trainings.detailsFor'
-                            | transloco: { training: describe(training) }
-                        "
-                        >{{ 'dashboard.trainings.details' | transloco }}</a
-                      >
-                      @if (canRegister(training)) {
-                        <a
-                          class="btn"
-                          [class.btn--primary]="state === 'UNREGISTERED'"
-                          [class.btn--secondary]="state !== 'UNREGISTERED'"
-                          routerLink="/attendance/new"
-                          [queryParams]="registerQuery(training)"
-                          [attr.aria-label]="
-                            'dashboard.trainings.registerFor'
-                              | transloco: { training: describe(training) }
-                          "
-                          >{{ 'dashboard.trainings.register' | transloco }}</a
-                        >
+                      @if (
+                        state === 'REGISTERED' &&
+                        training.unregisteredTraineeIds.length
+                      ) {
+                        <span>{{
+                          'dashboard.trainings.bookedNotRegistered'
+                            | transloco
+                              : {
+                                  count: training.unregisteredTraineeIds.length,
+                                }
+                        }}</span>
                       }
                     </span>
                   </div>
+                  <a
+                    class="training__chevron"
+                    tabindex="-1"
+                    aria-hidden="true"
+                    [routerLink]="['/workouts/schedule', training.id]"
+                    ><app-icon name="chevron-right"
+                  /></a>
                 </li>
               }
             </ul>

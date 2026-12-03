@@ -285,13 +285,17 @@ test.describe('J21 records', () => {
       await expect(list.getByRole('listitem')).toHaveCount(2);
 
       // Edit the deadlift: the form goes back to the Mine tab.
+      // Edit and Delete are in the result's "⋯" menu.
       await list
-        .getByRole('link', {
-          name: t('records.mine.edit', {
+        .getByRole('button', {
+          name: t('records.mine.menu', {
             name: 'Deadlift',
             day: '12 Nov 2026',
           }),
         })
+        .click();
+      await list
+        .getByRole('button', { name: t('records.mine.editAction') })
         .click();
       await expect(
         page.getByRole('link', { name: t('records.form.backToMine') }),
@@ -316,8 +320,11 @@ test.describe('J21 records', () => {
       });
       await list
         .getByRole('button', {
-          name: t('records.mine.delete', { name: 'Fran', day: '18 Nov 2026' }),
+          name: t('records.mine.menu', { name: 'Fran', day: '18 Nov 2026' }),
         })
+        .click();
+      await list
+        .getByRole('button', { name: t('records.mine.deleteAction') })
         .click();
       await expect
         .poll(() => api.calls('DELETE', '/api/benchmark-results/mine-1'))
@@ -327,6 +334,21 @@ test.describe('J21 records', () => {
       );
       await expect(page.getByTestId('my-result-mine-1')).toHaveCount(0);
       await expect(list.getByRole('listitem')).toHaveCount(1);
+
+      // The only row's menu opens over the page, not inside the list's card (which clips and
+      // would scroll its rows): Delete can be clicked, and the card stays as it was.
+      await list
+        .getByRole('button', {
+          name: t('records.mine.menu', {
+            name: 'Deadlift',
+            day: '12 Nov 2026',
+          }),
+        })
+        .click();
+      await list
+        .getByRole('button', { name: t('records.mine.deleteAction') })
+        .click({ trial: true, timeout: 3000 });
+      expect(await list.evaluate((card) => card.scrollTop)).toBe(0);
     },
   );
 });

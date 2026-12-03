@@ -145,7 +145,7 @@ describe('StaffDashboardComponent', () => {
     page.query<HTMLElement>(`[data-testid="dashboard-training-${id}"]`)!;
   const registerLink = (id: string) =>
     [...row(id).querySelectorAll<HTMLAnchorElement>('a')].find(
-      (link) => link.textContent?.trim() === copy.trainings.register,
+      (link) => link.textContent?.trim() === copy.trainings.registerShort,
     );
 
   it("asks for today's and tomorrow's trainings (Sofia days) and starts on the trainer's own", async () => {
@@ -201,7 +201,9 @@ describe('StaffDashboardComponent', () => {
       '[data-testid="dashboard-training-status"]',
     );
     expect(status?.textContent?.trim()).toBe(copy.trainings.unregistered);
-    expect(row('night').textContent).toContain('Fran');
+    // The workout of the day shows as a named icon, not its title.
+    expect(row('night').textContent).toContain(en.schedules.days.hasWorkout);
+    expect(row('night').textContent).not.toContain('Fran');
     expect(row('night').textContent).toContain('2 booked');
     const link = registerLink('night')!;
     expect(link.classList).toContain('btn--primary');
@@ -211,11 +213,14 @@ describe('StaffDashboardComponent', () => {
     expect(link.getAttribute('aria-label')).toBe(
       'Register attendance for the training on Sunday, 22 November 00:15 – 01:15, Center',
     );
-    expect(
-      [...row('night').querySelectorAll('a')]
-        .find((a) => a.textContent?.trim() === copy.trainings.details)
-        ?.getAttribute('href'),
-    ).toBe('/workouts/schedule/night');
+    // The time is the link to the training's page.
+    const details = [...row('night').querySelectorAll('a')].find(
+      (a) =>
+        a.getAttribute('aria-label') ===
+        'Details of the training on Sunday, 22 November 00:15 – 01:15, Center',
+    )!;
+    expect(details.textContent?.trim()).toBe('00:15 – 01:15');
+    expect(details.getAttribute('href')).toBe('/workouts/schedule/night');
   });
 
   it("shows a registered training's count and who booked but isn't registered", async () => {

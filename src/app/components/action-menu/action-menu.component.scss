@@ -13,11 +13,10 @@
   }
 }
 
+// Fixed to the window (placed by the component), above the tab bar like the account menu.
 .action-menu__list {
-  position: absolute;
-  top: calc(100% + var(--space-1));
-  right: 0;
-  z-index: 5;
+  position: fixed;
+  z-index: 30;
   display: grid;
   width: max-content;
   min-width: 12rem;

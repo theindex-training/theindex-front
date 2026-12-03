@@ -10,9 +10,12 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Subscription } from 'rxjs';
+import {
+  ActionMenuComponent,
+  ActionMenuItem,
+} from '../../components/action-menu/action-menu.component';
 import { ChipComponent } from '../../components/chip/chip.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
-import { IconComponent } from '../../components/icon/icon.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { SearchFieldComponent } from '../../components/search-field/search-field.component';
 import {
@@ -56,7 +59,7 @@ const TABS: RecordsTab[] = ['benchmarks', 'lifts', 'mine'];
     SkeletonListComponent,
     EmptyStateComponent,
     ChipComponent,
-    IconComponent,
+    ActionMenuComponent,
     BenchmarkCardComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -81,34 +84,29 @@ const TABS: RecordsTab[] = ['benchmarks', 'lifts', 'mine'];
       overflow-wrap: anywhere;
     }
 
-    .result__chips {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: var(--space-1);
-    }
-
-    // On phones the buttons get their own line under the score, so the name keeps its width.
+    // A result: the benchmark, its day and chips on the left; the score and its "⋯" on the right.
     .my-result {
-      flex-wrap: wrap;
+      align-items: flex-start;
     }
 
-    .result__actions {
+    .my-result__meta {
       display: flex;
-      flex-basis: 100%;
-      justify-content: flex-end;
-      gap: var(--space-1);
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-2);
     }
 
-    @media (min-width: 768px) {
-      .my-result {
-        flex-wrap: nowrap;
-      }
+    .my-result__aside {
+      display: flex;
+      flex-shrink: 0;
+      align-items: center;
+      gap: var(--space-1);
+      margin-right: calc(var(--space-2) * -1);
+    }
 
-      .result__actions {
-        flex-basis: auto;
-        flex-shrink: 0;
-      }
+    .my-result__score {
+      font-size: var(--text-lg);
+      font-weight: 600;
     }
   `,
 })
@@ -258,6 +256,36 @@ export class RecordsComponent implements OnInit {
         this.changeDetector.detectChanges();
       },
     });
+  }
+
+  /** A result's "⋯" menu: Edit (the result form, back to Mine) and Delete. */
+  resultActions(): ActionMenuItem[] {
+    return [
+      {
+        id: 'edit',
+        label: this.language.t('records.mine.editAction'),
+        icon: 'pencil',
+        testId: 'my-result-edit',
+      },
+      {
+        id: 'delete',
+        label: this.language.t('records.mine.deleteAction'),
+        icon: 'trash',
+        danger: true,
+        testId: 'my-result-delete',
+      },
+    ];
+  }
+
+  resultAction(result: BenchmarkResult, action: string): void {
+    if (action === 'edit') {
+      void this.router.navigate(
+        ['/records', result.benchmark.id, 'results', result.id],
+        { queryParams: { from: 'mine' } },
+      );
+    } else if (action === 'delete') {
+      this.deleteResult(result);
+    }
   }
 
   score(result: BenchmarkResult): string {

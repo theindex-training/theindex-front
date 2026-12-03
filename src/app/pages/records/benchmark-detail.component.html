@@ -3,7 +3,17 @@
     [title]="benchmark?.name ?? ('records.detail.title' | transloco)"
     [subtitle]="scoring()"
     [back]="{ label: ('records.backToRecords' | transloco), link: backLink }"
-  />
+  >
+    @if (!loading && !errorMessage && benchmark?.isActive && canLog) {
+      <a
+        pageHeaderAside
+        class="btn btn--primary"
+        data-testid="log-result"
+        [routerLink]="['/records', benchmark!.id, 'log']"
+        >{{ 'records.log' | transloco }}</a
+      >
+    }
+  </app-page-header>
 
   @if (loading) {
     <p class="notice" role="status">
@@ -18,15 +28,6 @@
       <p class="notice notice--warning" data-testid="benchmark-inactive">
         {{ 'records.detail.inactive' | transloco }}
       </p>
-    } @else if (canLog) {
-      <div class="detail-actions">
-        <a
-          class="btn btn--primary"
-          data-testid="log-result"
-          [routerLink]="['/records', benchmark.id, 'log']"
-          >{{ 'records.log' | transloco }}</a
-        >
-      </div>
     }
 
     @if (benchmark.description) {

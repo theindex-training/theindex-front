@@ -58,7 +58,9 @@ export type IconName =
   | 'feed'
   | 'thumbs-up'
   | 'message-circle'
-  | 'flag';
+  | 'flag'
+  | 'user-minus'
+  | 'ban';
 
 /**
  * Inline stroke icons in the Lucide style (24px grid, 2px round strokes, currentColor).

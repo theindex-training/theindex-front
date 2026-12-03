@@ -161,6 +161,13 @@ describe('MemberPageComponent', () => {
 
   const buttonNamed = (name: string) =>
     page.query<HTMLButtonElement>(`button[aria-label="${name}"]`);
+  // Unfriend and Block are in the "⋯" menu at the top of the page.
+  const openMenu = () => {
+    buttonNamed('More for Ana')!.click();
+    return page
+      .queryAll('[data-testid="member-menu"] .action-menu__item')
+      .map((item) => item.textContent?.trim());
+  };
 
   it('asks to be friends, then shows the page again with the new standing', async () => {
     await open(ana());
@@ -199,8 +206,11 @@ describe('MemberPageComponent', () => {
       page.query('[data-testid="member-friends-since"]')?.textContent?.trim(),
     ).toBe('Friends since 1 Dec 2026');
 
+    // Friends need no button: "Friends since" says it.
+    expect(page.query('[data-testid="member-actions"]')).toBeNull();
+    expect(openMenu()).toEqual(['Unfriend', 'Block']);
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-    buttonNamed('Unfriend Ana')!.click();
+    page.query<HTMLButtonElement>('[data-testid="member-unfriend"]')!.click();
     expect(confirm).toHaveBeenCalledWith('Unfriend Ana? They aren’t told.');
     http.expectNone('/api/friends/account-ana');
   });
@@ -222,7 +232,8 @@ describe('MemberPageComponent', () => {
   it('blocks after confirming and goes back to the feed', async () => {
     await open(ana());
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    buttonNamed('Block Ana')!.click();
+    expect(openMenu()).toEqual(['Block']);
+    page.query<HTMLButtonElement>('[data-testid="member-block"]')!.click();
     expect(confirm.mock.calls[0][0]).toContain('Block Ana?');
     const block = http.expectOne('/api/friends/blocks/account-ana');
     expect(block.request.method).toBe('PUT');
@@ -249,5 +260,6 @@ describe('MemberPageComponent', () => {
     signInAs('ADMIN');
     await open(ana());
     expect(page.query('[data-testid="member-actions"]')).toBeNull();
+    expect(page.query('[data-testid="member-menu"]')).toBeNull();
   });
 });

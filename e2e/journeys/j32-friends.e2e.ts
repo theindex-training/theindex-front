@@ -132,10 +132,14 @@ test.describe('J32 friends', () => {
       await expect(page).toHaveURL(/\/members\/account-elena$/);
       await expect(page.getByTestId('member-shares-friends')).toBeVisible();
       page.once('dialog', (dialog) => void dialog.accept());
+      // Block is in the member's "⋯" menu.
       await page
         .getByRole('button', {
-          name: t('feed.member.blockLabel', { name: 'Elena' }),
+          name: t('feed.friends.menu', { name: 'Elena' }),
         })
+        .click();
+      await page
+        .getByRole('button', { name: t('feed.member.block'), exact: true })
         .click();
       await expect(page).toHaveURL(/\/feed$/);
       expect(

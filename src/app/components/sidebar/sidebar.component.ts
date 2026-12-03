@@ -14,6 +14,7 @@ import { HolidaySwitchComponent } from '../../holidays/holiday-switch.component'
 import { BrandComponent } from '../brand/brand.component';
 import { LanguageSwitchComponent } from '../language-switch/language-switch.component';
 import { NavGroup, NavItem, isItemActive } from '../navigation/navigation';
+import { AccountMenuComponent } from '../account-menu/account-menu.component';
 import { NotificationBellComponent } from '../notifications/notification-bell.component';
 import { ThemeSwitchComponent } from '../theme-switch/theme-switch.component';
 import { UserBlockComponent } from '../user-block/user-block.component';
@@ -34,6 +35,7 @@ import { UserBlockComponent } from '../user-block/user-block.component';
     ThemeSwitchComponent,
     UserBlockComponent,
     NotificationBellComponent,
+    AccountMenuComponent,
   ],
   templateUrl: './sidebar.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,

@@ -47,13 +47,13 @@
                   [name]="s.member.name"
                   [photoUrl]="s.member.photoUrl"
                 />
-                <div>
+                <div class="friends__text">
                   <a
                     class="record__title"
                     [routerLink]="['/members', s.member.accountId]"
                     >{{ s.member.name }}</a
                   >
-                  <p class="record__meta">{{ trainedTogether(s) }}</p>
+                  <span class="record__meta">{{ trainedTogether(s) }}</span>
                 </div>
               </div>
               <div class="record__aside friends__actions">
@@ -290,29 +290,21 @@
         <li class="record">
           <div class="record__main friends__person">
             <app-avatar [name]="f.member.name" [photoUrl]="f.member.photoUrl" />
-            <div>
+            <div class="friends__text">
               <a
                 class="record__title"
                 [routerLink]="['/members', f.member.accountId]"
                 >{{ f.member.name }}</a
               >
-              <p class="record__meta">{{ friendsSince(f.since) }}</p>
+              <span class="record__meta">{{ friendsSince(f.since) }}</span>
             </div>
           </div>
-          <div class="record__aside">
-            <button
-              class="btn btn--ghost"
-              type="button"
-              [disabled]="busyId === f.member.accountId"
-              [attr.aria-label]="
-                'feed.friends.unfriendLabel'
-                  | transloco: { name: f.member.name }
-              "
-              (click)="act(f.member, 'unfriend')"
-            >
-              {{ 'feed.friends.unfriend' | transloco }}
-            </button>
-          </div>
+          <app-action-menu
+            [label]="'feed.friends.menu' | transloco: { name: f.member.name }"
+            [items]="friendActions()"
+            [disabled]="busyId === f.member.accountId"
+            (choose)="act(f.member, 'unfriend')"
+          />
         </li>
       }
     </ul>

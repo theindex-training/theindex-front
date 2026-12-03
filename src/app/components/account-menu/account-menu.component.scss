@@ -1,0 +1,59 @@
+:host {
+  display: inline-flex;
+}
+
+// The avatar as a 44px button, like the bell beside it.
+.account-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.account-menu__trigger:hover,
+.account-menu__trigger[aria-expanded='true'] {
+  background: var(--surface-2);
+}
+
+.account-menu__avatar {
+  --avatar-size: 2.25rem;
+  --avatar-radius: var(--radius-md);
+  --avatar-font-size: var(--text-sm);
+}
+
+// On the dark sidebar: the nav shell's tokens.
+.account-menu__trigger--nav {
+  .account-menu__avatar {
+    --avatar-bg: var(--nav-surface);
+    --avatar-color: var(--nav-text-strong);
+  }
+
+  &:hover,
+  &[aria-expanded='true'] {
+    background: var(--nav-surface);
+  }
+
+  &:focus-visible {
+    outline-color: var(--nav-accent);
+  }
+}
+
+// The user block in the nav shell's dark look, as in the sidebar and the sheet.
+.account-menu__panel {
+  position: fixed;
+  z-index: 30;
+  width: min(18rem, calc(100vw - var(--space-4)));
+  padding: var(--space-3);
+  border: 1px solid var(--nav-border);
+  border-radius: var(--radius-xl);
+  background: var(--nav-bg);
+  color: var(--nav-text-strong);
+  box-shadow: var(--shadow-md);
+}

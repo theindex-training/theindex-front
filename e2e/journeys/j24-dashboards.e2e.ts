@@ -107,7 +107,10 @@ test.describe('J24 dashboards', () => {
 
       // His own trainings: today's 18:00, which still needs attendance, and tomorrow's.
       await expect(day(page, TODAY).getByRole('listitem')).toHaveCount(1);
-      await expect(trainingRow(page, 's-evening')).toContainText('Fran');
+      // The workout of the day shows as a named icon.
+      await expect(trainingRow(page, 's-evening')).toContainText(
+        t('schedules.days.hasWorkout'),
+      );
       await expect(
         trainingRow(page, 's-evening').getByTestId('dashboard-training-status'),
       ).toHaveText(t('dashboard.trainings.unregistered'));

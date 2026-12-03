@@ -67,7 +67,10 @@ interface TraineeDay {
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trainee-schedule.component.html',
-  styleUrl: './trainee-schedule.component.scss',
+  styleUrls: [
+    '../home/dashboard-trainings.scss',
+    './trainee-schedule.component.scss',
+  ],
 })
 export class TraineeScheduleComponent implements OnInit {
   gyms: BookingGym[] = [];

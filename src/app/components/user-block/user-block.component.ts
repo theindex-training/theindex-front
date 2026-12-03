@@ -8,8 +8,8 @@ import { AvatarComponent } from '../avatar/avatar.component';
 import { IconComponent } from '../icon/icon.component';
 
 /**
- * Signed-in user plus My details (trainees, trainers) / Change password / Log out, on the
- * navigation shell. Trainees and trainers show their profile photo, or their name's initials once
+ * Signed-in user plus My profile (their members' page) and My details (trainees, trainers) /
+ * Change password / Log out, on the navigation shell and in the account menu. Trainees and trainers show their profile photo, or their name's initials once
  * their profile has loaded; admins (no profile) and the moment before show the email's initials.
  */
 @Component({
@@ -35,6 +35,8 @@ export class UserBlockComponent {
   readonly initials: string;
   /** Trainees and trainers have their own details to edit; admins have no profile. */
   readonly hasProfile: boolean;
+  /** Their account, whose members' page is "My profile". */
+  readonly accountId: string | null;
 
   constructor(
     private readonly authService: AuthService,
@@ -44,6 +46,7 @@ export class UserBlockComponent {
     this.email = this.authService.getUserEmail();
     this.role = this.authService.getUserRole();
     this.hasProfile = this.role === 'TRAINEE' || this.role === 'TRAINER';
+    this.accountId = this.authService.getAccountId();
     this.initials =
       (this.email ?? '')
         .replace(/[^a-z0-9]/gi, '')

@@ -51,13 +51,15 @@
   border-top: 1px solid var(--border);
 }
 
+// A training: the time (the link to its page) with the row's one action on its right, then who
+// trains it, then a line of small facts (the workout's icon, the count, chips). A chevron at the
+// row's end repeats the link for the mouse and the thumb (aria-hidden, out of the tab order).
 .training {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
 }
 
 .training__main {
@@ -66,52 +68,75 @@
   min-width: 0;
 }
 
+.training__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+
 .training__time {
+  color: var(--text);
   font-family: var(--font-heading);
   font-size: var(--text-xl);
   font-weight: 700;
   letter-spacing: var(--heading-tracking);
+  text-decoration: none;
+}
+
+.training__time:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+
+.training__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-left: auto;
 }
 
 .training__where {
   font-weight: 600;
 }
 
-.training__meta,
-.training__note {
+.training__facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--muted);
   font-size: var(--text-sm);
 }
 
-.training__aside {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2) var(--space-3);
-  margin-left: auto;
+// The workout of the day is out: an icon, named for screen readers and in a tooltip.
+.training__workout {
+  display: inline-flex;
+  color: var(--accent-text);
+  --icon-size: 1.125rem;
 }
 
-.training__chips,
-.training__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+.training__note {
+  color: var(--muted);
+  font-size: var(--text-sm);
 }
 
-// Phones: the actions get their own full-width line, primary last (on the right).
-@media (max-width: 767.98px) {
-  .training__aside {
-    justify-content: flex-start;
-    width: 100%;
-    margin-left: 0;
-  }
+.training__chevron {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  min-height: var(--touch-target);
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  --icon-size: 1.25rem;
+}
 
-  .training__actions {
-    width: 100%;
-  }
-
-  .training__actions > * {
-    flex: 1 1 auto;
-  }
+.training__chevron:hover {
+  background: var(--surface-2);
+  color: var(--text);
 }

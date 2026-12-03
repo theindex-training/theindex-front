@@ -81,6 +81,8 @@ describe('FriendsComponent', () => {
     const list = page.query('[data-testid="friends-list"]')!;
     expect(list.textContent).toContain('Maria');
     expect(list.textContent).toContain('Friends since 20 Nov 2026');
+    // No Unfriend button on the row: it waits in the menu.
+    expect(buttonNamed('Unfriend Maria')).toBeNull();
     expect(list.querySelector('a')?.getAttribute('href')).toBe(
       '/members/acc-maria',
     );
@@ -89,7 +91,9 @@ describe('FriendsComponent', () => {
   it('unfriends after confirming, and asks for the friends again', async () => {
     await open('/feed/friends');
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-    buttonNamed('Unfriend Maria')!.click();
+    // Unfriend is in the friend's "⋯" menu.
+    buttonNamed('More for Maria')!.click();
+    page.query<HTMLButtonElement>('[data-testid="friend-unfriend"]')!.click();
     expect(confirm).toHaveBeenCalledWith('Unfriend Maria? They aren’t told.');
     const unfriend = http.expectOne('/api/friends/acc-maria');
     expect(unfriend.request.method).toBe('DELETE');

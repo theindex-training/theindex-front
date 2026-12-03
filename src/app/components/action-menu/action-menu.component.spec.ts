@@ -29,6 +29,7 @@ describe('ActionMenuComponent', () => {
 
   afterEach(() => {
     (fixture.nativeElement as HTMLElement).remove();
+    vi.restoreAllMocks();
   });
 
   const trigger = () =>
@@ -79,6 +80,57 @@ describe('ActionMenuComponent', () => {
   it('a click outside closes it without choosing', async () => {
     await openMenu();
     document.body.click();
+    await page.settle();
+    expect(actions()).toEqual([]);
+    expect(chosen).toEqual([]);
+  });
+
+  // jsdom lays nothing out: the button's box and the list's size are given.
+  function layout(button: Partial<DOMRect>, list = { width: 192, height: 96 }) {
+    vi.spyOn(trigger(), 'getBoundingClientRect').mockReturnValue({
+      top: 0,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      ...button,
+    } as DOMRect);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(
+      list.width,
+    );
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(
+      list.height,
+    );
+    vi.spyOn(window, 'innerWidth', 'get').mockReturnValue(390);
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(844);
+  }
+  const listStyle = () => {
+    const list = page.query<HTMLElement>('.action-menu__list')!;
+    return { top: list.style.top, left: list.style.left };
+  };
+
+  // A list card clips its rows (overflow: hidden): the list is fixed to the window instead.
+  it("opens under the button, its right edge on the button's, kept inside the window", async () => {
+    layout({ top: 300, bottom: 344, left: 320, right: 364 });
+    await openMenu();
+    expect(listStyle()).toEqual({ top: '348px', left: '172px' });
+
+    trigger().click();
+    await page.settle();
+    // A button near the left edge: the list starts 8px in.
+    layout({ top: 300, bottom: 344, left: 16, right: 60 });
+    await openMenu();
+    expect(listStyle()).toEqual({ top: '348px', left: '8px' });
+  });
+
+  it('opens above the button when the window has no room under it', async () => {
+    layout({ top: 760, bottom: 804, left: 320, right: 364 });
+    await openMenu();
+    expect(listStyle()).toEqual({ top: '660px', left: '172px' });
+  });
+
+  it('closes when anything scrolls (the page or a list), since it would stay behind', async () => {
+    await openMenu();
+    document.body.dispatchEvent(new Event('scroll'));
     await page.settle();
     expect(actions()).toEqual([]);
     expect(chosen).toEqual([]);

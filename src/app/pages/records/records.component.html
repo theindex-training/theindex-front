@@ -66,17 +66,8 @@
                 [routerLink]="['/records', result.benchmark.id]"
                 >{{ result.benchmark.name }}</a
               >
-              <span class="record__meta">{{ day(result.performedOn) }}</span>
-              @if (result.note) {
-                <span
-                  class="record__meta result__note"
-                  [textContent]="result.note"
-                ></span>
-              }
-            </div>
-            <div class="record__aside">
-              <span class="num">{{ score(result) }}</span>
-              <span class="result__chips">
+              <span class="record__meta my-result__meta">
+                <span>{{ day(result.performedOn) }}</span>
                 @if (result.scaled) {
                   <app-chip tone="neutral">{{
                     'records.scaled' | transloco
@@ -88,46 +79,28 @@
                   }}</app-chip>
                 }
               </span>
+              @if (result.note) {
+                <span
+                  class="record__meta result__note"
+                  [textContent]="result.note"
+                ></span>
+              }
             </div>
-            <div class="result__actions">
-              <a
-                class="icon-btn"
-                data-testid="my-result-edit"
-                [routerLink]="[
-                  '/records',
-                  result.benchmark.id,
-                  'results',
-                  result.id,
-                ]"
-                [queryParams]="{ from: 'mine' }"
-                [attr.aria-label]="
-                  'records.mine.edit'
+            <div class="my-result__aside">
+              <span class="my-result__score num">{{ score(result) }}</span>
+              <app-action-menu
+                [label]="
+                  'records.mine.menu'
                     | transloco
                       : {
                           name: result.benchmark.name,
                           day: day(result.performedOn),
                         }
                 "
-              >
-                <app-icon name="pencil" />
-              </a>
-              <button
-                class="icon-btn icon-btn--danger"
-                type="button"
-                data-testid="my-result-delete"
+                [items]="resultActions()"
                 [disabled]="deletingId !== null"
-                [attr.aria-label]="
-                  'records.mine.delete'
-                    | transloco
-                      : {
-                          name: result.benchmark.name,
-                          day: day(result.performedOn),
-                        }
-                "
-                (click)="deleteResult(result)"
-              >
-                <app-icon name="trash" />
-              </button>
+                (choose)="resultAction(result, $event)"
+              />
             </div>
           </li>
         }

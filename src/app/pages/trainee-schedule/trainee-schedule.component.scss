@@ -1,4 +1,5 @@
-// The staff schedule's layout (schedules.component.scss, schedule-days.component.scss).
+// The staff schedule's toolbar and days (schedules.component.scss, schedule-days.component.scss);
+// the trainings are the dashboards' rows (dashboard-trainings.scss).
 .schedule-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -33,11 +34,6 @@
   list-style: none;
 }
 
-.day {
-  display: grid;
-  gap: var(--space-2);
-}
-
 .day__header {
   display: flex;
   align-items: center;
@@ -45,7 +41,6 @@
 }
 
 .day__title {
-  margin: 0;
   font-size: var(--text-lg);
 }
 
@@ -53,68 +48,6 @@
   color: var(--accent-text);
 }
 
-.day__empty {
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px dashed var(--border-strong);
-  border-radius: var(--radius-xl);
-}
-
-.slots {
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  background: var(--surface);
-  list-style: none;
-}
-
-.slots > li + li {
-  border-top: 1px solid var(--border);
-}
-
-.slot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-3);
-  min-height: var(--touch-target);
-  padding: var(--space-2) var(--space-4);
-}
-
-.slot--mine {
+.training--mine {
   box-shadow: inset 4px 0 0 var(--success);
-}
-
-.slot__time {
-  font-family: var(--font-heading);
-  font-size: var(--text-lg);
-  font-weight: 700;
-  letter-spacing: var(--heading-tracking);
-}
-
-.slot__trainer {
-  font-weight: 600;
-}
-
-.slot__workout {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--accent-border);
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-size: var(--text-sm);
-}
-
-.slot__count {
-  font-size: var(--text-sm);
-}
-
-.slot__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
 }
