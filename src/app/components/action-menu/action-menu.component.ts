@@ -21,6 +21,8 @@ export interface ActionMenuItem {
   icon?: IconName;
   /** A destructive action, in the danger colour. */
   danger?: boolean;
+  /** The action's `data-testid`. */
+  testId?: string;
 }
 
 let nextId = 0;

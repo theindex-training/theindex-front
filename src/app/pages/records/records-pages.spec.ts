@@ -308,8 +308,8 @@ describe('records pages', () => {
         ]);
       await page.settle();
       expect(rowsOf('[data-testid="my-results"]')).toEqual([
-        'Fran 20 Jun 2026 Unbroken 4:26 Personal best',
-        'Fran 20 Jun 2026 Unbroken 4:26 Scaled',
+        'Fran 20 Jun 2026 Personal best Unbroken 4:26',
+        'Fran 20 Jun 2026 Scaled Unbroken 4:26',
       ]);
     });
 
@@ -355,23 +355,33 @@ describe('records pages', () => {
 
     const row = (id: string) => `[data-testid="my-result-${id}"]`;
 
-    it('links each result to its edit form, coming back to the tab', async () => {
+    // Edit and Delete are in each result's "⋯" menu.
+    const menu = (id: string) => `${row(id)} .action-menu__trigger`;
+    async function choose(id: string, action: 'edit' | 'delete') {
+      await page.click(menu(id));
+      await page.click(`${row(id)} [data-testid="my-result-${action}"]`);
+    }
+
+    it("opens a result's edit form from its menu, coming back to the tab", async () => {
       await openMine([myResult(), DEADLIFT_RESULT]);
 
-      const edit = page.query(
-        `${row('mine-9')} [data-testid="my-result-edit"]`,
-      )!;
-      expect(edit.getAttribute('href')).toBe(
-        '/records/dl/results/mine-9?from=mine',
+      expect(page.query(menu('mine-9'))!.getAttribute('aria-label')).toBe(
+        'More for your Deadlift result of 20 Jun 2026',
       );
-      expect(edit.getAttribute('aria-label')).toBe(
-        'Edit your Deadlift result of 20 Jun 2026',
+      expect(page.query(menu('mine-1'))!.getAttribute('aria-label')).toBe(
+        'More for your Fran result of 20 Jun 2026',
       );
-      expect(
-        page
-          .query(`${row('mine-1')} [data-testid="my-result-delete"]`)
-          ?.getAttribute('aria-label'),
-      ).toBe('Delete your Fran result of 20 Jun 2026');
+      await page.click(menu('mine-9'));
+      const items = page
+        .queryAll(`${row('mine-9')} .action-menu__item`)
+        .map((item) => item.textContent?.trim());
+      expect(items).toEqual(['Edit', 'Delete']);
+
+      await page.click(`${row('mine-9')} [data-testid="my-result-edit"]`);
+      expect(router.url).toBe('/records/dl/results/mine-9?from=mine');
+      http.expectOne('/api/benchmarks/dl').flush(DEADLIFT);
+      http.expectOne('/api/benchmark-results/mine-9').flush(DEADLIFT_RESULT);
+      await page.settle();
     });
 
     it('deletes a result after asking, then asks for the list again', async () => {
@@ -381,7 +391,7 @@ describe('records pages', () => {
       ]);
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-      await page.click(`${row('mine-1')} [data-testid="my-result-delete"]`);
+      await choose('mine-1', 'delete');
       expect(confirm).toHaveBeenCalledWith(
         "Delete your Fran result of 20 Jun 2026? This can't be undone.",
       );
@@ -399,7 +409,7 @@ describe('records pages', () => {
         .flush([myResult({ id: 'mine-2', timeSeconds: 300 })]);
       await page.settle();
       expect(rowsOf('[data-testid="my-results"]')).toEqual([
-        'Fran 20 Jun 2026 Unbroken 5:00 Personal best',
+        'Fran 20 Jun 2026 Personal best Unbroken 5:00',
       ]);
       expect(router.url).toBe('/records?tab=mine');
     });
@@ -408,7 +418,7 @@ describe('records pages', () => {
       await openMine([myResult()]);
       vi.spyOn(window, 'confirm').mockReturnValue(false);
 
-      await page.click(`${row('mine-1')} [data-testid="my-result-delete"]`);
+      await choose('mine-1', 'delete');
       http.expectNone('/api/benchmark-results/mine-1');
       expect(page.query(row('mine-1'))).not.toBeNull();
     });
@@ -417,7 +427,7 @@ describe('records pages', () => {
       await openMine([myResult()]);
       vi.spyOn(window, 'confirm').mockReturnValue(true);
 
-      await page.click(`${row('mine-1')} [data-testid="my-result-delete"]`);
+      await choose('mine-1', 'delete');
       refuse(
         http.expectOne('/api/benchmark-results/mine-1'),
         'Result not found',
@@ -426,11 +436,9 @@ describe('records pages', () => {
       await page.settle();
       expect(page.alert()).toBe('Result not found');
       expect(page.query(row('mine-1'))).not.toBeNull();
-      expect(
-        page.query<HTMLButtonElement>(
-          `${row('mine-1')} [data-testid="my-result-delete"]`,
-        )?.disabled,
-      ).toBe(false);
+      expect(page.query<HTMLButtonElement>(menu('mine-1'))?.disabled).toBe(
+        false,
+      );
     });
 
     it('an edit opened from the tab goes back to it, and saves back to it', async () => {

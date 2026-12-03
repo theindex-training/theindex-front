@@ -285,13 +285,17 @@ test.describe('J21 records', () => {
       await expect(list.getByRole('listitem')).toHaveCount(2);
 
       // Edit the deadlift: the form goes back to the Mine tab.
+      // Edit and Delete are in the result's "⋯" menu.
       await list
-        .getByRole('link', {
-          name: t('records.mine.edit', {
+        .getByRole('button', {
+          name: t('records.mine.menu', {
             name: 'Deadlift',
             day: '12 Nov 2026',
           }),
         })
+        .click();
+      await list
+        .getByRole('button', { name: t('records.mine.editAction') })
         .click();
       await expect(
         page.getByRole('link', { name: t('records.form.backToMine') }),
@@ -316,8 +320,11 @@ test.describe('J21 records', () => {
       });
       await list
         .getByRole('button', {
-          name: t('records.mine.delete', { name: 'Fran', day: '18 Nov 2026' }),
+          name: t('records.mine.menu', { name: 'Fran', day: '18 Nov 2026' }),
         })
+        .click();
+      await list
+        .getByRole('button', { name: t('records.mine.deleteAction') })
         .click();
       await expect
         .poll(() => api.calls('DELETE', '/api/benchmark-results/mine-1'))

@@ -19,6 +19,7 @@
           class="action-menu__item"
           type="button"
           [class.action-menu__item--danger]="item.danger"
+          [attr.data-testid]="item.testId ?? null"
           (click)="pick(item)"
         >
           @if (item.icon) {

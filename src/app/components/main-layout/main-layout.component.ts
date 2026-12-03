@@ -16,6 +16,7 @@ import { SurvachkaDialogComponent } from '../../holidays/survachka-dialog.compon
 import { FeedInviteDialogComponent } from '../../pages/feed/feed-invite-dialog.component';
 import { BrandComponent } from '../brand/brand.component';
 import { NavSheetComponent } from '../nav-sheet/nav-sheet.component';
+import { AccountMenuComponent } from '../account-menu/account-menu.component';
 import { NotificationBellComponent } from '../notifications/notification-bell.component';
 import { NotificationsPanelComponent } from '../notifications/notifications-panel.component';
 import { NotificationsService } from '../../services/notifications.service';
@@ -40,6 +41,7 @@ const DESKTOP_QUERY = '(min-width: 1024px)';
     TabBarComponent,
     NavSheetComponent,
     NotificationBellComponent,
+    AccountMenuComponent,
     NotificationsPanelComponent,
   ],
   templateUrl: './main-layout.component.html',

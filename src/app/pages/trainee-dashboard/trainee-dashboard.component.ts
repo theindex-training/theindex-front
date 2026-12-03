@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import { IconComponent } from '../../components/icon/icon.component';
 import { ChipComponent } from '../../components/chip/chip.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -70,6 +71,7 @@ interface UpcomingDay {
   selector: 'app-trainee-dashboard',
   standalone: true,
   imports: [
+    IconComponent,
     UiMessagePipe,
     TranslocoPipe,
     CommonModule,

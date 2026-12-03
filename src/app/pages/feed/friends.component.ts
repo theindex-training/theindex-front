@@ -10,6 +10,10 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable, Subject, Subscription, debounceTime } from 'rxjs';
+import {
+  ActionMenuComponent,
+  ActionMenuItem,
+} from '../../components/action-menu/action-menu.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -51,6 +55,7 @@ import {
   selector: 'app-friends',
   standalone: true,
   imports: [
+    ActionMenuComponent,
     RouterLink,
     TranslocoPipe,
     UiMessagePipe,
@@ -229,7 +234,20 @@ export class FriendsComponent implements OnInit {
       });
   }
 
-  /** An action from a row's friend button. */
+  /** A friend's "⋯" menu: Unfriend, which people seldom need. */
+  friendActions(): ActionMenuItem[] {
+    return [
+      {
+        id: 'unfriend',
+        label: this.language.t('feed.friends.unfriend'),
+        icon: 'user-minus',
+        danger: true,
+        testId: 'friend-unfriend',
+      },
+    ];
+  }
+
+  /** An action from a row's friend button or a friend's menu. */
   act(person: FeedMember, action: FriendAction): void {
     const id = person.accountId;
     if (!id) return;

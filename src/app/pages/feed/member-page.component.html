@@ -40,28 +40,34 @@
             </p>
           }
         </div>
+        <!-- Unfriend and Block, seldom needed, in the "⋯" menu. -->
+        @if (canBefriend && !page.isMe) {
+          <app-action-menu
+            class="member__menu"
+            data-testid="member-menu"
+            [label]="
+              'feed.friends.menu' | transloco: { name: page.member.name }
+            "
+            [items]="memberActions(page)"
+            [disabled]="acting"
+            (choose)="memberAction($event)"
+          />
+        }
       </div>
 
       @if (canBefriend && !page.isMe) {
-        <div class="member__actions" data-testid="member-actions">
-          <app-friend-button
-            [relation]="page.relation"
-            [name]="page.member.name"
-            [busy]="acting"
-            (action)="act($event)"
-          />
-          <button
-            class="btn btn--ghost member__block"
-            type="button"
-            [disabled]="acting"
-            [attr.aria-label]="
-              'feed.member.blockLabel' | transloco: { name: page.member.name }
-            "
-            (click)="block()"
-          >
-            {{ 'feed.member.block' | transloco }}
-          </button>
-        </div>
+        <!-- Friends already say so above ("Friends since"); the others get their next step. -->
+        @if (page.relation !== 'FRIENDS') {
+          <div class="member__actions" data-testid="member-actions">
+            <app-friend-button
+              [relation]="page.relation"
+              [name]="page.member.name"
+              [canUnfriend]="false"
+              [busy]="acting"
+              (action)="act($event)"
+            />
+          </div>
+        }
         @if (actionError) {
           <p class="notice notice--danger" role="alert">
             {{ actionError | uiMessage }}

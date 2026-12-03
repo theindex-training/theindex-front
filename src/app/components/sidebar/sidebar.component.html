@@ -3,9 +3,11 @@
   <div class="sidebar__brand">
     <app-brand [inShell]="true" />
     <app-notification-bell
+      class="sidebar__bell"
       variant="nav"
       (open)="openNotifications.emit($event)"
     />
+    <app-account-menu variant="nav" />
   </div>
 
   <nav class="sidebar__nav" [attr.aria-label]="'nav.mainLabel' | transloco">

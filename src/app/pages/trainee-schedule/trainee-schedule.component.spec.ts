@@ -13,6 +13,7 @@ import { SCHEDULE_GYM_KEY } from '../schedules/schedule-gym';
 import { TraineeScheduleComponent } from './trainee-schedule.component';
 
 const texts = en.traineeSchedule;
+const workoutOut = en.schedules.days.hasWorkout;
 
 const GYMS = [
   { id: 'gym-c', name: 'Center', preferred: false },
@@ -122,14 +123,14 @@ describe('TraineeScheduleComponent', () => {
 
   const row = (id: string) =>
     page.query(`[data-testid="trainee-training-${id}"]`)!;
+  // The time (the link), the action or note beside it, the trainer, then the small facts.
   const rowText = (id: string) =>
-    Array.from(row(id).querySelectorAll(':scope > span'))
-      // The actions (chip, note, links, button) are laid out apart: read them one by one.
-      .map((part) =>
-        (part.children.length ? Array.from(part.children) : [part])
-          .map((item) => (item.textContent ?? '').replace(/\s+/g, ' ').trim())
-          .join(' '),
-      )
+    Array.from(
+      row(id).querySelectorAll(
+        '.training__time, .training__actions > *, .training__where, .training__facts > *',
+      ),
+    )
+      .map((part) => (part.textContent ?? '').replace(/\s+/g, ' ').trim())
       .filter(Boolean)
       .join(' | ');
   const buttonIn = (id: string) => row(id).querySelector('button');
@@ -140,18 +141,18 @@ describe('TraineeScheduleComponent', () => {
 
     // Past: only its page (with the workout) is left.
     expect(rowText('t-thu')).toBe(
-      `18:00 – 23:00 | Velcho Sokolov | 5 booked | Booked ${texts.details}`,
+      `18:00 – 23:00 | Velcho Sokolov | 5 booked | Booked`,
     );
     expect(buttonIn('t-thu')).toBeNull();
     expect(rowText('t-soon')).toBe(
-      `00:45 – 23:00 | Velcho Sokolov | 1 booked | ${texts.closed} ${texts.details}`,
+      `00:45 – 23:00 | ${texts.closed} | Velcho Sokolov | 1 booked`,
     );
     expect(linkIn('t-soon')!.getAttribute('aria-label')).toBe(
       'Details of Friday, 13 November 00:45 – 23:00',
     );
     // Open: Details leads to the training's page, Book books it right here.
     expect(rowText('t-fri')).toBe(
-      `18:00 – 23:00 | Velcho Sokolov | Helen | 3 booked | ${texts.details} ${texts.book}`,
+      `18:00 – 23:00 | ${texts.book} | Velcho Sokolov | ${workoutOut} | 3 booked`,
     );
     expect(linkIn('t-fri')!.getAttribute('aria-label')).toBe(
       'Details of Friday, 13 November 18:00 – 23:00',
@@ -163,7 +164,7 @@ describe('TraineeScheduleComponent', () => {
     expect(buttonIn('t-fri')!.classList).toContain('btn--primary');
     // Booked: its page, and Cancel booking right here.
     expect(rowText('t-sat')).toBe(
-      `07:10 – 23:00 | Velcho Sokolov | 2 booked | Booked ${texts.details} ${texts.cancel}`,
+      `07:10 – 23:00 | ${texts.cancelShort} | Velcho Sokolov | 2 booked | Booked`,
     );
     expect(linkIn('t-sat')!.getAttribute('href')).toBe('/schedule/t-sat');
     expect(page.text()).toContain(texts.rules);
@@ -176,7 +177,7 @@ describe('TraineeScheduleComponent', () => {
     });
 
     expect(rowText('t-sat')).toBe(
-      `07:10 – 23:00 | Velcho Sokolov | 2 booked | Booked ${texts.cancelClosed} ${texts.details}`,
+      `07:10 – 23:00 | ${texts.cancelClosed} | Velcho Sokolov | 2 booked | Booked`,
     );
     expect(buttonIn('t-sat')).toBeNull();
   });
@@ -284,7 +285,7 @@ describe('TraineeScheduleComponent', () => {
       'Booking for this training has closed (30 minutes before it starts)',
     );
     expect(rowText('t-fri')).toBe(
-      `18:00 – 23:00 | Velcho Sokolov | Helen | 3 booked | ${texts.closed} ${texts.details}`,
+      `18:00 – 23:00 | ${texts.closed} | Velcho Sokolov | ${workoutOut} | 3 booked`,
     );
   });
 
@@ -314,7 +315,7 @@ describe('TraineeScheduleComponent', () => {
     await page.settle();
 
     expect(rowText('t-sat')).toBe(
-      `07:10 – 23:00 | Velcho Sokolov | 1 booked | ${texts.details} ${texts.book}`,
+      `07:10 – 23:00 | ${texts.book} | Velcho Sokolov | 1 booked`,
     );
   });
 

@@ -1,0 +1,29 @@
+<button
+  #trigger
+  class="account-menu__trigger"
+  type="button"
+  data-testid="account-menu"
+  [class.account-menu__trigger--nav]="variant === 'nav'"
+  [attr.aria-label]="'common.accountMenu' | transloco"
+  [attr.title]="'common.accountMenu' | transloco"
+  [attr.aria-expanded]="open"
+  [attr.aria-controls]="panelId"
+  (click)="toggle()"
+>
+  <app-avatar
+    class="account-menu__avatar"
+    [name]="avatarName"
+    [photoUrl]="photoUrl"
+  />
+</button>
+@if (open) {
+  <div
+    #panel
+    class="account-menu__panel"
+    [id]="panelId"
+    [style.top.px]="position.top"
+    [style.left.px]="position.left"
+  >
+    <app-user-block layout="list" />
+  </div>
+}

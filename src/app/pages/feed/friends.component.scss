@@ -11,6 +11,13 @@
   --avatar-size: 2.75rem;
 }
 
+// The name over its line ("Friends since…"), as close as a record's title and meta.
+.friends__text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+
 // The actions may take the row's whole width on phones, and wrap inside it.
 .record__aside {
   flex-shrink: 1;

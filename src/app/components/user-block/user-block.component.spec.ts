@@ -123,6 +123,39 @@ describe('UserBlockComponent', () => {
     expect(myDetails((await render()).el)).toBeUndefined();
   });
 
+  it("lists My profile first for trainees and trainers, linking their members' page", async () => {
+    const actions = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll('.user__action')).map((a) =>
+        a.textContent?.trim(),
+      );
+    const myProfile = (el: HTMLElement) =>
+      Array.from(el.querySelectorAll('a')).find(
+        (a) => a.textContent?.trim() === en.common.myProfile,
+      );
+
+    for (const role of ['TRAINEE', 'TRAINER'] as const) {
+      signInAs(role);
+      const { el } = await render();
+      expect(actions(el)).toEqual([
+        en.common.myProfile,
+        en.common.myDetails,
+        en.common.changePassword,
+        en.common.logOut,
+      ]);
+      expect(myProfile(el)?.getAttribute('href')).toBe(
+        `/members/account-${role.toLowerCase()}`,
+      );
+    }
+
+    signInAs('ADMIN');
+    const admin = (await render()).el;
+    expect(myProfile(admin)).toBeUndefined();
+    expect(actions(admin)).toEqual([
+      en.common.changePassword,
+      en.common.logOut,
+    ]);
+  });
+
   it("shows a trainee's or trainer's name initials once their profile loads, and their photo instead when they have one", async () => {
     signInAs('TRAINEE', { email: 'vanko77@gym.test' });
     const { fixture, el } = await render();

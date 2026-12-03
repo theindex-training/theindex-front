@@ -14,9 +14,13 @@
       </h1>
       <app-holiday-gift />
     </div>
-    @if (subtitle) {
-      <p class="page-header__subtitle">{{ subtitle }}</p>
-    }
+    <!-- The subtitle, with a page's own action at the end of its line ([pageHeaderAside]). -->
+    <div class="page-header__sub">
+      @if (subtitle) {
+        <p class="page-header__subtitle">{{ subtitle }}</p>
+      }
+      <ng-content select="[pageHeaderAside]" />
+    </div>
   </div>
 
   @if (action) {

@@ -217,7 +217,10 @@ test.describe('J8 trainee self-service', () => {
           .getByRole('navigation', { name: tBg('nav.mainLabel') })
           .getByRole('link', { name: tBg('nav.feed') }),
       ).toBeVisible();
-      await page.getByRole('button', { name: tBg('nav.account') }).click();
+      // Exact: the top bar's account menu („Вашият акаунт“) holds the word too.
+      await page
+        .getByRole('button', { name: tBg('nav.account'), exact: true })
+        .click();
       await choose(page.getByRole('dialog'), tBg('common.language'), 'EN');
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 

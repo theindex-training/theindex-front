@@ -278,7 +278,9 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
       expect(text).toContain('Today · Sunday, 22 November');
       expect(text).toContain('07:00 – 08:00');
       expect(text).toContain('Center · Velcho');
-      expect(text).toContain('Fran');
+      // The workout of the day shows as a named icon, not its title.
+      expect(text).toContain(en.schedules.days.hasWorkout);
+      expect(text).not.toContain('Fran');
       expect(text).toContain(en.traineeSchedule.booked);
       expect(morning.querySelector('a')!.getAttribute('href')).toBe(
         '/schedule/morning-booked',
@@ -331,7 +333,9 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
         en.traineeSchedule.booked,
       );
       expect(row('loz-today').textContent).not.toContain('Lozenets');
-      expect(row('loz-today').textContent).toContain('Fran');
+      expect(row('loz-today').textContent).toContain(
+        en.schedules.days.hasWorkout,
+      );
     });
 
     it('switches gym and remembers it on the device', async () => {
@@ -385,7 +389,7 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
       expect(myBookings()).toEqual(['center-booked']);
 
-      button('center-booked', en.traineeSchedule.cancel)!.click();
+      button('center-booked', en.traineeSchedule.cancelShort)!.click();
       expect(confirm).toHaveBeenCalledWith(
         'Cancel your booking for Sunday, 22 November 07:00 – 08:00?',
       );

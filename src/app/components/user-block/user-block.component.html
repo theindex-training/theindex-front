@@ -20,8 +20,14 @@
 
   <div class="user__actions">
     @if (hasProfile) {
+      @if (accountId) {
+        <a class="user__action" [routerLink]="['/members', accountId]">
+          <app-icon name="user" />
+          {{ 'common.myProfile' | transloco }}
+        </a>
+      }
       <a class="user__action" routerLink="/my-details">
-        <app-icon name="user" />
+        <app-icon name="pencil" />
         {{ 'common.myDetails' | transloco }}
       </a>
     }
