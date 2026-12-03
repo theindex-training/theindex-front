@@ -2279,7 +2279,7 @@
       "staff": "The Index’s trainers and administrators see your data to run trainings, memberships and payments.",
       "members": "Other members see your name and photo next to your results on the leaderboards. For trainings, they see how many people booked, but not who. In the Feed, they see how many trained in each class with its coach, and only what you choose to share there.",
       "feed": "In the Feed you choose, for each kind, whether nobody, your friends or everyone sees it: the classes you attended (day, time, gym and coach), the badges you claim, your personal bests and that you joined. Nothing is shared until you choose, being friends never shows what you share with nobody, and sharing with fewer people hides what you shared from the others.",
-      "friends": "Friends are mutual: a member asks, the other accepts. Nobody else sees who your friends are. Declining a request, unfriending and blocking are silent. If you share your trainings with everyone, members who trained in at least 3 of the same classes in the last 90 days may see you suggested, with how many classes you shared; members who share their trainings only with friends, or with nobody, are never suggested. A block hides you and that member from each other in the Feed.",
+      "friends": "Friends are mutual: a member asks, the other accepts. Every member (a trainee or coach whose account is connected to an active profile) is listed by name and photo in the Feed’s members list, so others can find them and ask them to be friends; being listed shows nothing of what you share. Nobody else sees who your friends are. Declining a request, unfriending and blocking are silent. If you share your trainings with everyone, members who trained in at least 3 of the same classes in the last 90 days may see you suggested, with how many classes you shared; members who share their trainings only with friends, or with nobody, are never suggested. A block hides you and that member from each other in the Feed.",
       "noSale": "We don’t sell your data or share it for advertising."
     },
     "processors": {
@@ -3159,14 +3159,14 @@
         "dismiss": "Not now",
         "dismissLabel": "Don’t suggest {name} again",
         "directory": "Members",
-        "directoryHint": "Everyone who shares something in the feed.",
+        "directoryHint": "Everyone who trains or coaches at The Index. Ask the people you know to be friends.",
         "search": "Search members",
         "searchPlaceholder": "Name",
         "count": "{count, plural, one {# member} other {# members}}",
         "loading": "Loading the members",
         "loadError": "Couldn’t load the members",
-        "empty": "Nobody shares yet",
-        "emptyMessage": "Members appear here once they share something in the feed.",
+        "empty": "No other members yet",
+        "emptyMessage": "Members appear here once their account is connected to a trainee or coach profile.",
         "noMatches": "No members match"
       }
     }
