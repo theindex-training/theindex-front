@@ -60,7 +60,7 @@ const STAFF_GROUPS: NavGroup[] = [
         label: 'nav.registerAttendance',
         tabLabel: 'nav.register',
         route: '/attendance/new',
-        icon: 'check',
+        icon: 'user-check',
         primary: true,
       },
       {

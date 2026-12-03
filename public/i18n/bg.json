@@ -1297,7 +1297,6 @@
       "registered": "Отбелязани: {count}",
       "bookedNotRegistered": "{count, plural, one {# записан трениращ не е отбелязан} other {# записани трениращи не са отбелязани}}",
       "detailsFor": "Подробности за тренировката на {training}",
-      "registerShort": "Отбележи",
       "registerFor": "Отбележи присъствие за тренировката на {training}",
       "fullSchedule": "Цялото разписание"
     },

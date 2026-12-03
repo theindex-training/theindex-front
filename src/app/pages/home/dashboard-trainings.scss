@@ -68,14 +68,6 @@
   min-width: 0;
 }
 
-.training__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-}
-
 .training__time {
   color: var(--text);
   font-family: var(--font-heading);
@@ -124,26 +116,9 @@
   font-size: var(--text-sm);
 }
 
-.training__chevron {
-  display: flex;
-  align-self: stretch;
-  align-items: center;
-  justify-content: center;
-  width: 2rem;
-  min-height: var(--touch-target);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
-  --icon-size: 1.25rem;
-}
-
-.training__chevron:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-// The trainees' rows are cards: the time link stretches over the whole card (so a tap
+// The training rows are cards: the time link stretches over the whole card (so a tap
 // anywhere opens the training), and its one action is a small icon button in the
-// top-right corner, raised above the link so it books (or cancels) without opening.
+// top-right corner, raised above the link so it acts (book, cancel, register) without opening it.
 .training--card {
   position: relative;
   align-items: start;
@@ -184,7 +159,8 @@
   text-align: right;
 }
 
-// 44px to tap, a 36px square to see (drawn by ::before).
+// 44px to tap, a 36px square to see (drawn by ::before). A button (Book, Cancel) or a
+// link (staff's Register attendance).
 .training__icon-btn {
   position: relative;
   display: inline-flex;
@@ -197,6 +173,7 @@
   background: transparent;
   color: var(--text);
   cursor: pointer;
+  text-decoration: none;
   --icon-size: 1.25rem;
 }
 
@@ -214,24 +191,32 @@
 }
 
 .training__icon-btn:hover:not(:disabled) {
-  color: var(--danger);
+  color: var(--accent-text);
 }
 
 .training__icon-btn:hover:not(:disabled)::before {
+  border-color: var(--accent);
+}
+
+.training__icon-btn--danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.training__icon-btn--danger:hover:not(:disabled)::before {
   border-color: var(--danger);
 }
 
-.training__icon-btn--book,
-.training__icon-btn--book:hover:not(:disabled) {
+.training__icon-btn--primary,
+.training__icon-btn--primary:hover:not(:disabled) {
   color: var(--on-accent);
 }
 
-.training__icon-btn--book::before {
+.training__icon-btn--primary::before {
   border-color: var(--accent);
   background: var(--accent);
 }
 
-.training__icon-btn--book:hover:not(:disabled)::before {
+.training__icon-btn--primary:hover:not(:disabled)::before {
   border-color: transparent;
   background: color-mix(in srgb, var(--accent) 88%, var(--text));
 }

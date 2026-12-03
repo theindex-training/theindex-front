@@ -143,9 +143,10 @@ describe('StaffDashboardComponent', () => {
       );
   const row = (id: string) =>
     page.query<HTMLElement>(`[data-testid="dashboard-training-${id}"]`)!;
+  // The corner's icon link, by its tooltip.
   const registerLink = (id: string) =>
     [...row(id).querySelectorAll<HTMLAnchorElement>('a')].find(
-      (link) => link.textContent?.trim() === copy.trainings.registerShort,
+      (link) => link.title === en.nav.registerAttendance,
     );
 
   it("asks for today's and tomorrow's trainings (Sofia days) and starts on the trainer's own", async () => {
@@ -206,7 +207,7 @@ describe('StaffDashboardComponent', () => {
     expect(row('night').textContent).not.toContain('Fran');
     expect(row('night').textContent).toContain('2 booked');
     const link = registerLink('night')!;
-    expect(link.classList).toContain('btn--primary');
+    expect(link.classList).toContain('training__icon-btn--primary');
     expect(link.getAttribute('href')).toBe(
       `/attendance/new?date=${TODAY}&time=00:15&trainer=trainer-v&gym=gym-c&trainees=t-ana,t-boris`,
     );
@@ -234,7 +235,9 @@ describe('StaffDashboardComponent', () => {
     expect(row('registered').textContent).toContain(
       '1 booked trainee not registered',
     );
-    expect(registerLink('registered')!.classList).toContain('btn--secondary');
+    expect(registerLink('registered')!.classList).not.toContain(
+      'training__icon-btn--primary',
+    );
   });
 
   it("offers no Register for tomorrow's trainings, and marks a draft week's", async () => {

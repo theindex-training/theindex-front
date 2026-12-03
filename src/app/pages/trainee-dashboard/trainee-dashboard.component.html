@@ -253,7 +253,7 @@
                     <span class="training__actions">
                       @if (training.canCancel) {
                         <button
-                          class="training__icon-btn"
+                          class="training__icon-btn training__icon-btn--danger"
                           type="button"
                           [disabled]="!!busyId"
                           [attr.aria-busy]="busyId === training.id"
@@ -274,7 +274,7 @@
                       }
                       @if (training.canBook) {
                         <button
-                          class="training__icon-btn training__icon-btn--book"
+                          class="training__icon-btn training__icon-btn--primary"
                           type="button"
                           [disabled]="!!busyId"
                           [attr.aria-busy]="busyId === training.id"

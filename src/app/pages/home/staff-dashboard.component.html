@@ -113,40 +113,21 @@
               @for (training of day.trainings; track training.id) {
                 @let state = status(training);
                 <li
-                  class="training"
+                  class="training training--card"
                   [class.training--due]="state === 'UNREGISTERED'"
                   [attr.data-testid]="'dashboard-training-' + training.id"
                 >
                   <div class="training__main">
-                    <div class="training__head">
-                      <a
-                        class="training__time num"
-                        [routerLink]="['/workouts/schedule', training.id]"
-                        [attr.aria-label]="
-                          'dashboard.trainings.detailsFor'
-                            | transloco: { training: describe(training) }
-                        "
-                        >{{ range(training.trainingTime) }}</a
-                      >
-                      @if (canRegister(training)) {
-                        <span class="training__actions">
-                          <a
-                            class="btn"
-                            [class.btn--primary]="state === 'UNREGISTERED'"
-                            [class.btn--secondary]="state !== 'UNREGISTERED'"
-                            routerLink="/attendance/new"
-                            [queryParams]="registerQuery(training)"
-                            [attr.aria-label]="
-                              'dashboard.trainings.registerFor'
-                                | transloco: { training: describe(training) }
-                            "
-                            >{{
-                              'dashboard.trainings.registerShort' | transloco
-                            }}</a
-                          >
-                        </span>
-                      }
-                    </div>
+                    <!-- The card's one link: it stretches over the whole card. -->
+                    <a
+                      class="training__time num"
+                      [routerLink]="['/workouts/schedule', training.id]"
+                      [attr.aria-label]="
+                        'dashboard.trainings.detailsFor'
+                          | transloco: { training: describe(training) }
+                      "
+                      >{{ range(training.trainingTime) }}</a
+                    >
                     <span class="training__where"
                       >{{ training.gym.name }} ·
                       {{ training.trainer.name }}</span
@@ -215,13 +196,24 @@
                       }
                     </span>
                   </div>
-                  <a
-                    class="training__chevron"
-                    tabindex="-1"
-                    aria-hidden="true"
-                    [routerLink]="['/workouts/schedule', training.id]"
-                    ><app-icon name="chevron-right"
-                  /></a>
+                  @if (canRegister(training)) {
+                    <span class="training__actions">
+                      <a
+                        class="training__icon-btn"
+                        [class.training__icon-btn--primary]="
+                          state === 'UNREGISTERED'
+                        "
+                        routerLink="/attendance/new"
+                        [queryParams]="registerQuery(training)"
+                        [title]="'nav.registerAttendance' | transloco"
+                        [attr.aria-label]="
+                          'dashboard.trainings.registerFor'
+                            | transloco: { training: describe(training) }
+                        "
+                        ><app-icon name="user-check"
+                      /></a>
+                    </span>
+                  }
                 </li>
               }
             </ul>
@@ -272,7 +264,7 @@
       </span>
     </a>
     <a class="shortcut holiday-frost" routerLink="/attendance/new">
-      <span class="shortcut__icon"><app-icon name="check" /></span>
+      <span class="shortcut__icon"><app-icon name="user-check" /></span>
       <span class="shortcut__text">
         <span class="shortcut__title">{{
           'nav.registerAttendance' | transloco

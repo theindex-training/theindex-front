@@ -169,7 +169,9 @@ describe('TraineeScheduleComponent', () => {
     expect(buttonIn('t-fri')!.getAttribute('aria-label')).toBe(
       'Book Friday, 13 November 18:00 – 23:00',
     );
-    expect(buttonIn('t-fri')!.classList).toContain('training__icon-btn--book');
+    expect(buttonIn('t-fri')!.classList).toContain(
+      'training__icon-btn--primary',
+    );
     // Booked: its page, and Cancel booking right here.
     expect(rowText('t-sat')).toBe(
       `07:10 – 23:00 | Velcho Sokolov | 2 booked | Booked | ${texts.cancel}`,

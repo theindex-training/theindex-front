@@ -1297,7 +1297,6 @@
       "registered": "Registered: {count}",
       "bookedNotRegistered": "{count, plural, one {# booked trainee not registered} other {# booked trainees not registered}}",
       "detailsFor": "Details of the training on {training}",
-      "registerShort": "Register",
       "registerFor": "Register attendance for the training on {training}",
       "fullSchedule": "Full schedule"
     },
