@@ -1940,7 +1940,6 @@
     "detailsFor": "Details of {training}",
     "booking": "Booking...",
     "cancel": "Cancel booking",
-    "cancelShort": "Cancel",
     "cancelFor": "Cancel the booking for {training}",
     "cancelling": "Cancelling...",
     "closed": "Booking closed",

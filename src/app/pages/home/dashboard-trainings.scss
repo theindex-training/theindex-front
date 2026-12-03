@@ -140,3 +140,102 @@
   background: var(--surface-2);
   color: var(--text);
 }
+
+// The trainees' rows are cards: the time link stretches over the whole card (so a tap
+// anywhere opens the training), and its one action is a small icon button in the
+// top-right corner, raised above the link so it books (or cancels) without opening.
+.training--card {
+  position: relative;
+  align-items: start;
+  padding-block: var(--space-2);
+}
+
+.training--card:hover {
+  background: var(--surface-2);
+}
+
+.training--card:has(.training__time:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.training--card .training__main {
+  padding-block: var(--space-1);
+}
+
+.training--card .training__time::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.training--card .training__time:focus-visible {
+  outline: none;
+}
+
+.training--card .training__actions,
+.training--card .training__workout {
+  position: relative;
+  z-index: 1;
+}
+
+.training--card .training__note {
+  padding-block: var(--space-1);
+  text-align: right;
+}
+
+// 44px to tap, a 36px square to see (drawn by ::before).
+.training__icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  min-height: var(--touch-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  --icon-size: 1.25rem;
+}
+
+.training__icon-btn::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.training__icon-btn app-icon {
+  position: relative;
+}
+
+.training__icon-btn:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.training__icon-btn:hover:not(:disabled)::before {
+  border-color: var(--danger);
+}
+
+.training__icon-btn--book,
+.training__icon-btn--book:hover:not(:disabled) {
+  color: var(--on-accent);
+}
+
+.training__icon-btn--book::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.training__icon-btn--book:hover:not(:disabled)::before {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+.training__icon-btn:disabled {
+  cursor: not-allowed;
+}

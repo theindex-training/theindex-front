@@ -123,14 +123,22 @@ describe('TraineeScheduleComponent', () => {
 
   const row = (id: string) =>
     page.query(`[data-testid="trainee-training-${id}"]`)!;
-  // The time (the link), the action or note beside it, the trainer, then the small facts.
+  // The time (the card's link), the trainer, the small facts, then the action in the
+  // card's corner: an icon button, read by its tooltip, or a note.
   const rowText = (id: string) =>
     Array.from(
       row(id).querySelectorAll(
-        '.training__time, .training__actions > *, .training__where, .training__facts > *',
+        '.training__time, .training__where, .training__facts > *, .training__actions > *',
       ),
     )
-      .map((part) => (part.textContent ?? '').replace(/\s+/g, ' ').trim())
+      .map((part) =>
+        (part instanceof HTMLButtonElement
+          ? part.title
+          : (part.textContent ?? '')
+        )
+          .replace(/\s+/g, ' ')
+          .trim(),
+      )
       .filter(Boolean)
       .join(' | ');
   const buttonIn = (id: string) => row(id).querySelector('button');
@@ -145,14 +153,14 @@ describe('TraineeScheduleComponent', () => {
     );
     expect(buttonIn('t-thu')).toBeNull();
     expect(rowText('t-soon')).toBe(
-      `00:45 – 23:00 | ${texts.closed} | Velcho Sokolov | 1 booked`,
+      `00:45 – 23:00 | Velcho Sokolov | 1 booked | ${texts.closed}`,
     );
     expect(linkIn('t-soon')!.getAttribute('aria-label')).toBe(
       'Details of Friday, 13 November 00:45 – 23:00',
     );
-    // Open: Details leads to the training's page, Book books it right here.
+    // Open: the card leads to the training's page, Book books it right here.
     expect(rowText('t-fri')).toBe(
-      `18:00 – 23:00 | ${texts.book} | Velcho Sokolov | ${workoutOut} | 3 booked`,
+      `18:00 – 23:00 | Velcho Sokolov | ${workoutOut} | 3 booked | ${texts.book}`,
     );
     expect(linkIn('t-fri')!.getAttribute('aria-label')).toBe(
       'Details of Friday, 13 November 18:00 – 23:00',
@@ -161,10 +169,10 @@ describe('TraineeScheduleComponent', () => {
     expect(buttonIn('t-fri')!.getAttribute('aria-label')).toBe(
       'Book Friday, 13 November 18:00 – 23:00',
     );
-    expect(buttonIn('t-fri')!.classList).toContain('btn--primary');
+    expect(buttonIn('t-fri')!.classList).toContain('training__icon-btn--book');
     // Booked: its page, and Cancel booking right here.
     expect(rowText('t-sat')).toBe(
-      `07:10 – 23:00 | ${texts.cancelShort} | Velcho Sokolov | 2 booked | Booked`,
+      `07:10 – 23:00 | Velcho Sokolov | 2 booked | Booked | ${texts.cancel}`,
     );
     expect(linkIn('t-sat')!.getAttribute('href')).toBe('/schedule/t-sat');
     expect(page.text()).toContain(texts.rules);
@@ -177,7 +185,7 @@ describe('TraineeScheduleComponent', () => {
     });
 
     expect(rowText('t-sat')).toBe(
-      `07:10 – 23:00 | ${texts.cancelClosed} | Velcho Sokolov | 2 booked | Booked`,
+      `07:10 – 23:00 | Velcho Sokolov | 2 booked | Booked | ${texts.cancelClosed}`,
     );
     expect(buttonIn('t-sat')).toBeNull();
   });
@@ -236,7 +244,8 @@ describe('TraineeScheduleComponent', () => {
 
     buttonIn('t-fri')!.click();
     await page.settle();
-    expect(buttonIn('t-fri')!.textContent.trim()).toBe(texts.booking);
+    expect(buttonIn('t-fri')!.title).toBe(texts.booking);
+    expect(buttonIn('t-fri')!.getAttribute('aria-busy')).toBe('true');
     expect(buttonIn('t-fri')!.disabled).toBe(true);
     expect(buttonIn('t-sat')!.disabled).toBe(true);
     const request = http.expectOne('/api/bookings');
@@ -254,7 +263,7 @@ describe('TraineeScheduleComponent', () => {
     expect(router.url).toBe('/schedule/t-fri/booked');
   });
 
-  it("Details opens the training's page and books nothing", async () => {
+  it("the card's link opens the training's page and books nothing", async () => {
     await open();
 
     linkIn('t-fri')!.click();
@@ -285,7 +294,7 @@ describe('TraineeScheduleComponent', () => {
       'Booking for this training has closed (30 minutes before it starts)',
     );
     expect(rowText('t-fri')).toBe(
-      `18:00 – 23:00 | ${texts.closed} | Velcho Sokolov | ${workoutOut} | 3 booked`,
+      `18:00 – 23:00 | Velcho Sokolov | ${workoutOut} | 3 booked | ${texts.closed}`,
     );
   });
 
@@ -315,7 +324,7 @@ describe('TraineeScheduleComponent', () => {
     await page.settle();
 
     expect(rowText('t-sat')).toBe(
-      `07:10 – 23:00 | ${texts.book} | Velcho Sokolov | 1 booked`,
+      `07:10 – 23:00 | Velcho Sokolov | 1 booked | ${texts.book}`,
     );
   });
 
