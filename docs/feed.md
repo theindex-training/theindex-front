@@ -23,7 +23,7 @@ Built as specified, with these refinements: a post's page is `/feed/posts/:postI
 | Reactions | One per person per post, changeable: Like, Love, Fire, Strong, Respect, Haha, Sad, drawn as emoji (an explicit exception to the "no emoji" UI rule). |
 | Comments | On every post type, one level of replies, up to 500 characters, edit and delete your own. Admins remove anything, everyone can report. Trainers don't moderate. |
 | Your posts | Anyone can take a post about them off the feed ("Remove from feed"), or take themselves off a training card. |
-| Friends | Mutual friend requests (phase 3), a searchable directory of members who share, profile pages. Each sharing switch is Nobody / Friends / Everyone; friendship never shows what isn't shared. See "Friends (phase 3)". |
+| Friends | Mutual friend requests (phase 3), a searchable directory of every member, profile pages. Each sharing switch is Nobody / Friends / Everyone; friendship never shows what isn't shared. See "Friends (phase 3)". |
 | Nav | Staff: "Feed" right after Dashboard in the sidebar, first in the More sheet on phones (the staff tabs stay). Trainees: "Feed" takes the Exercises tab; Exercises moves to the Account sheet. |
 | Trainings | Every class with attendance gets its card once it has ended, even when no attendee shares: it then shows the coach and how many trained. There is no separate setting for coaches. |
 | PRs | A PR post stays when a later result beats it (it was a PR on its day), so its reactions and comments are kept. Only deleting the result deletes it. |
@@ -293,8 +293,11 @@ Decided Dec 2, 2026, with the owner:
   answered) and `FRIEND_ACCEPTED` (to the asker).
 - **Friends tab:** friends' personal posts the viewer can see, and the class cards a friend is
   named on (shares trainings with friends or everyone, didn't take themselves off) or coached.
-- **Directory** (Find tab): members who share anything, with friends or with everyone, searchable by
-  name. Nobody sees anyone else's friends: a member's page shows only the viewer's own standing.
+- **Directory** (Find tab): every member whose profile is active, whatever they share, searchable
+  by name (changed Dec 3, 2026, with the owner, so people can find and ask everyone who uses the
+  app; it listed only members who share until then). A row shows the name and photo only; what a
+  member shares is still decided by their settings, and there is no opt-out other than a block.
+  Nobody sees anyone else's friends: a member's page shows only the viewer's own standing.
 - **Suggestions** ("You trained together N times"): trainees in at least 3 of the viewer's classes
   (same gym, start and coach) over the last 90 days who share their trainings with **everyone**
   (the count reveals when they trained, which friends-only sharing keeps from strangers), never
