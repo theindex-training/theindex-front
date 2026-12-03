@@ -35,6 +35,7 @@ import { imageProblem } from './badge-admin';
         [month]="month()"
         [year]="year()"
         [grandSlam]="grandSlam()"
+        [special]="special()"
       />
       <div class="image-field__actions">
         <input
@@ -117,6 +118,8 @@ export class BadgeImageFieldComponent {
   readonly year = input<number | null>(null);
   /** A Grand Slam's year (drawn as its trophy). */
   readonly grandSlam = input<number | null>(null);
+  /** A special badge (drawn with its star). */
+  readonly special = input(false);
   readonly busy = input(false);
 
   readonly upload = output<File>();

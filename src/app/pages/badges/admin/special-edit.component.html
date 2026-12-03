@@ -1,0 +1,245 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="
+      badge?.name ||
+      ((isNew
+        ? 'badges.admin.special.newTitle'
+        : 'badges.admin.special.editTitle'
+      ) | transloco)
+    "
+    [subtitle]="'badges.admin.special.editSubtitle' | transloco"
+    [back]="{
+      label: ('badges.admin.backToList' | transloco),
+      link: '/badges/catalogue',
+    }"
+  />
+
+  @if (loading) {
+    <p class="notice" role="status">{{ 'badges.admin.loading' | transloco }}</p>
+  } @else if (loadError) {
+    <p class="notice notice--danger" role="alert">
+      {{ loadError | uiMessage }}
+    </p>
+  } @else {
+    <form class="panel" novalidate (submit)="$event.preventDefault(); save()">
+      @if (badge) {
+        <section class="panel-section" aria-labelledby="special-art-title">
+          <h2 class="panel__title" id="special-art-title">
+            {{ 'badges.admin.special.art' | transloco }}
+          </h2>
+          <p class="text-muted">
+            {{ 'badges.admin.special.artHint' | transloco }}
+          </p>
+          <app-badge-image-field
+            [label]="badge.name"
+            [imageUrl]="badge.imageUrl"
+            [special]="true"
+            [busy]="imageBusy"
+            (upload)="upload($event)"
+            (remove)="removeImage()"
+          />
+        </section>
+      } @else {
+        <p class="text-muted">
+          {{ 'badges.admin.special.artLater' | transloco }}
+        </p>
+      }
+
+      <div class="form-grid">
+        @let nameError = submitted && problems.name;
+        <div class="form-field">
+          <label class="form-field__label" for="special-name">{{
+            'badges.admin.fields.name' | transloco
+          }}</label>
+          <input
+            id="special-name"
+            type="text"
+            [maxLength]="nameMax"
+            [value]="name"
+            aria-describedby="special-name-help"
+            [attr.aria-invalid]="nameError"
+            (input)="name = $any($event.target).value"
+          />
+          @if (nameError) {
+            <span class="form-field__error" id="special-name-help">{{
+              'badges.admin.special.nameError' | transloco
+            }}</span>
+          } @else {
+            <span class="form-field__hint" id="special-name-help">{{
+              'badges.admin.special.nameHint' | transloco
+            }}</span>
+          }
+        </div>
+        @let descriptionError = submitted && problems.description;
+        <div class="form-field">
+          <label class="form-field__label" for="special-description">{{
+            'badges.admin.special.description' | transloco
+          }}</label>
+          <textarea
+            id="special-description"
+            rows="5"
+            [maxLength]="descriptionMax"
+            [value]="description"
+            aria-describedby="special-description-help"
+            [attr.aria-invalid]="descriptionError"
+            (input)="description = $any($event.target).value"
+          ></textarea>
+          @if (descriptionError) {
+            <span class="form-field__error" id="special-description-help">{{
+              'badges.admin.special.descriptionError' | transloco
+            }}</span>
+          } @else {
+            <span class="form-field__hint" id="special-description-help">{{
+              'badges.admin.special.descriptionHint' | transloco
+            }}</span>
+          }
+        </div>
+        <label class="form-field form-field--check">
+          <input
+            type="checkbox"
+            [checked]="isActive"
+            (change)="isActive = $any($event.target).checked"
+          />
+          <span>{{ 'badges.admin.special.active' | transloco }}</span>
+        </label>
+      </div>
+
+      @if (errorMessage) {
+        <p class="notice notice--danger" role="alert">
+          {{ errorMessage | uiMessage }}
+        </p>
+      }
+      <div class="form-actions">
+        @if (badge && !badge.awardedCount) {
+          <button
+            class="btn btn--danger"
+            type="button"
+            data-testid="special-delete"
+            [disabled]="saving"
+            (click)="delete()"
+          >
+            {{ 'badges.admin.special.delete' | transloco }}
+          </button>
+        }
+        <button class="btn btn--primary" type="submit" [disabled]="saving">
+          {{
+            (saving
+              ? 'common.saving'
+              : isNew
+                ? 'badges.admin.special.create'
+                : 'badges.admin.save'
+            ) | transloco
+          }}
+        </button>
+      </div>
+    </form>
+
+    @if (badge) {
+      <section
+        class="page-stack"
+        aria-labelledby="special-awards-title"
+        data-testid="special-awards"
+      >
+        <div class="section-header">
+          <div>
+            <h2 class="panel__title" id="special-awards-title">
+              {{
+                'badges.admin.special.awardsTitle'
+                  | transloco: { count: badge.awards.length }
+              }}
+            </h2>
+            <p class="text-muted section-header__sub">
+              {{
+                (badge.isActive
+                  ? 'badges.admin.special.awardsHint'
+                  : 'badges.admin.special.inactiveHint'
+                ) | transloco
+              }}
+            </p>
+          </div>
+          @if (badge.isActive) {
+            <a
+              class="btn btn--primary"
+              data-testid="special-award-link"
+              [routerLink]="['/badges/catalogue/special', badge.id, 'award']"
+              >{{ 'badges.admin.special.awardAction' | transloco }}</a
+            >
+          }
+        </div>
+
+        @if (awardsError) {
+          <p class="notice notice--danger" role="alert">
+            {{ awardsError | uiMessage }}
+          </p>
+        }
+
+        @if (!badge.awards.length) {
+          <p class="text-muted">
+            {{ 'badges.admin.special.noAwards' | transloco }}
+          </p>
+        } @else {
+          <ul
+            class="list-card"
+            [attr.aria-label]="'badges.admin.special.awardsLabel' | transloco"
+          >
+            @for (a of badge.awards; track a.id) {
+              <li class="record" [attr.data-testid]="'special-award-' + a.id">
+                <div class="record__main award">
+                  <app-avatar
+                    [name]="a.trainee.name"
+                    [photoUrl]="a.trainee.photoUrl"
+                  />
+                  <div class="award__text">
+                    <a
+                      class="record__title"
+                      [routerLink]="['/trainees', a.trainee.id]"
+                      >{{ a.trainee.name }}</a
+                    >
+                    <span class="record__meta">{{ awardedLine(a) }}</span>
+                    @if (a.note) {
+                      <span class="record__meta award__note">{{
+                        'common.quoted' | transloco: { text: a.note }
+                      }}</span>
+                    }
+                  </div>
+                </div>
+                <div class="record__aside">
+                  @if (a.sharedAt) {
+                    <app-chip tone="success">{{
+                      'badges.admin.special.shared' | transloco
+                    }}</app-chip>
+                  } @else if (a.claimedAt) {
+                    <app-chip tone="success">{{
+                      'badges.admin.special.claimed' | transloco
+                    }}</app-chip>
+                  } @else {
+                    <app-chip tone="warning">{{
+                      'badges.admin.special.waiting' | transloco
+                    }}</app-chip>
+                    <button
+                      class="icon-btn icon-btn--danger"
+                      type="button"
+                      [attr.data-testid]="'special-revoke-' + a.id"
+                      [disabled]="revoking !== null"
+                      [attr.aria-label]="
+                        'badges.admin.special.revoke'
+                          | transloco: { name: a.trainee.name }
+                      "
+                      [title]="
+                        'badges.admin.special.revoke'
+                          | transloco: { name: a.trainee.name }
+                      "
+                      (click)="revoke(a)"
+                    >
+                      <app-icon name="trash" />
+                    </button>
+                  }
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    }
+  }
+</section>

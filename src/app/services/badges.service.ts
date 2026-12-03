@@ -104,6 +104,29 @@ export interface GrandSlam {
   imageUrl: string | null;
 }
 
+/** Who awarded a special badge: their profile's name, or null (an admin without a profile). */
+export interface AwardedBy {
+  accountId: string;
+  name: string | null;
+}
+
+/** A special badge awarded to the trainee (theindex-api `special-badges.service.ts`). */
+export interface SpecialBadge {
+  /** The award: claim and share by it. */
+  id: string;
+  badgeId: string;
+  name: string;
+  description: string;
+  imageUrl: string | null;
+  /** The admin's note to the trainee. */
+  note: string | null;
+  awardedBy: AwardedBy | null;
+  earnedAt: string;
+  claimedAt: string | null;
+  /** When the trainee shared it on the feed (claiming never does). */
+  sharedAt: string | null;
+}
+
 /** A trainee's badges (theindex-api `GET /api/badges/me`, `/api/badges/trainees/:id`). */
 export interface BadgesOverview {
   launchDay: string;
@@ -115,6 +138,11 @@ export interface BadgesOverview {
   achievements: Achievement[];
   /** This year's Grand Slam, then earlier years' that were won, newest first. */
   grandSlams: GrandSlam[];
+  /**
+   * The special badges awarded to the trainee, newest first (empty in a trainer's view; missing
+   * from an API before special badges).
+   */
+  special?: SpecialBadge[];
 }
 
 export interface ClaimedBadge extends EarnedBadge {
@@ -177,10 +205,50 @@ export interface AdminYear {
   earnedCount: number;
 }
 
+/** A special badge as the admin manages it (theindex-api `GET /api/badges`, `special`). */
+export interface AdminSpecialBadge {
+  id: string;
+  name: string;
+  description: string;
+  isActive: boolean;
+  imageUrl: string | null;
+  awardedCount: number;
+  createdAt: string;
+}
+
+/** One award of a special badge, as its page lists it. */
+export interface SpecialAward {
+  id: string;
+  trainee: {
+    id: string;
+    name: string;
+    isActive: boolean;
+    photoUrl: string | null;
+  };
+  awardedAt: string;
+  awardedBy: AwardedBy | null;
+  note: string | null;
+  claimedAt: string | null;
+  sharedAt: string | null;
+}
+
+/** A special badge with its awards, newest first (`GET /api/badges/special/:id`). */
+export interface AdminSpecialBadgeDetails extends AdminSpecialBadge {
+  awards: SpecialAward[];
+}
+
+export interface SpecialBadgePayload {
+  name: string;
+  description: string;
+  isActive: boolean;
+}
+
 export interface BadgeCatalogue {
   achievements: AdminAchievement[];
   months: AdminMonth[];
   years: AdminYear[];
+  /** The special badges, newest first (missing from an API before special badges). */
+  special?: AdminSpecialBadge[];
 }
 
 export interface AchievementPayload {
@@ -201,7 +269,10 @@ export interface MonthPayload {
   isActive?: boolean;
 }
 
-/** Badges: the trainee's own (read and claim), staff's view of a trainee's, the admin's catalogue. */
+/**
+ * Badges: the trainee's own (read, claim, share a special one), staff's view of a trainee's, the
+ * admin's catalogue and special badges with their awards.
+ */
 @Injectable({ providedIn: 'root' })
 export class BadgesService {
   private readonly http = inject(HttpClient);
@@ -220,6 +291,14 @@ export class BadgesService {
       `${this.baseUrl}/me/claim-all`,
       {},
     );
+  }
+
+  /**
+   * Shares a claimed special badge on the trainee's feed. 409 with `error: 'BADGES_NOT_SHARED'`
+   * while they share their badges with nobody.
+   */
+  share(id: string): Observable<SpecialBadge> {
+    return this.http.post<SpecialBadge>(`${this.baseUrl}/me/${id}/share`, {});
   }
 
   forTrainee(traineeId: string): Observable<BadgesOverview> {
@@ -268,21 +347,69 @@ export class BadgesService {
     return this.http.patch<AdminYear>(`${this.baseUrl}/years/${id}`, payload);
   }
 
-  /** Uploads a badge's artwork (`level` for an achievement's level); answers the badge. */
-  setImage<T extends AdminAchievement | AdminMonth | AdminYear>(
+  getSpecial(id: string): Observable<AdminSpecialBadgeDetails> {
+    return this.http.get<AdminSpecialBadgeDetails>(
+      `${this.baseUrl}/special/${id}`,
+    );
+  }
+
+  createSpecial(
+    payload: SpecialBadgePayload,
+  ): Observable<AdminSpecialBadgeDetails> {
+    return this.http.post<AdminSpecialBadgeDetails>(
+      `${this.baseUrl}/special`,
+      payload,
+    );
+  }
+
+  updateSpecial(
     id: string,
-    level: number | null,
-    file: File,
-  ): Observable<T> {
+    payload: SpecialBadgePayload,
+  ): Observable<AdminSpecialBadgeDetails> {
+    return this.http.patch<AdminSpecialBadgeDetails>(
+      `${this.baseUrl}/special/${id}`,
+      payload,
+    );
+  }
+
+  deleteSpecial(id: string): Observable<{ deleted: boolean }> {
+    return this.http.delete<{ deleted: boolean }>(
+      `${this.baseUrl}/special/${id}`,
+    );
+  }
+
+  /** Awards a special badge to one trainee, with an optional note to them. */
+  award(
+    id: string,
+    payload: { traineeId: string; note: string | null },
+  ): Observable<SpecialAward> {
+    return this.http.post<SpecialAward>(
+      `${this.baseUrl}/special/${id}/awards`,
+      payload,
+    );
+  }
+
+  /** Takes back an award the trainee hasn't claimed yet. */
+  revokeAward(awardId: string): Observable<{ deleted: boolean }> {
+    return this.http.delete<{ deleted: boolean }>(
+      `${this.baseUrl}/awards/${awardId}`,
+    );
+  }
+
+  /** Uploads a badge's artwork (`level` for an achievement's level); answers the badge. */
+  setImage<
+    T extends
+      AdminAchievement | AdminMonth | AdminYear | AdminSpecialBadgeDetails,
+  >(id: string, level: number | null, file: File): Observable<T> {
     const body = new FormData();
     body.append('file', file);
     return this.http.put<T>(this.imageUrl(id, level), body);
   }
 
-  removeImage<T extends AdminAchievement | AdminMonth | AdminYear>(
-    id: string,
-    level: number | null,
-  ): Observable<T> {
+  removeImage<
+    T extends
+      AdminAchievement | AdminMonth | AdminYear | AdminSpecialBadgeDetails,
+  >(id: string, level: number | null): Observable<T> {
     return this.http.delete<T>(this.imageUrl(id, level));
   }
 

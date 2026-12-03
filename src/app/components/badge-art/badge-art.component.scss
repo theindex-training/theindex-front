@@ -33,6 +33,12 @@
   --ink: var(--badge-month-ink);
 }
 
+:host(.badge-art--special) {
+  --face: var(--badge-special-face);
+  --rim: var(--badge-special-rim);
+  --ink: var(--badge-special-ink);
+}
+
 :host(.badge-art--locked) {
   filter: grayscale(1);
   opacity: 0.4;

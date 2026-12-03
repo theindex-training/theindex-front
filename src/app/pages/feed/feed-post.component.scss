@@ -111,6 +111,20 @@
   --badge-size: 4.5rem;
 }
 
+.feed-post__badge--special {
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  flex-basis: 100%;
+  max-width: none;
+  text-align: start;
+}
+
+.feed-post__special {
+  display: grid;
+  gap: var(--space-1);
+  white-space: pre-line;
+}
+
 .feed-post__score {
   display: flex;
   flex-wrap: wrap;

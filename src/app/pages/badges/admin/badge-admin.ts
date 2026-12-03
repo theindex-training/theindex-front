@@ -5,7 +5,10 @@ import {
   BadgeMaterial,
   MonthPayload,
   MonthlyGoal,
+  SpecialAward,
+  SpecialBadgePayload,
 } from '../../../services/badges.service';
+import { TraineeProfile } from '../../../services/trainees.service';
 import { MATERIALS } from '../badges-view';
 
 /** The API's limits (theindex-api `badges/dto/badge-admin.dto.ts`). */
@@ -245,4 +248,74 @@ export function monthPayload(
 /** A Steady weeks month's target: its weeks less those that may be missed, at least 1. */
 export function steadyTarget(weeks: number, weeksOff: number): number {
   return Math.max(1, weeks - weeksOff);
+}
+
+// ---- special badges ----
+
+/** A special badge's description and an award's note (theindex-api DTO limits). */
+export const SPECIAL_DESCRIPTION_MAX = 1000;
+export const AWARD_NOTE_MAX = 300;
+
+/** The text the API keeps: Windows line breaks as `\n`, trimmed (line breaks inside kept). */
+export function cleanText(value: string): string {
+  return value.replace(/\r\n?/g, '\n').trim();
+}
+
+/** What is wrong with a special badge's form: each field's problem, or none. */
+export function specialProblems(
+  name: string,
+  description: string,
+): { name: boolean; description: boolean } {
+  const n = name.trim();
+  const d = cleanText(description);
+  return {
+    name: !n || n.length > BADGE_NAME_MAX,
+    description: !d || d.length > SPECIAL_DESCRIPTION_MAX,
+  };
+}
+
+export function specialPayload(
+  name: string,
+  description: string,
+  isActive: boolean,
+): SpecialBadgePayload {
+  return { name: name.trim(), description: cleanText(description), isActive };
+}
+
+/** The award's body: the trainee and the note, an empty note sent as null. */
+export function awardPayload(
+  traineeId: string,
+  note: string,
+): { traineeId: string; note: string | null } {
+  return { traineeId, note: cleanText(note) || null };
+}
+
+/** A trainee the admin can pick, and whether they already have the badge. */
+export interface AwardCandidate {
+  trainee: TraineeProfile;
+  /** They already have it (awarded once per trainee). */
+  has: boolean;
+}
+
+/**
+ * The active trainees matching the search (name or nickname, ignoring case), by name, each marked
+ * when they already have the badge.
+ */
+export function awardCandidates(
+  trainees: TraineeProfile[],
+  awards: SpecialAward[],
+  term: string,
+): AwardCandidate[] {
+  const query = term.trim().toLocaleLowerCase();
+  const has = new Set(awards.map((a) => a.trainee.id));
+  return trainees
+    .filter((t) => t.isActive)
+    .filter(
+      (t) =>
+        !query ||
+        t.name.toLocaleLowerCase().includes(query) ||
+        (t.nickname ?? '').toLocaleLowerCase().includes(query),
+    )
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((trainee) => ({ trainee, has: has.has(trainee.id) }));
 }

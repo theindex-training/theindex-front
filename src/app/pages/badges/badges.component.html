@@ -50,6 +50,11 @@
                 material="GOLD"
                 [grandSlam]="item.grandSlam.year"
               />
+            } @else if (item.kind === 'special') {
+              <app-badge-art
+                [imageUrl]="item.special.imageUrl"
+                [special]="true"
+              />
             } @else {
               <app-badge-art
                 [imageUrl]="item.level.imageUrl"
@@ -224,6 +229,29 @@
           }
         </div>
       </section>
+    }
+
+    @if (data.special?.length) {
+      @if (shareProblem === 'notShared') {
+        <p class="notice notice--warning" role="alert">
+          {{ 'badges.special.notShared' | transloco }}
+          <a routerLink="/feed/settings">{{
+            'badges.special.settingsLink' | transloco
+          }}</a>
+        </p>
+      } @else if (shareProblem) {
+        <p class="notice notice--danger" role="alert">
+          {{ shareProblem | uiMessage }}
+        </p>
+      }
+      <app-special-badges
+        [badges]="data.special ?? []"
+        [actions]="true"
+        [claiming]="claiming"
+        [sharingId]="sharingId"
+        (claim)="claimSpecial($event)"
+        (share)="share($event)"
+      />
     }
 
     <section class="page-stack" aria-labelledby="badges-achievements-title">
@@ -422,5 +450,5 @@
     }
   }
 
-  <app-badge-reveal />
+  <app-badge-reveal (shared)="onShared($event)" />
 </section>

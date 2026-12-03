@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { NOT_LAUNCHED_BADGES } from '../../../testing/badges';
+import { NOT_LAUNCHED_BADGES, specialBadge } from '../../../testing/badges';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { TraineeBadgesComponent } from './trainee-badges.component';
 
@@ -155,5 +155,31 @@ describe('TraineeBadgesComponent (staff view)', () => {
     const failed = apiError('Down', 503);
     await render((req) => req.flush(failed.body, failed.options));
     expect(page.alert()).toBe("Couldn't load the badges.");
+  });
+
+  it('shows an admin the special badges awarded to the trainee, read-only, also before badges start', async () => {
+    await render((req) =>
+      req.flush({
+        ...NOT_LAUNCHED_BADGES,
+        toClaim: 1,
+        special: [specialBadge()],
+      }),
+    );
+
+    const section = page.query('[data-testid="badges-special"]')!;
+    expect(section.textContent).toContain('Power for Two');
+    expect(section.textContent).toContain('Strong for two.');
+    expect(section.textContent).toContain('“So proud of you!”');
+    expect(section.textContent).toContain(
+      'Awarded on 12 Jan 2027 by Coach Iva',
+    );
+    expect(section.textContent).toContain('Not claimed yet.');
+    expect(section.querySelector('button')).toBeNull();
+  });
+
+  it('shows no special badges where the API leaves them out (a trainer)', async () => {
+    await render((req) => req.flush({ ...NOT_LAUNCHED_BADGES, special: [] }));
+
+    expect(page.query('[data-testid="badges-special"]')).toBeNull();
   });
 });

@@ -5,24 +5,47 @@ import {
   ElementRef,
   ViewChild,
   inject,
+  output,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { BadgeArtComponent } from '../../components/badge-art/badge-art.component';
 import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
 import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
-import { MonthlyChallenge } from '../../services/badges.service';
+import { UiMessage, apiErrorMessage } from '../../i18n/ui-message';
+import { UiMessagePipe } from '../../i18n/ui-message.pipe';
+import {
+  BadgesService,
+  MonthlyChallenge,
+  SpecialBadge,
+} from '../../services/badges.service';
 import { ClaimItem, measureKey } from './badges-view';
+
+/** Where sharing a special badge from the reveal stands. */
+export type ShareState =
+  | { state: 'sharing' }
+  | { state: 'shared' }
+  /** The trainee shares their badges with nobody: the settings come first. */
+  | { state: 'notShared' }
+  | { state: 'error'; message: UiMessage };
 
 /**
  * The reveal of claimed badges: a modal `<dialog>` that shows them one at a time, the badge
  * swinging in with a burst of confetti (none with reduced motion), what it is for and when it was
- * earned. Next goes on, Done (or Escape) closes it.
+ * earned. A special badge (an admin's award) shows its description and note, and offers "Share on
+ * the feed": claiming never posts it. Next goes on, Done (or Escape) closes it.
  */
 @Component({
   selector: 'app-badge-reveal',
   standalone: true,
-  imports: [TranslocoPipe, EnumLabelPipe, BadgeArtComponent],
+  imports: [
+    RouterLink,
+    TranslocoPipe,
+    UiMessagePipe,
+    EnumLabelPipe,
+    BadgeArtComponent,
+  ],
   templateUrl: './badge-reveal.component.html',
   styleUrl: './badge-reveal.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,
@@ -31,6 +54,13 @@ export class BadgeRevealComponent {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly language = inject(LanguageService);
   private readonly format = inject(LocaleFormatService);
+  private readonly badges = inject(BadgesService);
+
+  /** A special badge the trainee shared from here, as the API answered. */
+  readonly shared = output<SpecialBadge>();
+
+  /** Sharing of the special badges shown, by their id. */
+  shares = new Map<string, ShareState>();
 
   @ViewChild('dialog') dialog?: ElementRef<HTMLDialogElement>;
 
@@ -53,6 +83,7 @@ export class BadgeRevealComponent {
     if (!items.length) return;
     this.items = items;
     this.index = 0;
+    this.shares = new Map();
     this.restage();
     const dialog = this.dialog?.nativeElement;
     if (dialog && !dialog.open) dialog.showModal();
@@ -91,12 +122,14 @@ export class BadgeRevealComponent {
       );
     }
     if (item.kind === 'year') return item.grandSlam.name;
+    if (item.kind === 'special') return item.special.name;
     return item.achievement.name;
   }
 
   /** What it was earned for: "50 trainings", "7 trainings in the month". */
   detail(item: ClaimItem): string {
     if (item.kind === 'month') return this.goalDetail(item.challenge);
+    if (item.kind === 'special') return item.special.description;
     if (item.kind === 'year') {
       return this.language.t('badges.grandSlam.revealDetail', {
         year: item.grandSlam.year,
@@ -121,8 +154,46 @@ export class BadgeRevealComponent {
   }
 
   earnedOn(item: ClaimItem): string {
-    return this.language.t('badges.reveal.earnedOn', {
-      date: this.format.date(item.earnedAt),
+    const date = this.format.date(item.earnedAt);
+    if (item.kind === 'special') {
+      const by = item.special.awardedBy?.name;
+      return by
+        ? this.language.t('badges.special.awardedOnBy', { date, name: by })
+        : this.language.t('badges.special.awardedOn', { date });
+    }
+    return this.language.t('badges.reveal.earnedOn', { date });
+  }
+
+  /** Why sharing this special badge failed, if it did. */
+  shareError(id: string): UiMessage | null {
+    const share = this.shares.get(id);
+    return share?.state === 'error' ? share.message : null;
+  }
+
+  share(special: SpecialBadge): void {
+    const current = this.shares.get(special.id);
+    if (current?.state === 'sharing' || current?.state === 'shared') return;
+    this.shares.set(special.id, { state: 'sharing' });
+    this.cdr.detectChanges();
+    this.badges.share(special.id).subscribe({
+      next: (changed) => {
+        this.shares.set(special.id, { state: 'shared' });
+        this.shared.emit(changed);
+        this.cdr.detectChanges();
+      },
+      error: (error: unknown) => {
+        const code = (error as { error?: { error?: unknown } })?.error?.error;
+        this.shares.set(
+          special.id,
+          code === 'BADGES_NOT_SHARED'
+            ? { state: 'notShared' }
+            : {
+                state: 'error',
+                message: apiErrorMessage(error, 'badges.special.shareError'),
+              },
+        );
+        this.cdr.detectChanges();
+      },
     });
   }
 }

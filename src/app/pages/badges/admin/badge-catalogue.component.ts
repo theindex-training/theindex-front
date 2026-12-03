@@ -19,11 +19,13 @@ import {
 } from '../../../components/segmented-control/segmented-control.component';
 import { SkeletonListComponent } from '../../../components/skeleton-list/skeleton-list.component';
 import { EnumLabelPipe } from '../../../i18n/enum-label.pipe';
+import { LanguageService } from '../../../i18n/language.service';
 import { LocaleFormatService } from '../../../i18n/locale-format.service';
 import { UiMessage, apiErrorMessage } from '../../../i18n/ui-message';
 import { UiMessagePipe } from '../../../i18n/ui-message.pipe';
 import {
   AdminMonth,
+  AdminSpecialBadge,
   AdminYear,
   BadgeCatalogue,
   BadgesService,
@@ -31,11 +33,12 @@ import {
 import { measureKey } from '../badges-view';
 import { monthsInOrder, steadyTarget } from './badge-admin';
 
-type Tab = 'achievements' | 'months';
+type Tab = 'achievements' | 'months' | 'special';
 
 /**
- * The admin's badges (`/badges/catalogue`, ADMIN): the achievements with their levels, and the
- * months' challenges with their target rules and artwork (`?tab=months`, the entry replaced).
+ * The admin's badges (`/badges/catalogue`, ADMIN): the achievements with their levels, the months'
+ * challenges with their target rules and artwork (`?tab=months`), and the special badges admins
+ * award (`?tab=special`); the tab replaces the entry.
  */
 @Component({
   selector: 'app-badge-catalogue',
@@ -63,6 +66,7 @@ export class BadgeCatalogueComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
   private readonly format = inject(LocaleFormatService);
+  private readonly language = inject(LanguageService);
 
   loading = true;
   errorMessage: UiMessage | null = null;
@@ -73,13 +77,15 @@ export class BadgeCatalogueComponent implements OnInit {
   readonly tabOptions: SegmentedOption[] = [
     { value: 'achievements', label: 'badges.admin.tabs.achievements' },
     { value: 'months', label: 'badges.admin.tabs.months' },
+    { value: 'special', label: 'badges.admin.tabs.special' },
   ];
 
   ngOnInit(): void {
     this.route.queryParamMap
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((params) => {
-        this.tab = params.get('tab') === 'months' ? 'months' : 'achievements';
+        const tab = params.get('tab');
+        this.tab = tab === 'months' || tab === 'special' ? tab : 'achievements';
         this.cdr.detectChanges();
       });
     this.load();
@@ -111,6 +117,27 @@ export class BadgeCatalogueComponent implements OnInit {
     return [...(this.catalogue?.years ?? [])].sort((a, b) => b.year - a.year);
   }
 
+  get special(): AdminSpecialBadge[] {
+    return this.catalogue?.special ?? [];
+  }
+
+  /** The header's create action: a new achievement or special badge. */
+  get action(): { label: string; link: string } | undefined {
+    if (this.tab === 'achievements') {
+      return {
+        label: this.language.t('badges.admin.newAchievement'),
+        link: '/badges/catalogue/achievements/new',
+      };
+    }
+    if (this.tab === 'special') {
+      return {
+        label: this.language.t('badges.admin.special.new'),
+        link: '/badges/catalogue/special/new',
+      };
+    }
+    return undefined;
+  }
+
   get months(): AdminMonth[] {
     return this.catalogue ? monthsInOrder(this.catalogue.months) : [];
   }
@@ -118,7 +145,9 @@ export class BadgeCatalogueComponent implements OnInit {
   setTab(value: string): void {
     void this.router.navigate([], {
       relativeTo: this.route,
-      queryParams: { tab: value === 'months' ? 'months' : null },
+      queryParams: {
+        tab: value === 'months' || value === 'special' ? value : null,
+      },
       replaceUrl: true,
     });
   }

@@ -104,7 +104,10 @@
     @case ('BADGES') {
       <ul class="feed-post__badges">
         @for (badge of post.badges ?? []; track badge.traineeBadgeId) {
-          <li class="feed-post__badge">
+          <li
+            class="feed-post__badge"
+            [class.feed-post__badge--special]="badge.kind === 'SPECIAL'"
+          >
             <app-badge-art
               [imageUrl]="badge.imageUrl"
               [material]="
@@ -115,8 +118,18 @@
               [month]="badge.kind === 'MONTHLY' ? badge.month : null"
               [year]="badge.kind === 'MONTHLY' ? badge.year : null"
               [grandSlam]="badge.kind === 'YEARLY' ? badge.year : null"
+              [special]="badge.kind === 'SPECIAL'"
             />
-            <span>{{ badgeName(badge) }}</span>
+            @if (badge.kind === 'SPECIAL') {
+              <span class="feed-post__special">
+                <strong>{{ badgeName(badge) }}</strong>
+                @if (badge.description) {
+                  <span class="text-muted">{{ badge.description }}</span>
+                }
+              </span>
+            } @else {
+              <span>{{ badgeName(badge) }}</span>
+            }
           </li>
         }
       </ul>

@@ -1,0 +1,166 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'badges.admin.special.award.title' | transloco"
+    [subtitle]="
+      badge
+        ? ('badges.admin.special.award.subtitle'
+          | transloco: { name: badge.name })
+        : ''
+    "
+    [back]="{
+      label: ('badges.admin.special.award.back' | transloco),
+      link: badgeLink.join('/'),
+    }"
+  />
+
+  @if (loading) {
+    <app-skeleton-list [label]="'badges.admin.loading' | transloco" />
+  } @else if (loadError || !badge) {
+    <app-empty-state
+      tone="danger"
+      [title]="'badges.admin.loadErrorTitle' | transloco"
+      [message]="loadError | uiMessage"
+    >
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else if (!badge.isActive) {
+    <p class="notice notice--warning" role="status">
+      {{ 'badges.admin.special.inactiveHint' | transloco }}
+    </p>
+  } @else {
+    <div class="panel award-badge">
+      <app-badge-art [imageUrl]="badge.imageUrl" [special]="true" />
+      <div class="award-badge__text">
+        <strong>{{ badge.name }}</strong>
+        <span class="text-muted award-badge__description">{{
+          badge.description
+        }}</span>
+      </div>
+    </div>
+
+    <form
+      class="page-stack"
+      novalidate
+      (submit)="$event.preventDefault(); award()"
+    >
+      <fieldset class="page-stack pick">
+        <legend class="panel__title">
+          {{ 'badges.admin.special.award.who' | transloco }}
+        </legend>
+        <app-search-field
+          [label]="'badges.admin.special.award.search' | transloco"
+          [placeholder]="'badges.admin.special.award.search' | transloco"
+          [value]="term"
+          (valueChange)="term = $event"
+        />
+        @if (!candidates.length) {
+          <p class="text-muted" data-testid="special-award-no-match">
+            {{
+              (term.trim()
+                ? 'badges.admin.special.award.noMatch'
+                : 'badges.admin.special.award.noTrainees'
+              ) | transloco
+            }}
+          </p>
+        } @else {
+          <ul
+            class="list-card"
+            [attr.aria-label]="'badges.admin.special.award.who' | transloco"
+          >
+            @for (c of candidates; track c.trainee.id) {
+              <li>
+                <label
+                  class="pick__row"
+                  [class.is-selected]="selectedId === c.trainee.id"
+                  [class.is-disabled]="c.has"
+                  [attr.data-testid]="'special-award-trainee-' + c.trainee.id"
+                >
+                  <app-avatar
+                    [name]="c.trainee.name"
+                    [photoUrl]="c.trainee.photoUrl"
+                    [muted]="c.has"
+                  />
+                  <span class="pick__text">
+                    <span class="pick__name">{{ c.trainee.name }}</span>
+                    @if (c.trainee.nickname) {
+                      <span class="pick__sub">{{ c.trainee.nickname }}</span>
+                    }
+                  </span>
+                  @if (c.has) {
+                    <app-chip tone="neutral">{{
+                      'badges.admin.special.award.has' | transloco
+                    }}</app-chip>
+                  }
+                  <input
+                    class="pick__radio"
+                    type="radio"
+                    name="special-award-trainee"
+                    [value]="c.trainee.id"
+                    [checked]="selectedId === c.trainee.id"
+                    [disabled]="c.has"
+                    (change)="pick(c.trainee.id)"
+                  />
+                </label>
+              </li>
+            }
+          </ul>
+        }
+      </fieldset>
+
+      <div class="panel form-grid">
+        <div class="form-field">
+          <label class="form-field__label" for="special-award-note"
+            >{{ 'badges.admin.special.award.note' | transloco }}
+            <span class="form-field__optional">{{
+              'common.optional' | transloco
+            }}</span></label
+          >
+          <textarea
+            id="special-award-note"
+            rows="3"
+            [value]="note"
+            aria-describedby="special-award-note-help"
+            [attr.aria-invalid]="noteTooLong"
+            (input)="note = $any($event.target).value"
+          ></textarea>
+          @if (noteTooLong) {
+            <span class="form-field__error" id="special-award-note-help">{{
+              'badges.admin.special.award.noteError'
+                | transloco: { count: noteLength, max: noteMax }
+            }}</span>
+          } @else {
+            <span class="form-field__hint" id="special-award-note-help">{{
+              'badges.admin.special.award.noteHint'
+                | transloco: { count: noteLength, max: noteMax }
+            }}</span>
+          }
+        </div>
+      </div>
+
+      @if (errorMessage) {
+        <p class="notice notice--danger" role="alert">
+          {{ errorMessage | uiMessage }}
+        </p>
+      }
+      <div class="form-actions">
+        <button
+          class="btn btn--primary"
+          type="submit"
+          data-testid="special-award-submit"
+          [disabled]="!selected || saving || noteTooLong"
+        >
+          {{
+            (saving
+              ? 'badges.admin.special.award.awarding'
+              : selected
+                ? 'badges.admin.special.award.submitTo'
+                : 'badges.admin.special.award.submit'
+            ) | transloco: { name: selected?.name ?? '' }
+          }}
+        </button>
+      </div>
+    </form>
+  }
+</section>

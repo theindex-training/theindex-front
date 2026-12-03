@@ -1,0 +1,87 @@
+<section
+  class="page-stack"
+  aria-labelledby="badges-special-title"
+  data-testid="badges-special"
+>
+  <div class="section-header">
+    <div>
+      <h2 class="panel__title" id="badges-special-title">
+        {{ 'badges.special.title' | transloco }}
+      </h2>
+      <p class="text-muted section-header__sub">
+        {{
+          (actions()
+            ? 'badges.special.subtitle'
+            : 'badges.special.staffSubtitle'
+          ) | transloco
+        }}
+      </p>
+    </div>
+  </div>
+  <ul class="special">
+    @for (b of badges(); track b.id) {
+      <li
+        class="panel special__item"
+        [attr.data-testid]="'badges-special-' + b.id"
+      >
+        <app-badge-art
+          class="special__art"
+          [imageUrl]="b.imageUrl"
+          [special]="true"
+        />
+        <div class="special__body">
+          <h3 class="special__name">{{ b.name }}</h3>
+          <p class="special__description">{{ b.description }}</p>
+          @if (b.note) {
+            <p class="special__note">
+              {{ 'common.quoted' | transloco: { text: b.note } }}
+            </p>
+          }
+          <p class="text-muted special__meta">{{ awardedLine(b) }}</p>
+          @if (actions()) {
+            @if (!b.claimedAt) {
+              <button
+                class="btn btn--primary"
+                type="button"
+                [disabled]="claiming()"
+                (click)="claim.emit(b)"
+              >
+                {{ 'badges.claim' | transloco }}
+              </button>
+            } @else if (b.sharedAt) {
+              <p
+                class="text-success special__meta"
+                [attr.data-testid]="'badges-special-shared-' + b.id"
+              >
+                {{ 'badges.special.shared' | transloco }}
+              </p>
+            } @else {
+              <button
+                class="btn btn--secondary"
+                type="button"
+                [attr.data-testid]="'badges-special-share-' + b.id"
+                [disabled]="sharingId() !== null"
+                [attr.aria-busy]="sharingId() === b.id"
+                (click)="share.emit(b)"
+              >
+                {{
+                  (sharingId() === b.id
+                    ? 'badges.special.sharing'
+                    : 'badges.special.share'
+                  ) | transloco
+                }}
+              </button>
+              <p class="text-muted special__meta">
+                {{ 'badges.special.shareHint' | transloco }}
+              </p>
+            }
+          } @else if (!b.claimedAt) {
+            <p class="text-muted special__meta">
+              {{ 'badges.special.notClaimed' | transloco }}
+            </p>
+          }
+        </div>
+      </li>
+    }
+  </ul>
+</section>
