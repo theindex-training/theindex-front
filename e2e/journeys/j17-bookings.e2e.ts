@@ -134,13 +134,16 @@ test.describe('J17 bookings', () => {
       await expect(wed.getByTestId('trainee-training-count')).toHaveText(
         t('schedules.days.booked', { count: 6 }),
       );
-      await wed
-        .getByRole('link', {
+      // The card is one link, named after the training; a tap anywhere on it opens it.
+      await expect(
+        wed.getByRole('link', {
           name: t('traineeSchedule.detailsFor', {
             training: 'Wednesday, 11 November 18:00 – 19:00',
           }),
-        })
-        .click();
+        }),
+      ).toHaveAttribute('href', '/schedule/t-wed');
+      const card = (await wed.boundingBox())!;
+      await wed.click({ position: { x: card.width / 2, y: card.height - 6 } });
       await expect(page).toHaveURL(/\/schedule\/t-wed$/);
       expect(api.calls('POST', '/api/bookings')).toHaveLength(0);
 

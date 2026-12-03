@@ -114,6 +114,15 @@ test.describe('J24 dashboards', () => {
       await expect(
         trainingRow(page, 's-evening').getByTestId('dashboard-training-status'),
       ).toHaveText(t('dashboard.trainings.unregistered'));
+      // The card is the training's link: a tap anywhere on it (here near its foot) opens it.
+      const card = (await trainingRow(page, 's-evening').boundingBox())!;
+      expect(
+        await page.evaluate(
+          ([x, y]) =>
+            document.elementFromPoint(x, y)?.closest('a')?.getAttribute('href'),
+          [card.x + card.width / 2, card.y + card.height - 6],
+        ),
+      ).toBe('/workouts/schedule/s-evening');
       await expect(day(page, TOMORROW).getByRole('listitem')).toHaveCount(1);
       // Tomorrow's can't be registered yet.
       await expect(

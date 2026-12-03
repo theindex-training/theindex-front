@@ -153,10 +153,9 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
       );
   const row = (id: string) =>
     page.query<HTMLElement>(`[data-testid="upcoming-training-${id}"]`)!;
+  // The corner's icon buttons, by their tooltip.
   const button = (id: string, label: string) =>
-    [...row(id).querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === label,
-    );
+    [...row(id).querySelectorAll('button')].find((b) => b.title === label);
 
   describe('the subscription card', () => {
     it('shows the trainings left and that all is well', async () => {
@@ -389,7 +388,7 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
       const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
       expect(myBookings()).toEqual(['center-booked']);
 
-      button('center-booked', en.traineeSchedule.cancelShort)!.click();
+      button('center-booked', en.traineeSchedule.cancel)!.click();
       expect(confirm).toHaveBeenCalledWith(
         'Cancel your booking for Sunday, 22 November 07:00 – 08:00?',
       );

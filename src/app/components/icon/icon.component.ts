@@ -18,6 +18,7 @@ export type IconName =
   | 'clock'
   | 'user'
   | 'user-plus'
+  | 'user-check'
   | 'chart'
   | 'trophy'
   | 'more'

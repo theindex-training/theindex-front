@@ -68,14 +68,6 @@
   min-width: 0;
 }
 
-.training__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-}
-
 .training__time {
   color: var(--text);
   font-family: var(--font-heading);
@@ -124,19 +116,111 @@
   font-size: var(--text-sm);
 }
 
-.training__chevron {
-  display: flex;
-  align-self: stretch;
+// The training rows are cards: the time link stretches over the whole card (so a tap
+// anywhere opens the training), and its one action is a small icon button in the
+// top-right corner, raised above the link so it acts (book, cancel, register) without opening it.
+.training--card {
+  position: relative;
+  align-items: start;
+  padding-block: var(--space-2);
+}
+
+.training--card:hover {
+  background: var(--surface-2);
+}
+
+.training--card:has(.training__time:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.training--card .training__main {
+  padding-block: var(--space-1);
+}
+
+.training--card .training__time::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.training--card .training__time:focus-visible {
+  outline: none;
+}
+
+.training--card .training__actions,
+.training--card .training__workout {
+  position: relative;
+  z-index: 1;
+}
+
+.training--card .training__note {
+  padding-block: var(--space-1);
+  text-align: right;
+}
+
+// 44px to tap, a 36px square to see (drawn by ::before). A button (Book, Cancel) or a
+// link (staff's Register attendance).
+.training__icon-btn {
+  position: relative;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
+  width: var(--touch-target);
   min-height: var(--touch-target);
-  border-radius: var(--radius-sm);
-  color: var(--muted);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  text-decoration: none;
   --icon-size: 1.25rem;
 }
 
-.training__chevron:hover {
-  background: var(--surface-2);
-  color: var(--text);
+.training__icon-btn::before {
+  content: '';
+  position: absolute;
+  inset: var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.training__icon-btn app-icon {
+  position: relative;
+}
+
+.training__icon-btn:hover:not(:disabled) {
+  color: var(--accent-text);
+}
+
+.training__icon-btn:hover:not(:disabled)::before {
+  border-color: var(--accent);
+}
+
+.training__icon-btn--danger:hover:not(:disabled) {
+  color: var(--danger);
+}
+
+.training__icon-btn--danger:hover:not(:disabled)::before {
+  border-color: var(--danger);
+}
+
+.training__icon-btn--primary,
+.training__icon-btn--primary:hover:not(:disabled) {
+  color: var(--on-accent);
+}
+
+.training__icon-btn--primary::before {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.training__icon-btn--primary:hover:not(:disabled)::before {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 88%, var(--text));
+}
+
+.training__icon-btn:disabled {
+  cursor: not-allowed;
 }
