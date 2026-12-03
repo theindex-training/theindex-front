@@ -17,7 +17,11 @@ import {
   trainingPost,
 } from '../../../testing/feed';
 import { signInAs } from '../../../testing/jwt';
-import { FeedPage, FeedSettings } from '../../services/feed.service';
+import {
+  FeedPage,
+  FeedService,
+  FeedSettings,
+} from '../../services/feed.service';
 import {
   FEED_PAGE_SIZE,
   FeedComponent,
@@ -144,49 +148,48 @@ describe('FeedComponent', () => {
     ).toBe('9 people trained');
   });
 
-  it('invites a member who shares nothing; "Share my activity" turns every switch on and reloads', async () => {
+  it('shows no invitation to a member who shares nothing (the shell’s popup asks)', async () => {
     signInAs('TRAINEE');
     await open({ posts: [], nextCursor: null });
-    expect(page.query('[data-testid="feed-invite"]')).not.toBeNull();
-    expect(page.text()).toContain('Nothing here yet');
 
-    button('Share my activity')!.click();
-    const save = http.expectOne('/api/feed/settings');
-    expect(save.request.method).toBe('PUT');
-    expect(save.request.body).toEqual({
-      trainings: 'EVERYONE',
-      badges: 'EVERYONE',
-      records: 'EVERYONE',
-      joined: 'EVERYONE',
-    });
-    save.flush(
+    expect(page.query('[data-testid="feed-invite"]')).toBeNull();
+    expect(page.query('[data-testid="feed-invite-reminder"]')).toBeNull();
+    expect(button('Share my activity')).toBeUndefined();
+    expect(page.text()).toContain('Nothing here yet');
+  });
+
+  it('reloads when the sharing popup shares the member’s activity over the open feed', async () => {
+    signInAs('TRAINEE');
+    await open({ posts: [], nextCursor: null });
+
+    // What the popup in the shell does on "Share my activity".
+    TestBed.inject(FeedService)
+      .updateSettings({ trainings: 'EVERYONE' })
+      .subscribe();
+    http.expectOne('/api/feed/settings').flush(
       settings({
         trainings: 'EVERYONE',
-        badges: 'EVERYONE',
-        records: 'EVERYONE',
-        joined: 'EVERYONE',
         decidedAt: '2026-12-01T10:00:00Z',
       }),
     );
     http.expectOne(everyone).flush({ posts: [joinedPost()], nextCursor: null });
     await page.settle();
 
-    expect(page.query('[data-testid="feed-invite"]')).toBeNull();
     expect(posts()).toEqual(['feed-post-post-joined']);
   });
 
-  it('"Not now" saves only the answer and puts the invitation away', async () => {
+  it('keeps the list when the popup’s answer is "Not now"', async () => {
     signInAs('TRAINEE');
-    await open({ posts: [], nextCursor: null });
+    await open({ posts: [trainingPost()], nextCursor: null });
 
-    button('Not now')!.click();
-    const save = http.expectOne('/api/feed/settings');
-    expect(save.request.body).toEqual({});
-    save.flush(settings({ decidedAt: new Date().toISOString() }));
+    TestBed.inject(FeedService).updateSettings({}).subscribe();
+    http
+      .expectOne('/api/feed/settings')
+      .flush(settings({ decidedAt: '2026-12-01T10:00:00Z' }));
     await page.settle();
 
-    expect(page.query('[data-testid="feed-invite"]')).toBeNull();
-    expect(page.query('[data-testid="feed-invite-reminder"]')).toBeNull();
+    // No new request for the list (verify() in afterEach), and the post stays.
+    expect(posts()).toEqual(['feed-post-post-training']);
   });
 
   it('an admin without a profile reads the feed: no invitation, no tabs', async () => {

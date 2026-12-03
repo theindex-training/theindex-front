@@ -1,0 +1,59 @@
+<dialog
+  #dialog
+  class="feed-invite-dialog"
+  aria-labelledby="feed-invite-title"
+  aria-describedby="feed-invite-text"
+  data-testid="feed-invite"
+  (close)="handleClose()"
+>
+  <div class="feed-invite-dialog__header">
+    <h2 class="feed-invite-dialog__title" id="feed-invite-title">
+      {{ 'feed.invite.title' | transloco }}
+    </h2>
+    <button
+      class="icon-btn"
+      type="button"
+      [attr.aria-label]="'common.close' | transloco"
+      (click)="close()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+  <p class="feed-invite-dialog__text" id="feed-invite-text">
+    {{ 'feed.invite.text' | transloco }}
+  </p>
+  <ul class="feed-invite-dialog__list">
+    @for (key of settings()?.applicable ?? []; track key) {
+      <li>{{ 'feed.settings.' + key + '.label' | transloco }}</li>
+    }
+  </ul>
+  <p class="feed-invite-dialog__text text-muted">
+    {{ 'feed.invite.privacy' | transloco }}
+  </p>
+  @if (error(); as message) {
+    <p class="notice notice--danger" role="alert">
+      {{ message | uiMessage }}
+    </p>
+  }
+  <div class="form-actions">
+    <button
+      class="btn btn--ghost"
+      type="button"
+      [disabled]="saving()"
+      (click)="notNow()"
+    >
+      {{ 'feed.invite.notNow' | transloco }}
+    </button>
+    <a class="btn btn--secondary" routerLink="/feed/settings" (click)="close()">
+      {{ 'feed.invite.choose' | transloco }}
+    </a>
+    <button
+      class="btn btn--primary"
+      type="button"
+      [disabled]="saving()"
+      (click)="shareAll()"
+    >
+      {{ (saving() ? 'common.saving' : 'feed.invite.shareAll') | transloco }}
+    </button>
+  </div>
+</dialog>

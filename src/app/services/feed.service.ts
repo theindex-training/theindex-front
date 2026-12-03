@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, Subject, tap } from 'rxjs';
 import { environment } from '@environments/environment';
 import { buildHttpParams } from '../utils/http-params.util';
 import {
@@ -212,6 +212,13 @@ export type FeedSettingsChange = Partial<Record<FeedSettingKey, FeedAudience>>;
 export class FeedService {
   private readonly baseUrl = `${environment.apiUrl}/feed`;
   private readonly http = inject(HttpClient);
+  private readonly saved = new Subject<FeedSettings>();
+
+  /**
+   * The settings as every save answers them, wherever they were saved (the sharing popup in the
+   * shell, the settings page), so an open feed follows a choice made over it.
+   */
+  readonly settingsSaved: Observable<FeedSettings> = this.saved.asObservable();
 
   list(
     tab: FeedTab = 'everyone',
@@ -353,6 +360,8 @@ export class FeedService {
 
   /** Saves the switches sent; an empty change is "Not now". */
   updateSettings(change: FeedSettingsChange): Observable<FeedSettings> {
-    return this.http.put<FeedSettings>(`${this.baseUrl}/settings`, change);
+    return this.http
+      .put<FeedSettings>(`${this.baseUrl}/settings`, change)
+      .pipe(tap((settings) => this.saved.next(settings)));
   }
 }

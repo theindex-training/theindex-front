@@ -220,10 +220,11 @@ No payment status, subscription or nickname appears anywhere.
   - Bulgarian names the page „Общност“ (community).
 - **The feed page:**
   - `app-page-header` and the tab row Everyone / Mine (Friends in phase 3), kept as `?tab=`.
-  - **Sharing prompt:** while `decidedAt` is null, or the person shares nothing, the first card is
-    the invitation. It shows a preview of how their own latest activity would look, a primary
-    **"Share my activity"** (everything on), **"Choose what to share"** (settings) and
-    **"Not now"** (sets `decidedAt`; the card comes back as a slimmer reminder after 14 days).
+  - **Sharing prompt:** asked in a popup, not on the feed page (changed after phase 3): the app
+    shell opens it whenever the app is opened by a member whose `decidedAt` is null and who shares
+    nothing. A primary **"Share my activity"** (everything on), **"Choose what to share"**
+    (settings) and **"Not now"** (sets `decidedAt`, for good: no reminder). Closed without an
+    answer, it asks again the next time the app is opened.
     The copy is warm and short, and the BG text is checked at 320px.
   - **Infinite scroll:** an `IntersectionObserver` loads the next page, with a "Show more" button
     as the keyboard and fallback path. This is a deliberate exception to the numbered paging rule:

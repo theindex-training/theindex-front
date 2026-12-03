@@ -6,7 +6,7 @@ import {
   makeToken,
 } from '../../src/testing/jwt';
 import { ApiMock } from './api-mock';
-import { myProfile } from './data';
+import { feedSettings, myProfile } from './data';
 
 export { expect };
 
@@ -34,6 +34,7 @@ interface Fixtures {
  *   `GET /api/auth/google/config` with no client id (the login page shows no Google button),
  *   `GET /api/notifications/unread-count` (the shell's bell) with nothing unread,
  *   `GET /api/friends/requests/count` (the feed's Friends link) with no requests waiting,
+ *   `GET /api/feed/settings` (the shell's sharing popup) as already answered (no popup),
  *   and the dashboards' requests (`dashboardDefaults`, a trainee's year in review and badges
  *   included) with nothing to show.
  * - The UI starts in English (localStorage `lang`), so `t()` selectors apply. Seeded values are
@@ -53,6 +54,11 @@ export const test = base.extend<Fixtures>({
     api.on('GET', '/api/notifications/unread-count', { body: { unread: 0 } });
     // The feed's Friends link, for members: no friend requests waiting.
     api.on('GET', '/api/friends/requests/count', { body: { incoming: 0 } });
+    // The shell asks for the feed settings on every app open: already answered, so the sharing
+    // popup (a modal dialog) doesn't cover the page. J31 answers it as not yet.
+    api.on('GET', '/api/feed/settings', {
+      body: feedSettings({ decidedAt: '2026-11-01T10:00:00.000Z' }),
+    });
     dashboardDefaults(api);
     await api.install(page);
     await use(api);

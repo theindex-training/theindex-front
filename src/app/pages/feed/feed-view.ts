@@ -19,28 +19,19 @@ export interface FeedTexts extends ScoreFormat {
   monthYear: (value: Date) => string;
 }
 
-/** How long "Not now" keeps the full invitation away; after it a slim reminder shows. */
-export const INVITE_REMINDER_DAYS = 14;
-
 /** Whether the member shares any kind of post, with friends or with everyone. */
 export function sharesAnything(settings: FeedSettings): boolean {
   return settings.applicable.some((key) => settings[key] !== 'NOBODY');
 }
 
 /**
- * The invitation to share at the top of the feed: the full card until the member answers it,
- * nothing for `INVITE_REMINDER_DAYS` after "Not now", then a slim reminder while they share
- * nothing. Never for someone who shares, or who isn't a member (an admin without a profile).
+ * Whether the sharing popup (`app-feed-invite-dialog`, opened by the shell) asks the member what
+ * to share: a member who hasn't answered it yet (`decidedAt`, set by every save of the settings,
+ * "Not now" included) and shares nothing. Never for someone who isn't a member (an admin without
+ * a profile).
  */
-export function inviteState(
-  settings: FeedSettings | null,
-  now: Date,
-): 'full' | 'reminder' | null {
-  if (!settings?.member || sharesAnything(settings)) return null;
-  if (!settings.decidedAt) return 'full';
-  const days =
-    (now.getTime() - new Date(settings.decidedAt).getTime()) / 86_400_000;
-  return days >= INVITE_REMINDER_DAYS ? 'reminder' : null;
+export function needsSharingChoice(settings: FeedSettings | null): boolean {
+  return !!settings?.member && !settings.decidedAt && !sharesAnything(settings);
 }
 
 /** "Share my activity": every switch that applies to the member, with everyone. */

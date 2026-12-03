@@ -48,63 +48,6 @@
     </div>
   }
 
-  @if (invite === 'full') {
-    <section
-      class="panel feed-invite"
-      data-testid="feed-invite"
-      aria-labelledby="feed-invite-title"
-    >
-      <h2 class="panel__title" id="feed-invite-title">
-        {{ 'feed.invite.title' | transloco }}
-      </h2>
-      <p class="feed-invite__text">{{ 'feed.invite.text' | transloco }}</p>
-      <ul class="feed-invite__list">
-        @for (key of settings?.applicable ?? []; track key) {
-          <li>{{ 'feed.settings.' + key + '.label' | transloco }}</li>
-        }
-      </ul>
-      <p class="feed-invite__text text-muted">
-        {{ 'feed.invite.privacy' | transloco }}
-      </p>
-      <div class="form-actions">
-        <button
-          class="btn btn--ghost"
-          type="button"
-          [disabled]="savingInvite"
-          (click)="notNow()"
-        >
-          {{ 'feed.invite.notNow' | transloco }}
-        </button>
-        <a class="btn btn--secondary" routerLink="/feed/settings">
-          {{ 'feed.invite.choose' | transloco }}
-        </a>
-        <button
-          class="btn btn--primary"
-          type="button"
-          [disabled]="savingInvite"
-          (click)="shareAll()"
-        >
-          {{
-            (savingInvite ? 'common.saving' : 'feed.invite.shareAll')
-              | transloco
-          }}
-        </button>
-      </div>
-    </section>
-  } @else if (invite === 'reminder') {
-    <p class="notice feed-invite--reminder" data-testid="feed-invite-reminder">
-      <span>{{ 'feed.invite.reminder' | transloco }}</span>
-      <button
-        class="btn btn--secondary"
-        type="button"
-        [disabled]="savingInvite"
-        (click)="shareAll()"
-      >
-        {{ 'feed.invite.shareAll' | transloco }}
-      </button>
-    </p>
-  }
-
   @if (actionError) {
     <p class="notice notice--danger" role="alert">
       {{ actionError | uiMessage }}
