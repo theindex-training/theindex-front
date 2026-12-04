@@ -1,37 +1,59 @@
+/* One badge a row on every screen, so the artwork shows big. */
 .cards {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
-
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .card {
   flex-flow: row wrap;
   align-items: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
 
   app-badge-art {
-    --badge-size: 3.5rem;
+    --badge-size: 7.5rem;
   }
 }
 
 .card__body {
   display: grid;
-  flex: 1 1 12rem;
+  flex: 1 1 14rem;
   gap: var(--space-1);
   min-inline-size: 0;
 }
 
+/* An achievement's levels, each with its own artwork. */
 .card__levels {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  flex: 1 1 100%;
+  gap: var(--space-5) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  app-badge-art {
+    --badge-size: 6rem;
+  }
+}
+
+.card__level {
+  display: grid;
+  align-content: start;
+  justify-items: center;
   gap: var(--space-1);
   font-size: var(--text-sm);
+  text-align: center;
+}
+
+.card__level-name {
+  color: var(--muted);
+  font-family: var(--font-heading);
+  font-size: var(--text-xs);
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
 }
 
 /* A special badge's description: its first lines only. */

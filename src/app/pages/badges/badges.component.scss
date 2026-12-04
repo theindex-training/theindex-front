@@ -45,8 +45,7 @@ p {
   justify-items: start;
 }
 
-.month__eyebrow,
-.level__name {
+.month__eyebrow {
   color: var(--muted);
   font-family: var(--font-heading);
   font-size: var(--text-xs);
@@ -59,8 +58,7 @@ p {
   font-size: var(--text-2xl);
 }
 
-.month__target,
-.achievement__value {
+.month__target {
   font-weight: 600;
 }
 
@@ -145,55 +143,35 @@ p {
   margin: 0;
   padding: 0;
   list-style: none;
-
-  @media (min-width: 768px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 .achievement {
   display: grid;
-  align-content: start;
-  gap: var(--space-3);
+  gap: var(--space-5);
   min-inline-size: 0;
 }
 
-.achievement__head {
-  display: flex;
-  gap: var(--space-4);
-  align-items: center;
-
-  app-badge-art {
-    --badge-size: 4.5rem;
-  }
+.achievement__value {
+  font-weight: 600;
 }
 
-.achievement__text {
-  display: grid;
-  gap: var(--space-1);
-  min-inline-size: 0;
-}
-
-.achievement__name {
-  margin: 0;
-  font-size: var(--text-xl);
-}
-
-.achievement__next {
-  font-size: var(--text-sm);
-}
-
+/* Each level on its own row, its art as big as the month's. */
 .levels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  gap: var(--space-3) var(--space-2);
+  display: grid;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.level,
+.level {
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--border);
+
+  &:last-child {
+    padding-block-end: 0;
+  }
+}
+
 .months__item {
   display: grid;
   flex: none;
@@ -203,23 +181,7 @@ p {
   text-align: center;
 }
 
-.level {
-  inline-size: 5rem;
-}
-
-.level__art {
-  --badge-size: 3rem;
-}
-
-.level__goal,
-.level__rarity,
 .months__result {
-  font-size: var(--text-xs);
-}
-
-.level__claim {
-  min-block-size: var(--touch-target);
-  padding-inline: var(--space-2);
   font-size: var(--text-xs);
 }
 

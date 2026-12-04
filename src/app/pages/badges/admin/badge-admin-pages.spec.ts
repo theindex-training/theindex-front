@@ -154,7 +154,17 @@ describe('Badge admin pages', () => {
 
       const grind = page.query('[data-testid="catalogue-achievement-grind"]')!;
       expect(grind.textContent).toContain('The Grind');
-      expect(grind.textContent).toMatch(/1 Chalk ·\s*10 Rope/);
+      const levels = Array.from(
+        grind.querySelectorAll(
+          '[data-testid^="catalogue-achievement-grind-level-"]',
+        ),
+      );
+      expect(levels).toHaveLength(2);
+      expect(levels[0].textContent).toContain('Chalk');
+      expect(levels[0].textContent).toContain('1 training');
+      expect(levels[1].textContent).toContain('Rope');
+      expect(levels[1].textContent).toContain('10 trainings');
+      expect(levels[1].textContent).toContain('No artwork');
       expect(grind.querySelector('a')!.getAttribute('href')).toBe(
         '/badges/catalogue/achievements/grind',
       );

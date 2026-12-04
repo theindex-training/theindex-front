@@ -102,12 +102,6 @@
             class="panel card"
             [attr.data-testid]="'catalogue-achievement-' + a.id"
           >
-            <app-badge-art
-              [imageUrl]="a.levels[a.levels.length - 1]?.imageUrl ?? a.imageUrl"
-              [material]="a.levels[a.levels.length - 1]?.material ?? 'CHALK'"
-              [measure]="a.measure"
-              [level]="a.levels.length"
-            />
             <div class="card__body">
               <a
                 class="record__title"
@@ -117,21 +111,46 @@
               <span class="text-muted">{{
                 measureKey(a.measure) + '.description' | transloco
               }}</span>
-              <span class="card__levels">
-                @for (l of a.levels; track l.level) {
-                  <span
-                    >{{ l.threshold }}
-                    {{ l.material | enumLabel: 'badgeMaterial'
-                    }}{{ $last ? '' : ' ·' }}</span
-                  >
-                }
-              </span>
             </div>
             @if (!a.isActive) {
               <app-chip tone="neutral">{{
                 'common.inactive' | transloco
               }}</app-chip>
             }
+            <ol
+              class="card__levels"
+              [attr.aria-label]="
+                'badges.achievements.levels' | transloco: { name: a.name }
+              "
+            >
+              @for (l of a.levels; track l.level) {
+                <li
+                  class="card__level"
+                  [attr.data-testid]="
+                    'catalogue-achievement-' + a.id + '-level-' + l.level
+                  "
+                >
+                  <app-badge-art
+                    [imageUrl]="l.imageUrl"
+                    [material]="l.material"
+                    [measure]="a.measure"
+                    [level]="l.level"
+                  />
+                  <span class="card__level-name">{{
+                    l.material | enumLabel: 'badgeMaterial'
+                  }}</span>
+                  <span>{{
+                    measureKey(a.measure) + '.count'
+                      | transloco: { count: l.threshold }
+                  }}</span>
+                  @if (!l.imageUrl) {
+                    <app-chip tone="warning">{{
+                      'badges.admin.noArt' | transloco
+                    }}</app-chip>
+                  }
+                </li>
+              }
+            </ol>
           </li>
         }
       </ul>
