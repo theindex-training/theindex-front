@@ -2,14 +2,7 @@
   <app-page-header
     [title]="'badges.admin.title' | transloco"
     [subtitle]="'badges.admin.subtitle' | transloco"
-    [action]="
-      tab === 'achievements'
-        ? {
-            label: ('badges.admin.newAchievement' | transloco),
-            link: '/badges/catalogue/achievements/new',
-          }
-        : undefined
-    "
+    [action]="action"
   />
 
   <div class="list-toolbar">
@@ -33,6 +26,59 @@
         {{ 'common.tryAgain' | transloco }}
       </button>
     </app-empty-state>
+  } @else if (tab === 'special') {
+    <p class="text-muted">{{ 'badges.admin.special.hint' | transloco }}</p>
+    @if (!special.length) {
+      <app-empty-state
+        icon="star"
+        [title]="'badges.admin.special.none' | transloco"
+        [message]="'badges.admin.special.noneText' | transloco"
+      >
+        <a
+          class="btn btn--primary"
+          routerLink="/badges/catalogue/special/new"
+          >{{ 'badges.admin.special.new' | transloco }}</a
+        >
+      </app-empty-state>
+    } @else {
+      <ul
+        class="cards"
+        [attr.aria-label]="'badges.admin.tabs.special' | transloco"
+      >
+        @for (b of special; track b.id) {
+          <li
+            class="panel card"
+            [attr.data-testid]="'catalogue-special-' + b.id"
+          >
+            <app-badge-art [imageUrl]="b.imageUrl" [special]="true" />
+            <div class="card__body">
+              <a
+                class="record__title"
+                [routerLink]="['/badges/catalogue/special', b.id]"
+                >{{ b.name }}</a
+              >
+              <span class="text-muted card__description">{{
+                b.description
+              }}</span>
+              <span>{{
+                'badges.admin.special.awardedCount'
+                  | transloco: { count: b.awardedCount }
+              }}</span>
+            </div>
+            @if (!b.imageUrl) {
+              <app-chip tone="warning">{{
+                'badges.admin.noArt' | transloco
+              }}</app-chip>
+            }
+            @if (!b.isActive) {
+              <app-chip tone="neutral">{{
+                'common.inactive' | transloco
+              }}</app-chip>
+            }
+          </li>
+        }
+      </ul>
+    }
   } @else if (tab === 'achievements') {
     @if (!catalogue.achievements.length) {
       <app-empty-state

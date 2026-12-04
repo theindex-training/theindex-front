@@ -92,6 +92,14 @@
   }
 }
 
+.feed-post__specials {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .feed-post__badges {
   display: flex;
   flex-wrap: wrap;

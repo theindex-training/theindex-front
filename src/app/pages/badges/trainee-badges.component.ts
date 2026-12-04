@@ -20,6 +20,7 @@ import {
   MonthlyChallenge,
 } from '../../services/badges.service';
 import { goalCount, topLevel } from './badges-view';
+import { SpecialBadgesComponent } from './special-badges.component';
 
 /**
  * A trainee's badges as staff see them, on the trainee's page (read-only): this month's
@@ -28,7 +29,12 @@ import { goalCount, topLevel } from './badges-view';
 @Component({
   selector: 'app-trainee-badges',
   standalone: true,
-  imports: [TranslocoPipe, EnumLabelPipe, BadgeArtComponent],
+  imports: [
+    TranslocoPipe,
+    EnumLabelPipe,
+    BadgeArtComponent,
+    SpecialBadgesComponent,
+  ],
   templateUrl: './trainee-badges.component.html',
   styleUrl: './trainee-badges.component.scss',
   changeDetection: ChangeDetectionStrategy.Eager,

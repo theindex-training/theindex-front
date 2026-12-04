@@ -1,10 +1,19 @@
 import en from '../../../../public/i18n/en.json';
 import { FeedBadge, MemberPage } from '../../services/feed.service';
-import { recordPost, settings, trainingPost } from '../../../testing/feed';
+import {
+  badgesPost,
+  feedBadge,
+  feedSpecialBadge,
+  recordPost,
+  settings,
+  trainingPost,
+} from '../../../testing/feed';
 import {
   FeedTexts,
   badgeTitle,
   commentValid,
+  earnedBadges,
+  specialBadges,
   needsSharingChoice,
   participantNames,
   postTitle,
@@ -26,7 +35,7 @@ function translate(key: string, params: Record<string, unknown> = {}): string {
     );
   if (typeof text !== 'string') return key;
   const plural = text.replace(
-    /\{(\w+), plural, one \{([^}]*)\} other \{([^}]*)\}\}/,
+    /\{(\w+), plural, one \{([^}]*)\} other \{([^}]*)\}\}/g,
     (_m, name: string, one: string, other: string) =>
       (params[name] === 1 ? one : other).replace('#', String(params[name])),
   );
@@ -218,6 +227,68 @@ describe('post texts', () => {
     expect(
       badgeTitle(badge({ kind: 'YEARLY', name: 'Grand Slam 2027' }), texts),
     ).toBe('Grand Slam 2027');
+  });
+});
+
+describe('special badges in a badges post', () => {
+  it('names the special badge in the title, then counts the others', () => {
+    expect(postTitle(badgesPost(), texts)).toBe(
+      'Ana was awarded “Power for Two” and unlocked a badge',
+    );
+    expect(postTitle(badgesPost({ badges: [feedSpecialBadge()] }), texts)).toBe(
+      'Ana was awarded “Power for Two”',
+    );
+    expect(
+      postTitle(
+        badgesPost({
+          badges: [
+            feedSpecialBadge(),
+            feedBadge(),
+            feedBadge({ traineeBadgeId: 'tb-unbroken', name: 'Unbroken' }),
+          ],
+        }),
+        texts,
+      ),
+    ).toBe('Ana was awarded “Power for Two” and unlocked 2 badges');
+  });
+
+  it('counts several special badges instead of naming them', () => {
+    const second = feedSpecialBadge({
+      traineeBadgeId: 'tb-heart',
+      name: 'Big Heart',
+    });
+    expect(
+      postTitle(badgesPost({ badges: [feedSpecialBadge(), second] }), texts),
+    ).toBe('Ana was awarded 2 special badges');
+    expect(
+      postTitle(
+        badgesPost({ badges: [feedSpecialBadge(), second, feedBadge()] }),
+        texts,
+      ),
+    ).toBe('Ana was awarded 2 special badges and unlocked a badge');
+  });
+
+  it('keeps the usual title without a special badge', () => {
+    expect(postTitle(badgesPost({ badges: [feedBadge()] }), texts)).toBe(
+      'Ana unlocked a badge',
+    );
+  });
+
+  it('puts the special badges apart from the others, each list in order', () => {
+    const post = badgesPost({
+      badges: [
+        feedBadge(),
+        feedSpecialBadge(),
+        feedBadge({ traineeBadgeId: 'tb-unbroken', name: 'Unbroken' }),
+      ],
+    });
+    expect(specialBadges(post).map((b) => b.traineeBadgeId)).toEqual([
+      'tb-power',
+    ]);
+    expect(earnedBadges(post).map((b) => b.traineeBadgeId)).toEqual([
+      'tb-grind',
+      'tb-unbroken',
+    ]);
   });
 });
 

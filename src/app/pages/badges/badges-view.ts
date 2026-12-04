@@ -6,6 +6,7 @@ import {
   BadgesOverview,
   GrandSlam,
   MonthlyChallenge,
+  SpecialBadge,
 } from '../../services/badges.service';
 
 /** How far an achievement is toward its next level (null once every level is earned). */
@@ -39,6 +40,12 @@ export type ClaimItem =
       id: string;
       earnedAt: string;
       grandSlam: GrandSlam;
+    }
+  | {
+      kind: 'special';
+      id: string;
+      earnedAt: string;
+      special: SpecialBadge;
     };
 
 /** Translates a key with its parameters (`LanguageService.t`). */
@@ -197,6 +204,16 @@ export function claimQueue(overview: BadgesOverview): ClaimItem[] {
       });
     }
   }
+  for (const special of overview.special ?? []) {
+    if (!special.claimedAt) {
+      items.push({
+        kind: 'special',
+        id: special.id,
+        earnedAt: special.earnedAt,
+        special,
+      });
+    }
+  }
   for (const achievement of overview.achievements) {
     for (const level of achievement.levels) {
       if (level.earned && !level.earned.claimedAt) {
@@ -250,9 +267,27 @@ export function markClaimed(
       : null,
     achievements,
     grandSlams: (overview.grandSlams ?? []).map(fix),
+    special: (overview.special ?? []).map((sp) =>
+      at.has(sp.id)
+        ? { ...sp, claimedAt: at.get(sp.id) ?? new Date().toISOString() }
+        : sp,
+    ),
     toClaim: Math.max(
       0,
       overview.toClaim - claimed.filter((c) => at.has(c.id)).length,
+    ),
+  };
+}
+
+/** The overview with a special badge as the API answered it after sharing it. */
+export function withSpecial(
+  overview: BadgesOverview,
+  changed: SpecialBadge,
+): BadgesOverview {
+  return {
+    ...overview,
+    special: (overview.special ?? []).map((sp) =>
+      sp.id === changed.id ? changed : sp,
     ),
   };
 }

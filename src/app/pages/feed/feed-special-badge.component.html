@@ -1,0 +1,20 @@
+<div
+  class="special"
+  [attr.data-testid]="'feed-special-badge-' + badge.traineeBadgeId"
+>
+  <app-badge-art
+    class="special__art"
+    [imageUrl]="badge.imageUrl"
+    [special]="true"
+  />
+  <div class="special__text">
+    <p class="special__label">
+      <app-icon name="star" />
+      {{ 'feed.post.badges.special' | transloco }}
+    </p>
+    <p class="special__name">{{ badge.name }}</p>
+    @if (badge.description) {
+      <p class="special__description">{{ badge.description }}</p>
+    }
+  </div>
+</div>

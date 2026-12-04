@@ -1,0 +1,37 @@
+.panel-section:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.record {
+  flex-wrap: wrap;
+}
+
+.record__aside {
+  flex-direction: row;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.award {
+  flex: 1 1 14rem;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-3);
+  min-inline-size: 0;
+
+  app-avatar {
+    --avatar-size: 2.5rem;
+  }
+}
+
+.award__text {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.award__note {
+  white-space: pre-line;
+}

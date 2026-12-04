@@ -6,6 +6,7 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
 import { BadgeArtComponent } from '../../components/badge-art/badge-art.component';
@@ -24,8 +25,10 @@ import {
   BadgesService,
   GrandSlam,
   MonthlyChallenge,
+  SpecialBadge,
 } from '../../services/badges.service';
 import { BadgeRevealComponent } from './badge-reveal.component';
+import { SpecialBadgesComponent } from './special-badges.component';
 import {
   ClaimItem,
   GoalTexts,
@@ -39,6 +42,7 @@ import {
   measureKey,
   monthProgress,
   topLevel,
+  withSpecial,
 } from './badges-view';
 
 /**
@@ -50,11 +54,13 @@ import {
   selector: 'app-badges',
   standalone: true,
   imports: [
+    RouterLink,
     TranslocoPipe,
     UiMessagePipe,
     EnumLabelPipe,
     BadgeArtComponent,
     BadgeRevealComponent,
+    SpecialBadgesComponent,
     EmptyStateComponent,
     PageHeaderComponent,
     SkeletonListComponent,
@@ -77,6 +83,10 @@ export class BadgesComponent implements OnInit {
   claimError: UiMessage | null = null;
   claiming = false;
   overview: BadgesOverview | null = null;
+  /** The special badge being shared on the feed, if any. */
+  sharingId: string | null = null;
+  /** Why the last share failed: the trainee shares badges with nobody, or the API's error. */
+  shareProblem: 'notShared' | UiMessage | null = null;
 
   readonly measureKey = measureKey;
   readonly levelProgress = levelProgress;
@@ -204,6 +214,40 @@ export class BadgesComponent implements OnInit {
       () => this.badges.claimAll(),
       (r) => r.claimed,
     );
+  }
+
+  claimSpecial(special: SpecialBadge): void {
+    const item = this.itemFor(special.id);
+    if (item) this.claimOne(item);
+  }
+
+  /** Shares a claimed special badge on the feed (claiming never does). */
+  share(special: SpecialBadge): void {
+    if (this.sharingId) return;
+    this.sharingId = special.id;
+    this.shareProblem = null;
+    this.cdr.detectChanges();
+    this.badges.share(special.id).subscribe({
+      next: (changed) => {
+        this.sharingId = null;
+        this.onShared(changed);
+      },
+      error: (error: unknown) => {
+        const code = (error as { error?: { error?: unknown } })?.error?.error;
+        this.shareProblem =
+          code === 'BADGES_NOT_SHARED'
+            ? 'notShared'
+            : apiErrorMessage(error, 'badges.special.shareError');
+        this.sharingId = null;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  /** A special badge shared here or from the reveal. */
+  onShared(changed: SpecialBadge): void {
+    if (this.overview) this.overview = withSpecial(this.overview, changed);
+    this.cdr.detectChanges();
   }
 
   /** The claim item of an earned, unclaimed level or month, for its own button. */

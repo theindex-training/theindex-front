@@ -193,6 +193,36 @@ export const routes: Routes = [
         data: { roles: ['ADMIN'] },
       },
       {
+        path: 'badges/catalogue/special/new',
+        title: 'badges.admin.special.newTitle',
+        loadComponent: () =>
+          import('./pages/badges/admin/special-edit.component').then(
+            (m) => m.SpecialEditComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'badges/catalogue/special/:id',
+        title: 'badges.admin.special.editTitle',
+        loadComponent: () =>
+          import('./pages/badges/admin/special-edit.component').then(
+            (m) => m.SpecialEditComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'badges/catalogue/special/:id/award',
+        title: 'badges.admin.special.award.title',
+        loadComponent: () =>
+          import('./pages/badges/admin/special-award.component').then(
+            (m) => m.SpecialAwardComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
         path: 'badges/catalogue/months/:id',
         title: 'badges.admin.monthTitle',
         loadComponent: () =>

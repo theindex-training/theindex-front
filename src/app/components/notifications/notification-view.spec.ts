@@ -248,6 +248,36 @@ describe('notificationView', () => {
         texts,
       ).title,
     ).toBe('January 2027: challenge won');
+    // A special badge an admin awarded: the note quoted, then who awarded it.
+    expect(
+      notificationView(
+        notification('BADGE_AWARDED', {
+          name: 'Power for Two',
+          note: 'So proud of you!',
+          awardedByName: 'Coach Iva',
+        }),
+        texts,
+      ),
+    ).toEqual({
+      icon: 'star',
+      tone: 'success',
+      title: 'A special badge for you: Power for Two',
+      lines: [
+        '“So proud of you!”',
+        'Awarded by Coach Iva. Open Badges to claim it.',
+      ],
+      link: '/badges',
+    });
+    expect(
+      notificationView(
+        notification('BADGE_AWARDED', {
+          name: 'Power for Two',
+          note: null,
+          awardedByName: null,
+        }),
+        texts,
+      ).lines,
+    ).toEqual(['Open Badges to claim it.']);
     expect(
       notificationView(notification('BADGES_EARNED', { count: 7 }), texts),
     ).toMatchObject({

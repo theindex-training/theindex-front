@@ -47,6 +47,7 @@ export function notificationLink(notification: AppNotification): string {
       return `/accounts/${notification.subjectId}`;
     case 'BADGE_EARNED':
     case 'BADGES_EARNED':
+    case 'BADGE_AWARDED':
     case 'MONTHLY_CHALLENGE_STARTED':
     case 'MONTHLY_CHALLENGE_LAST_WEEK':
       return '/badges';
@@ -322,6 +323,23 @@ export function notificationView(
         lines: [t('notifications.types.badges.text')],
         link,
       };
+    case 'BADGE_AWARDED': {
+      // A special badge an admin awarded: its name, the admin's note, then who awarded it.
+      const note = str(p['note']);
+      const by = str(p['awardedByName']);
+      return {
+        icon: 'star',
+        tone: 'success',
+        title: t('notifications.types.awarded.title', { name: str(p['name']) }),
+        lines: [
+          ...(note ? [t('common.quoted', { text: note })] : []),
+          by
+            ? t('notifications.types.awarded.by', { name: by })
+            : t('notifications.types.awarded.text'),
+        ],
+        link,
+      };
+    }
     case 'MONTHLY_CHALLENGE_STARTED':
       return {
         icon: 'flame',

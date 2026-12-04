@@ -2261,7 +2261,7 @@
       "training": "Trainings and subscriptions: your bookings, your attendance (date, time, gym and trainer), the subscriptions you buy and the amounts paid.",
       "results": "The benchmark and heavy lift results you log yourself, with their date and note.",
       "notifications": "Notifications in the app: what we tell you about your account (attendance registered, subscriptions sold or ending; for administrators, reports and accounts waiting) and whether you have read each one. We don't send them by email or to your phone.",
-      "badges": "Badges: the badges you earn from your trainings and bookings, when you earned and opened them, and your monthly challenge target, which we work out from your trainings of the last months. Only you, the trainers and the administrators see them, and we keep them with your profile.",
+      "badges": "Badges: the badges you earn from your trainings and bookings, when you earned and opened them, and your monthly challenge target, which we work out from your trainings of the last months. Only you, the trainers and the administrators see them, and we keep them with your profile. An administrator can also award you a special badge for something nothing measures (for example, training through a pregnancy), with a note: only you and the administrators see it, never the trainers, and it reaches the Feed only if you share it yourself.",
       "nickname": "Nickname: trainers may give you an internal nickname to tell apart people with the same name. Only trainers see it.",
       "consent": "When you agreed to the processing of your data.",
       "technical": "Technical data: when you open the app, our servers receive your IP address and browser details needed for the connection and for security.",
@@ -2595,6 +2595,11 @@
         "title": "{count, plural, one {# new badge} other {# new badges}}",
         "text": "Open Badges to claim them."
       },
+      "awarded": {
+        "title": "A special badge for you: {name}",
+        "by": "Awarded by {name}. Open Badges to claim it.",
+        "text": "Open Badges to claim it."
+      },
       "challenge": {
         "title": "The {month} challenge is on",
         "goals": {
@@ -2735,7 +2740,8 @@
       "tabs": {
         "label": "Show",
         "achievements": "Achievements",
-        "months": "Months"
+        "months": "Months",
+        "special": "Special"
       },
       "newAchievement": "New achievement",
       "noAchievements": "No achievements yet",
@@ -2858,6 +2864,61 @@
         "active": "Active: trainees can win it this year",
         "art": "Artwork",
         "artHint": "A transparent PNG of the badge. Without one, the app draws it."
+      },
+      "special": {
+        "hint": "Badges for something nothing can measure, awarded by an admin to one trainee at a time. Only admins and the trainee who gets one see it; others see it only if they share it.",
+        "none": "No special badges yet",
+        "noneText": "Create one, add its artwork, then award it to a trainee.",
+        "new": "New special badge",
+        "awardedCount": "{count, plural, =0 {Not awarded yet} one {Awarded to # trainee} other {Awarded to # trainees}}",
+        "newTitle": "New special badge",
+        "editTitle": "Special badge",
+        "editSubtitle": "Its name and description are shown as you write them, in one language.",
+        "art": "Artwork",
+        "artHint": "PNG, WebP or JPEG. Without artwork, a drawn star badge is shown.",
+        "artLater": "Add the artwork once the badge is created.",
+        "nameError": "Enter a name of 1–60 characters.",
+        "nameHint": "1–60 characters, e.g. Power for Two.",
+        "description": "Description",
+        "descriptionError": "Enter a description of 1–1000 characters.",
+        "descriptionHint": "What it is for, 1–1000 characters. Line breaks are kept.",
+        "active": "Can be awarded",
+        "delete": "Delete badge",
+        "create": "Create badge",
+        "awardsTitle": "{count, plural, =0 {Awarded to} other {Awarded to (#)}}",
+        "awardsHint": "Each trainee can get it once. An award can be taken back until it is claimed.",
+        "inactiveHint": "This badge can't be awarded now: make it active to award it again.",
+        "awardAction": "Award this badge",
+        "noAwards": "Nobody has this badge yet.",
+        "awardsLabel": "Trainees awarded this badge",
+        "shared": "Shared",
+        "claimed": "Claimed",
+        "waiting": "Not claimed yet",
+        "revoke": "Take back the award from {name}",
+        "deleteConfirm": "Delete the special badge {name}? This can't be undone.",
+        "deleteError": "Couldn't delete the badge.",
+        "revokeConfirm": "Take back {name} from {trainee}? Their notification goes too.",
+        "revokeError": "Couldn't take back the award.",
+        "awardedOnBy": "Awarded on {date} by {name}",
+        "awardedOn": "Awarded on {date}",
+        "award": {
+          "title": "Award a badge",
+          "subtitle": "Choose who gets {name}.",
+          "back": "Back to the badge",
+          "loadError": "Couldn't load the trainees.",
+          "who": "Trainee",
+          "search": "Search trainees",
+          "noMatch": "No trainee matches your search.",
+          "noTrainees": "There are no active trainees.",
+          "has": "Has it",
+          "note": "Note to the trainee",
+          "noteError": "{count} of {max} characters: make it shorter.",
+          "noteHint": "Shown with the badge. {count} of {max} characters.",
+          "awarding": "Awarding...",
+          "submitTo": "Award to {name}",
+          "submit": "Award",
+          "error": "Couldn't award the badge."
+        }
       }
     },
     "goals": {
@@ -2917,6 +2978,23 @@
       "staff": "{name}: {won} of {total} months won",
       "staffOut": "{name}: out of reach",
       "staffWon": "{name}: won"
+    },
+    "special": {
+      "title": "Special badges",
+      "subtitle": "Awarded to you by the coaches for something special. Only you see them, unless you share one.",
+      "staffSubtitle": "Awarded by an admin. Others see one only if the trainee shares it.",
+      "eyebrow": "A special badge for you",
+      "awardedOnBy": "Awarded on {date} by {name}",
+      "awardedOn": "Awarded on {date}",
+      "notClaimed": "Not claimed yet.",
+      "share": "Share on the feed",
+      "sharing": "Sharing...",
+      "shareHint": "Claiming doesn't post it: share it only if you want to.",
+      "shared": "Shared on the feed.",
+      "sharedNow": "Shared on the feed, with whoever your badges setting allows.",
+      "notShared": "You share your badges with nobody. Choose who sees them first, then share it.",
+      "settingsLink": "What I share",
+      "shareError": "Couldn't share the badge."
     }
   },
   "feed": {
@@ -2974,7 +3052,12 @@
         "title": "{name} {count, plural, one {unlocked a badge} other {unlocked # badges}}",
         "month": "{month} challenge",
         "level": "{name} · {material}",
-        "grandSlam": "Grand Slam"
+        "grandSlam": "Grand Slam",
+        "awarded": "{name} was awarded “{badge}”",
+        "awardedAndUnlocked": "{name} was awarded “{badge}” and {count, plural, one {unlocked a badge} other {unlocked # badges}}",
+        "awardedMany": "{name} was awarded {special, plural, one {a special badge} other {# special badges}}",
+        "awardedManyAndUnlocked": "{name} was awarded {special, plural, one {a special badge} other {# special badges}} and {count, plural, one {unlocked a badge} other {unlocked # badges}}",
+        "special": "Special badge"
       },
       "record": {
         "title": "{name} set a new personal best in {benchmark}",

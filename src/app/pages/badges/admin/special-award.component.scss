@@ -1,0 +1,70 @@
+.award-badge {
+  flex-flow: row nowrap;
+  align-items: center;
+  gap: var(--space-4);
+
+  app-badge-art {
+    --badge-size: 3.5rem;
+  }
+}
+
+.award-badge__text {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.award-badge__description {
+  white-space: pre-line;
+}
+
+.pick {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+// The whole row picks the trainee, as on Register attendance.
+.pick__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 4rem;
+  padding: var(--space-3) var(--space-4);
+  cursor: pointer;
+  transition: background-color var(--transition-fast);
+}
+
+.pick__row.is-selected {
+  background: var(--accent-soft);
+  box-shadow: inset 4px 0 0 var(--accent);
+}
+
+.pick__row.is-disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.pick__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.pick__name {
+  font-weight: 600;
+}
+
+.pick__sub {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.pick__radio {
+  flex-shrink: 0;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  margin: 0;
+}

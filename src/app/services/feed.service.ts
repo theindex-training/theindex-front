@@ -126,8 +126,10 @@ export interface FeedTraining {
 export interface FeedBadge {
   traineeBadgeId: string;
   badgeId: string;
-  kind: 'MONTHLY' | 'ACHIEVEMENT' | 'YEARLY';
+  kind: 'MONTHLY' | 'ACHIEVEMENT' | 'YEARLY' | 'SPECIAL';
   name: string | null;
+  /** A special badge's description (an admin's award); absent or null for the others. */
+  description?: string | null;
   year: number | null;
   month: number | null;
   goal: MonthlyGoal | null;

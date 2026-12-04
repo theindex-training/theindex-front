@@ -21,14 +21,17 @@ import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
 import { FeedBadge, FeedPost, ReactionType } from '../../services/feed.service';
 import { FeedReactionsComponent } from './feed-reactions.component';
+import { FeedSpecialBadgeComponent } from './feed-special-badge.component';
 import {
   FeedTexts,
   badgeTitle,
+  earnedBadges,
   participantNames,
   postTitle,
   previousBestText,
   recordImprovement,
   recordScore,
+  specialBadges,
   trainedCount,
 } from './feed-view';
 
@@ -54,6 +57,7 @@ export const CARD_AVATARS = 6;
     BadgeArtComponent,
     ChipComponent,
     FeedReactionsComponent,
+    FeedSpecialBadgeComponent,
     IconComponent,
     ActionMenuComponent,
   ],
@@ -117,6 +121,16 @@ export class FeedPostComponent {
 
   trained(): number {
     return trainedCount(this.post);
+  }
+
+  /** A badges post's special badges, each in its own panel first. */
+  specialBadges(): FeedBadge[] {
+    return specialBadges(this.post);
+  }
+
+  /** A badges post's other badges, in a row under the special ones. */
+  earnedBadges(): FeedBadge[] {
+    return earnedBadges(this.post);
   }
 
   badgeName(badge: FeedBadge): string {
