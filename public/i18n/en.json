@@ -2690,7 +2690,16 @@
       "monthDetail": "{count, plural, one {# training in the month} other {# trainings in the month}}",
       "earnedOn": "Earned on {date}",
       "next": "Next",
-      "done": "Done"
+      "done": "Done",
+      "picture": {
+        "button": "Share to Instagram",
+        "making": "Making your picture…",
+        "kicker": "Badge unlocked",
+        "specialKicker": "Special badge",
+        "text": "My new badge at The Index: {name}",
+        "saved": "The picture is in your downloads. Add it to your Instagram story from your phone.",
+        "error": "Couldn’t make the picture. Try again."
+      }
     },
     "measures": {
       "TRAININGS": {

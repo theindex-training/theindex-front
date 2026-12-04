@@ -301,6 +301,16 @@ export class BadgesService {
     return this.http.post<SpecialBadge>(`${this.baseUrl}/me/${id}/share`, {});
   }
 
+  /**
+   * The artwork of one of the trainee's own badges (its `earned.id`, a special badge's `id`) from
+   * the API's address, so a canvas can draw it into the picture they share; 404 when it has none.
+   */
+  artwork(id: string): Observable<Blob> {
+    return this.http.get(`${this.baseUrl}/me/${id}/image`, {
+      responseType: 'blob',
+    });
+  }
+
   forTrainee(traineeId: string): Observable<BadgesOverview> {
     return this.http.get<BadgesOverview>(
       `${this.baseUrl}/trainees/${traineeId}`,

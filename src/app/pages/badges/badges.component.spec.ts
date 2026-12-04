@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { recordingContext } from '../../../testing/canvas';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
 import { NOT_LAUNCHED_BADGES } from '../../../testing/badges';
@@ -236,6 +237,149 @@ describe('BadgesComponent', () => {
     expect(
       page.query('[data-testid="badges-to-claim"]')!.textContent,
     ).toContain('1 badge to claim');
+  });
+
+  describe('sharing a claimed badge', () => {
+    let drawn: string[];
+    let downloads: string[];
+
+    beforeEach(() => {
+      // jsdom has no canvas: the picture is drawn on a recording context.
+      const recording = recordingContext();
+      drawn = [];
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+        recording.context,
+      );
+      vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(
+        (callback) => {
+          drawn = recording.drawn.map((d) => d.text);
+          callback(new Blob(['png'], { type: 'image/png' }));
+        },
+      );
+      vi.stubGlobal('fetch', () => Promise.reject(new Error('offline')));
+      downloads = [];
+      vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
+        function (this: HTMLAnchorElement) {
+          downloads.push(this.download);
+        },
+      );
+      vi.stubGlobal(
+        'URL',
+        Object.assign(URL, {
+          createObjectURL: () => 'blob:picture',
+          revokeObjectURL: () => undefined,
+        }),
+      );
+    });
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+      delete (navigator as unknown as Record<string, unknown>)['share'];
+      delete (navigator as unknown as Record<string, unknown>)['canShare'];
+    });
+
+    function stubShare(can: boolean) {
+      const share = vi.fn((data: ShareData) => {
+        void data;
+        return Promise.resolve();
+      });
+      Object.defineProperty(navigator, 'share', {
+        value: share,
+        configurable: true,
+      });
+      Object.defineProperty(navigator, 'canShare', {
+        value: () => can,
+        configurable: true,
+      });
+      return share;
+    }
+
+    async function claimRope() {
+      await render();
+      await page.click('[data-testid="badges-level-TRAININGS-2"] button');
+      http.expectOne('/api/badges/me/g2/claim').flush({
+        id: 'g2',
+        badgeId: 'grind',
+        level: 2,
+        earnedAt: '2026-12-02T17:00:00Z',
+        claimedAt: '2027-01-20T10:00:00Z',
+      });
+      await page.settle();
+      expect(reveal().hasAttribute('open')).toBe(true);
+    }
+
+    const shareButton = () =>
+      page.query<HTMLButtonElement>('[data-testid="badge-reveal-picture"]')!;
+
+    it('hands the badge’s picture to the share sheet, for Instagram', async () => {
+      const share = stubShare(true);
+      await claimRope();
+      expect(shareButton().textContent).toContain('Share to Instagram');
+
+      await page.click('[data-testid="badge-reveal-picture"]');
+      await vi.waitFor(() => expect(share).toHaveBeenCalled());
+      await page.settle();
+
+      const data = share.mock.calls[0][0];
+      expect(data.title).toBe('The Grind');
+      expect(data.text).toBe('My new badge at The Index: The Grind');
+      expect(data.files).toHaveLength(1);
+      expect(data.files![0]).toMatchObject({
+        name: 'the-index-badge.png',
+        type: 'image/png',
+      });
+      // The picture says what was won, at which level, for what, and how rare it is.
+      expect(drawn).toEqual([
+        'BADGE UNLOCKED',
+        '2',
+        'THE GRIND',
+        'ROPE',
+        '10 trainings',
+        'Earned on 2 Dec 2026',
+        '35% have it',
+        // The public site's host (theindex-web's dev server in specs).
+        'localhost:4321',
+      ]);
+      expect(downloads).toEqual([]);
+      expect(shareButton().disabled).toBe(false);
+      expect(reveal().querySelector('[role="status"]')).toBeNull();
+    });
+
+    it('downloads the picture where the browser can’t share it, and says where it went', async () => {
+      stubShare(false);
+      await claimRope();
+
+      await page.click('[data-testid="badge-reveal-picture"]');
+      await vi.waitFor(() =>
+        expect(downloads).toEqual(['the-index-badge.png']),
+      );
+      await page.settle();
+      expect(reveal().querySelector('[role="status"]')!.textContent).toContain(
+        'The picture is in your downloads.',
+      );
+    });
+
+    it('says so when the picture can’t be made, and tries again on the next tap', async () => {
+      const share = stubShare(true);
+      vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null);
+      await claimRope();
+
+      await page.click('[data-testid="badge-reveal-picture"]');
+      await vi.waitFor(() =>
+        expect(reveal().querySelector('[role="alert"]')).not.toBeNull(),
+      );
+      expect(reveal().querySelector('[role="alert"]')!.textContent).toContain(
+        'Couldn’t make the picture.',
+      );
+      expect(share).not.toHaveBeenCalled();
+
+      vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(
+        recordingContext().context,
+      );
+      await page.click('[data-testid="badge-reveal-picture"]');
+      await vi.waitFor(() => expect(share).toHaveBeenCalled());
+    });
   });
 
   describe('the Grand Slam', () => {

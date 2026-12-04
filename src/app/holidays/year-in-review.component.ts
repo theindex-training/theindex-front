@@ -28,6 +28,7 @@ import {
   yearSlides,
 } from './year-in-review';
 import { YearShareContent, shareFileName, shareRows } from './year-share-image';
+import { ShareSheetService } from '../services/share-sheet.service';
 import { YearShareService } from './year-share.service';
 
 /** Where sharing the picture stands: being made, saved as a download, or failed. */
@@ -56,6 +57,7 @@ export class YearInReviewComponent {
   private readonly format = inject(LocaleFormatService);
   private readonly language = inject(LanguageService);
   private readonly shares = inject(YearShareService);
+  private readonly sheet = inject(ShareSheetService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly auth = inject(AuthService);
   /** A trainee with a profile: the API reads the year from the token's profile. */
@@ -130,7 +132,7 @@ export class YearInReviewComponent {
       return;
     }
     const year = String(review.year);
-    const outcome = await this.shares.shareOrSave(
+    const outcome = await this.sheet.shareOrSave(
       file,
       this.language.t('holidays.yearInReview.share.title', { year }),
       this.language.t('holidays.yearInReview.share.text', {

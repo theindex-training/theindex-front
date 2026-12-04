@@ -12,87 +12,17 @@ const CONTENT: YearShareContent = {
   site: 'theindex.training',
 };
 
-/** The browser's share API, as a phone has it (`canShare` true) or refusing with `error`. */
-function stubShare(options: { can: boolean; error?: string }) {
-  const share = vi.fn(() =>
-    options.error
-      ? Promise.reject(new DOMException('No', options.error))
-      : Promise.resolve(),
-  );
-  Object.defineProperty(navigator, 'share', {
-    value: share,
-    configurable: true,
-  });
-  Object.defineProperty(navigator, 'canShare', {
-    value: () => options.can,
-    configurable: true,
-  });
-  return share;
-}
-
+/** Sharing and saving the picture is `ShareSheetService`'s (share-sheet.service.spec.ts). */
 describe('YearShareService', () => {
   let service: YearShareService;
-  let downloads: string[];
 
   beforeEach(() => {
     service = TestBed.inject(YearShareService);
-    downloads = [];
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      downloads.push(this.download);
-    });
-    Object.defineProperty(URL, 'createObjectURL', {
-      value: () => 'blob:picture',
-      configurable: true,
-    });
-    Object.defineProperty(URL, 'revokeObjectURL', {
-      value: () => undefined,
-      configurable: true,
-    });
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
-    delete (navigator as unknown as Record<string, unknown>)['share'];
-    delete (navigator as unknown as Record<string, unknown>)['canShare'];
-  });
-
-  const file = () =>
-    new File(['png'], 'the-index-2026.png', { type: 'image/png' });
-
-  it('opens the share sheet with the picture where the browser shares files', async () => {
-    const share = stubShare({ can: true });
-    const picture = file();
-    await expect(
-      service.shareOrSave(picture, 'My 2026', 'My 2026: 96 trainings.'),
-    ).resolves.toBe('shared');
-    expect(share).toHaveBeenCalledWith({
-      files: [picture],
-      title: 'My 2026',
-      text: 'My 2026: 96 trainings.',
-    });
-    expect(downloads).toEqual([]);
-  });
-
-  it('saves nothing when the person closes the share sheet', async () => {
-    stubShare({ can: true, error: 'AbortError' });
-    await expect(service.shareOrSave(file(), 't', 't')).resolves.toBe(
-      'cancelled',
-    );
-    expect(downloads).toEqual([]);
-  });
-
-  it('downloads the picture where the browser can’t share it', async () => {
-    stubShare({ can: false });
-    await expect(service.shareOrSave(file(), 't', 't')).resolves.toBe('saved');
-    expect(downloads).toEqual(['the-index-2026.png']);
-
-    // Nor when a share is refused (e.g. the tap's activation ran out).
-    stubShare({ can: true, error: 'NotAllowedError' });
-    await expect(service.shareOrSave(file(), 't', 't')).resolves.toBe('saved');
-    expect(downloads).toEqual(['the-index-2026.png', 'the-index-2026.png']);
   });
 
   it('makes a PNG file of the drawn picture, without a logo it can’t load', async () => {

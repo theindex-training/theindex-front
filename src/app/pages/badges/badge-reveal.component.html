@@ -131,6 +131,22 @@
       }
       <div class="reveal__actions">
         <button
+          class="reveal__picture"
+          type="button"
+          data-testid="badge-reveal-picture"
+          [disabled]="pictureState === 'making'"
+          [attr.aria-busy]="pictureState === 'making'"
+          (click)="sharePicture(current)"
+        >
+          <app-icon name="share" />
+          {{
+            (pictureState === 'making'
+              ? 'badges.reveal.picture.making'
+              : 'badges.reveal.picture.button'
+            ) | transloco
+          }}
+        </button>
+        <button
           class="btn btn--primary"
           type="button"
           (click)="next()"
@@ -139,6 +155,15 @@
           {{ (last ? 'badges.reveal.done' : 'badges.reveal.next') | transloco }}
         </button>
       </div>
+      @if (pictureState === 'saved') {
+        <p class="reveal__picture-note" role="status">
+          {{ 'badges.reveal.picture.saved' | transloco }}
+        </p>
+      } @else if (pictureState === 'error') {
+        <p class="reveal__picture-note" role="alert">
+          {{ 'badges.reveal.picture.error' | transloco }}
+        </p>
+      }
     </div>
   }
 </dialog>
