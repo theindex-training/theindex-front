@@ -1,4 +1,8 @@
-import { AdminAchievement, AdminMonth } from '../../../services/badges.service';
+import {
+  AdminAchievement,
+  AdminMonth,
+  AdminYear,
+} from '../../../services/badges.service';
 import {
   LevelRow,
   RuleValues,
@@ -7,7 +11,11 @@ import {
   imageProblem,
   levelProblems,
   levelRows,
-  monthsInOrder,
+  catalogueYears,
+  currentMonth,
+  defaultYear,
+  monthsOfYear,
+  parseCatalogueYear,
   newLevel,
   monthPayload,
   previewTarget,
@@ -100,7 +108,7 @@ describe('badge admin model', () => {
     expect(imageProblem(big)).toBe('size');
   });
 
-  it('lists this month first, then the coming months in order, then the past ones', () => {
+  describe('the Months tab by year', () => {
     const m = (year: number, month: number, started: boolean): AdminMonth => ({
       id: `${year}-${month}`,
       year,
@@ -119,21 +127,64 @@ describe('badge admin model', () => {
       targets: 0,
       earnedCount: 0,
     });
-    const ids = (list: AdminMonth[]) => monthsInOrder(list).map((x) => x.id);
-    expect(
-      ids([
-        m(2027, 4, false),
-        m(2027, 2, false),
-        m(2027, 1, true),
-        m(2027, 3, false),
-        m(2026, 12, true),
-      ]),
-    ).toEqual(['2027-1', '2027-2', '2027-3', '2027-4', '2026-12']);
-    // Before the launch nothing has started: January first.
-    expect(ids([m(2027, 2, false), m(2027, 1, false)])).toEqual([
-      '2027-1',
-      '2027-2',
-    ]);
+    const slam = (year: number): AdminYear => ({
+      id: `y${year}`,
+      year,
+      name: `Grand Slam ${year}`,
+      isActive: true,
+      imageUrl: null,
+      months: 12,
+      earnedCount: 0,
+    });
+    // December 2027: this year's last month, and next year's ready.
+    const december = [
+      m(2028, 2, false),
+      m(2027, 12, true),
+      m(2028, 1, false),
+      m(2027, 11, true),
+      m(2027, 1, true),
+    ];
+
+    it('has a tab for every year with a month or a Grand Slam, oldest first', () => {
+      expect(catalogueYears(december, [slam(2027), slam(2028)])).toEqual([
+        2027, 2028,
+      ]);
+      expect(catalogueYears([m(2027, 1, false)], [slam(2026)])).toEqual([
+        2026, 2027,
+      ]);
+      expect(catalogueYears([], [])).toEqual([]);
+    });
+
+    it("opens on this month's year, else the first coming month's", () => {
+      expect(currentMonth(december)?.id).toBe('2027-12');
+      expect(defaultYear(december, [])).toBe(2027);
+      // Before the launch nothing has started.
+      expect(currentMonth([m(2027, 2, false)])).toBeNull();
+      expect(defaultYear([m(2028, 1, false), m(2027, 2, false)], [])).toBe(
+        2027,
+      );
+      expect(defaultYear([], [slam(2026), slam(2027)])).toBe(2027);
+      expect(defaultYear([], [])).toBeNull();
+    });
+
+    it("lists a year's months from January to December", () => {
+      expect(monthsOfYear(december, 2027).map((x) => x.id)).toEqual([
+        '2027-1',
+        '2027-11',
+        '2027-12',
+      ]);
+      expect(monthsOfYear(december, 2028).map((x) => x.id)).toEqual([
+        '2028-1',
+        '2028-2',
+      ]);
+    });
+
+    it('takes ?year= only when it names a tab', () => {
+      expect(parseCatalogueYear('2028', [2027, 2028], 2027)).toBe(2028);
+      expect(parseCatalogueYear('2030', [2027, 2028], 2027)).toBe(2027);
+      expect(parseCatalogueYear('soon', [2027], 2027)).toBe(2027);
+      expect(parseCatalogueYear(null, [2027], 2027)).toBe(2027);
+    });
   });
 
   describe("a month's goal", () => {

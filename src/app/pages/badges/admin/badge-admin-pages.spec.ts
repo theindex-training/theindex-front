@@ -185,6 +185,73 @@ describe('Badge admin pages', () => {
       const february = page.query('[data-testid="catalogue-month-2027-2"]')!;
       expect(february.textContent).toContain('No artwork');
     });
+
+    it('shows a year at a time on the Months tab: its Grand Slam first, then its months from January', async () => {
+      await harness.navigateByUrl(
+        '/badges/catalogue?tab=months',
+        BadgeCatalogueComponent,
+      );
+      page = driver(
+        () => harness.routeNativeElement!,
+        () => harness.fixture.whenStable(),
+      );
+      await page.settle();
+      http.expectOne('/api/badges').flush({
+        ...CATALOGUE,
+        years: [
+          { ...SLAM, id: 'y2028', year: 2028, name: 'Grand Slam 2028' },
+          SLAM,
+        ],
+        months: [
+          month({ id: 'jan28', year: 2028, month: 1 }),
+          ...CATALOGUE.months,
+        ],
+      });
+      await page.settle();
+
+      const shown = () =>
+        page
+          .queryAll(
+            '[data-testid^="catalogue-year-"], [data-testid^="catalogue-month-2"]',
+          )
+          .map((el) => el.getAttribute('data-testid'));
+      const radio = (year: string) =>
+        page.query<HTMLInputElement>(`input[type="radio"][value="${year}"]`)!;
+
+      // This month's year first.
+      expect(radio('2027').checked).toBe(true);
+      expect(radio('2028').checked).toBe(false);
+      expect(shown()).toEqual([
+        'catalogue-year-2027',
+        'catalogue-month-2027-1',
+        'catalogue-month-2027-2',
+      ]);
+      expect(
+        page.query('[data-testid="catalogue-year-2027"]')!.textContent,
+      ).toContain('Grand Slam 2027');
+      expect(
+        page.query('[data-testid="catalogue-month-2027-1"]')!.textContent,
+      ).toContain('This month');
+      expect(
+        page.query('[data-testid="catalogue-month-2027-2"]')!.textContent,
+      ).not.toContain('This month');
+
+      await page.click('input[type="radio"][value="2028"]');
+      expect(router.url).toBe('/badges/catalogue?tab=months&year=2028');
+      expect(shown()).toEqual([
+        'catalogue-year-2028',
+        'catalogue-month-2028-1',
+      ]);
+
+      // The default year is left out of the address.
+      await page.click('input[type="radio"][value="2027"]');
+      expect(router.url).toBe('/badges/catalogue?tab=months');
+      expect(shown()).toEqual([
+        'catalogue-year-2027',
+        'catalogue-month-2027-1',
+        'catalogue-month-2027-2',
+      ]);
+    });
   });
 
   describe('an achievement', () => {

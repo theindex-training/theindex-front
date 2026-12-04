@@ -9,6 +9,7 @@ import {
 import {
   Translate,
   claimQueue,
+  earnedHighestFirst,
   goalTexts,
   grandSlamCurrent,
   grandSlamMissed,
@@ -89,6 +90,15 @@ describe('badges view', () => {
     expect(levelProgress(grind(40, 3))).toBeNull();
     expect(topLevel(grind(16, 2))?.material).toBe('ROPE');
     expect(topLevel(grind(0, 0))).toBeNull();
+  });
+
+  it('lists only the earned levels, highest first', () => {
+    expect(earnedHighestFirst(grind(16, 2)).map((l) => l.material)).toEqual([
+      'ROPE',
+      'CHALK',
+    ]);
+    expect(earnedHighestFirst(grind(0, 0))).toEqual([]);
+    expect(earnedHighestFirst(grind(40, 3))).toHaveLength(3);
   });
 
   it('counts trainings and whole days left in the month', () => {

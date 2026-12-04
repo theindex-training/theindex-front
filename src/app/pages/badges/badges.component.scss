@@ -155,6 +155,53 @@ p {
   font-weight: 600;
 }
 
+/*
+ * The highest level earned, the progress, and the next level greyed out at the end; the bar runs
+ * toward it. On phones the two badges share the first row and the text goes under them.
+ */
+.achievement__head {
+  display: grid;
+  grid-template-areas:
+    'art next'
+    'body body';
+  grid-template-columns: 1fr auto;
+  gap: var(--space-4) var(--space-5);
+  align-items: center;
+
+  @media (min-width: 768px) {
+    grid-template-areas: 'art body next';
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+/* Nothing earned yet: only the text and the next level. */
+.achievement__head--fresh {
+  grid-template-areas:
+    '. next'
+    'body body';
+
+  @media (min-width: 768px) {
+    grid-template-areas: 'body next';
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.achievement__art {
+  grid-area: art;
+}
+
+.achievement__body {
+  grid-area: body;
+}
+
+.achievement__next {
+  display: grid;
+  grid-area: next;
+  gap: var(--space-1);
+  justify-items: center;
+  text-align: center;
+}
+
 /* Each level on its own row, its art as big as the month's. */
 .levels {
   display: grid;

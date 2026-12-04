@@ -24,6 +24,42 @@
   min-inline-size: 0;
 }
 
+/* The year's Grand Slam: first, gold, and bigger than its months. */
+.slam {
+  border: 2px solid var(--grand-slam-border);
+  background: var(--grand-slam-soft);
+
+  .slam__art {
+    --badge-size: 10rem;
+  }
+}
+
+.slam__eyebrow {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  margin: 0;
+  color: var(--grand-slam-text);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+
+  app-icon {
+    --icon-size: 1.125rem;
+  }
+}
+
+.slam__title {
+  margin: 0;
+  font-size: var(--text-2xl);
+
+  .record__title {
+    font: inherit;
+  }
+}
+
 /* An achievement's levels, each with its own artwork. */
 .card__levels {
   display: grid;

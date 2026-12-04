@@ -273,26 +273,20 @@
             class="panel achievement"
             [attr.data-testid]="'badges-achievement-' + a.measure"
           >
-            <div class="month">
+            <div
+              class="achievement__head"
+              [class.achievement__head--fresh]="!top"
+            >
               @if (top) {
                 <app-badge-art
-                  class="month__art"
+                  class="month__art achievement__art"
                   [imageUrl]="top.imageUrl"
                   [material]="top.material"
                   [measure]="a.measure"
                   [level]="top.level"
                 />
-              } @else {
-                <app-badge-art
-                  class="month__art"
-                  [imageUrl]="a.levels[0]?.imageUrl ?? a.imageUrl"
-                  [material]="a.levels[0]?.material ?? 'CHALK'"
-                  [measure]="a.measure"
-                  [level]="1"
-                  [locked]="true"
-                />
               }
-              <div class="month__body">
+              <div class="month__body achievement__body">
                 <h3 class="month__title">{{ a.name }}</h3>
                 <p class="text-muted">
                   {{ measureKey(a.measure) + '.description' | transloco }}
@@ -348,70 +342,92 @@
                   </p>
                 }
               </div>
-            </div>
-
-            <ol
-              class="levels"
-              [attr.aria-label]="
-                'badges.achievements.levels' | transloco: { name: a.name }
-              "
-            >
-              @for (level of a.levels; track level.level) {
-                <li
-                  class="month level"
-                  [attr.data-testid]="
-                    'badges-level-' + a.measure + '-' + level.level
-                  "
+              @if (next) {
+                <div
+                  class="achievement__next"
+                  [attr.data-testid]="'badges-next-level-' + a.measure"
                 >
-                  @let claimItem =
-                    level.earned && !level.earned.claimedAt
-                      ? itemFor(level.earned.id)
-                      : null;
                   <app-badge-art
                     class="month__art"
-                    [imageUrl]="level.imageUrl"
-                    [material]="level.material"
+                    [imageUrl]="next.next.imageUrl"
+                    [material]="next.next.material"
                     [measure]="a.measure"
-                    [level]="level.level"
-                    [locked]="!level.earned"
+                    [level]="next.next.level"
+                    [locked]="true"
                   />
-                  <div class="month__body">
-                    <p class="month__eyebrow">
-                      {{ level.material | enumLabel: 'badgeMaterial' }}
-                    </p>
-                    <p class="month__target">{{ levelText(a, level) }}</p>
-                    @if (level.earned; as earned) {
-                      <p class="month__status text-success">
+                  <span class="month__eyebrow">{{
+                    'badges.achievements.nextLevel'
+                      | transloco
+                        : {
+                            level:
+                              (next.next.material | enumLabel: 'badgeMaterial'),
+                          }
+                  }}</span>
+                </div>
+              }
+            </div>
+
+            @let earnedList = earnedHighestFirst(a);
+            @if (earnedList.length) {
+              <ol
+                class="levels"
+                [attr.aria-label]="
+                  'badges.achievements.earnedLevels'
+                    | transloco: { name: a.name }
+                "
+              >
+                @for (level of earnedList; track level.level) {
+                  <li
+                    class="month level"
+                    [attr.data-testid]="
+                      'badges-level-' + a.measure + '-' + level.level
+                    "
+                  >
+                    @let claimItem =
+                      level.earned && !level.earned.claimedAt
+                        ? itemFor(level.earned.id)
+                        : null;
+                    <app-badge-art
+                      class="month__art"
+                      [imageUrl]="level.imageUrl"
+                      [material]="level.material"
+                      [measure]="a.measure"
+                      [level]="level.level"
+                    />
+                    <div class="month__body">
+                      <p class="month__eyebrow">
+                        {{ level.material | enumLabel: 'badgeMaterial' }}
+                      </p>
+                      <p class="month__target">{{ levelText(a, level) }}</p>
+                      @if (level.earned; as earned) {
+                        <p class="month__status text-success">
+                          {{
+                            'badges.achievements.earnedOn'
+                              | transloco: { date: date(earned.earnedAt) }
+                          }}
+                        </p>
+                      }
+                      <p class="month__hint text-muted">
                         {{
-                          'badges.achievements.earnedOn'
-                            | transloco: { date: date(earned.earnedAt) }
+                          'badges.achievements.rarity'
+                            | transloco: { percent: level.earnedByPercent }
                         }}
                       </p>
-                    } @else {
-                      <p class="month__status text-muted">
-                        {{ 'badges.achievements.locked' | transloco }}
-                      </p>
-                    }
-                    <p class="month__hint text-muted">
-                      {{
-                        'badges.achievements.rarity'
-                          | transloco: { percent: level.earnedByPercent }
-                      }}
-                    </p>
-                    @if (claimItem) {
-                      <button
-                        class="btn btn--primary"
-                        type="button"
-                        [disabled]="claiming"
-                        (click)="claimOne(claimItem)"
-                      >
-                        {{ 'badges.claim' | transloco }}
-                      </button>
-                    }
-                  </div>
-                </li>
-              }
-            </ol>
+                      @if (claimItem) {
+                        <button
+                          class="btn btn--primary"
+                          type="button"
+                          [disabled]="claiming"
+                          (click)="claimOne(claimItem)"
+                        >
+                          {{ 'badges.claim' | transloco }}
+                        </button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ol>
+            }
           </li>
         }
       </ul>

@@ -145,17 +145,66 @@ describe('BadgesComponent', () => {
     expect(bar.getAttribute('aria-valuetext')).toBe('3 of 7 trainings');
   });
 
-  it('shows each achievement with its progress to the next level and how rare each level is', async () => {
+  it('shows each achievement with its progress to the next level and the earned levels, highest first', async () => {
     await render();
 
     const card = page.query('[data-testid="badges-achievement-TRAININGS"]')!;
     expect(card.textContent).toContain('The Grind');
     expect(card.textContent).toContain('16 trainings');
     expect(card.textContent).toContain('9 to go for Rubber: 25 trainings');
-    const level3 = page.query('[data-testid="badges-level-TRAININGS-3"]')!;
-    expect(level3.textContent).toContain('Not earned yet');
-    expect(level3.textContent).toContain('9% have it');
-    expect(level3.querySelector('button')).toBeNull();
+    expect(
+      page.query('[data-testid="badges-next-level-TRAININGS"]')!.textContent,
+    ).toContain('Next: Rubber');
+
+    const levels = Array.from(
+      card.querySelectorAll('[data-testid^="badges-level-TRAININGS-"]'),
+    );
+    expect(levels.map((l) => l.getAttribute('data-testid'))).toEqual([
+      'badges-level-TRAININGS-2',
+      'badges-level-TRAININGS-1',
+    ]);
+    expect(levels[0].textContent).toContain('Rope');
+    expect(levels[0].textContent).toContain('Earned on 2 Dec 2026');
+    expect(levels[0].textContent).toContain('35% have it');
+  });
+
+  it('shows only the next level of an achievement with no level earned', async () => {
+    await render({
+      ...OVERVIEW,
+      toClaim: 0,
+      achievements: [grind(0, [])],
+    });
+
+    const card = page.query('[data-testid="badges-achievement-TRAININGS"]')!;
+    expect(card.textContent).toContain('1 to go for Chalk: 1 training');
+    expect(
+      page.query('[data-testid="badges-next-level-TRAININGS"]')!.textContent,
+    ).toContain('Next: Chalk');
+    expect(card.querySelectorAll('app-badge-art')).toHaveLength(1);
+    expect(card.querySelector('ol')).toBeNull();
+  });
+
+  it('shows no next level once every level is earned', async () => {
+    await render({
+      ...OVERVIEW,
+      toClaim: 0,
+      achievements: [
+        grind(30, [
+          ['g1', '2026-12-05T10:00:00Z'],
+          ['g2', '2026-12-05T10:00:00Z'],
+          ['g3', '2026-12-05T10:00:00Z'],
+        ]),
+      ],
+    });
+
+    const card = page.query('[data-testid="badges-achievement-TRAININGS"]')!;
+    expect(card.textContent).toContain('Every level earned. Legend.');
+    expect(
+      page.query('[data-testid="badges-next-level-TRAININGS"]'),
+    ).toBeNull();
+    expect(
+      card.querySelectorAll('[data-testid^="badges-level-TRAININGS-"]'),
+    ).toHaveLength(3);
   });
 
   it('claims everything at once and reveals the badges one after another, oldest first', async () => {

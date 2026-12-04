@@ -156,8 +156,12 @@ test.describe('J29 badges', { tag: ['@desktop', '@mobile'] }, () => {
     await expect(reveal).toBeHidden();
 
     await expect(page.getByTestId('badges-to-claim')).toHaveCount(0);
-    await expect(page.getByTestId('badges-level-TRAININGS-3')).toContainText(
-      t('badges.achievements.locked'),
+    await expect(page.getByTestId('badges-level-TRAININGS-2')).toBeVisible();
+    await expect(page.getByTestId('badges-level-TRAININGS-3')).toHaveCount(0);
+    await expect(page.getByTestId('badges-next-level-TRAININGS')).toContainText(
+      t('badges.achievements.nextLevel', {
+        level: t('enums.badgeMaterial.RUBBER'),
+      }),
     );
   });
 });

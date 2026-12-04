@@ -33,6 +33,7 @@ import {
   ClaimItem,
   GoalTexts,
   claimQueue,
+  earnedHighestFirst,
   goalCount,
   goalTexts,
   grandSlamCurrent,
@@ -91,6 +92,7 @@ export class BadgesComponent implements OnInit {
   readonly measureKey = measureKey;
   readonly levelProgress = levelProgress;
   readonly topLevel = topLevel;
+  readonly earnedHighestFirst = earnedHighestFirst;
 
   ngOnInit(): void {
     this.load();
