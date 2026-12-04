@@ -71,6 +71,15 @@ export function earnedLevels(a: Achievement): AchievementLevel[] {
   return a.levels.filter((l) => l.earned);
 }
 
+/**
+ * The levels the trainee's page lists: only the earned ones, highest first. The levels not earned
+ * yet stay hidden; the next one shows beside the progress, so a goal appears once the one before
+ * it is reached.
+ */
+export function earnedHighestFirst(a: Achievement): AchievementLevel[] {
+  return earnedLevels(a).reverse();
+}
+
 /** The highest level earned, or null. */
 export function topLevel(a: Achievement): AchievementLevel | null {
   const earned = earnedLevels(a);

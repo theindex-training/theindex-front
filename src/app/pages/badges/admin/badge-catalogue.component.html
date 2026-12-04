@@ -102,12 +102,6 @@
             class="panel card"
             [attr.data-testid]="'catalogue-achievement-' + a.id"
           >
-            <app-badge-art
-              [imageUrl]="a.levels[a.levels.length - 1]?.imageUrl ?? a.imageUrl"
-              [material]="a.levels[a.levels.length - 1]?.material ?? 'CHALK'"
-              [measure]="a.measure"
-              [level]="a.levels.length"
-            />
             <div class="card__body">
               <a
                 class="record__title"
@@ -117,73 +111,110 @@
               <span class="text-muted">{{
                 measureKey(a.measure) + '.description' | transloco
               }}</span>
-              <span class="card__levels">
-                @for (l of a.levels; track l.level) {
-                  <span
-                    >{{ l.threshold }}
-                    {{ l.material | enumLabel: 'badgeMaterial'
-                    }}{{ $last ? '' : ' ·' }}</span
-                  >
-                }
-              </span>
             </div>
             @if (!a.isActive) {
               <app-chip tone="neutral">{{
                 'common.inactive' | transloco
               }}</app-chip>
             }
+            <ol
+              class="card__levels"
+              [attr.aria-label]="
+                'badges.achievements.levels' | transloco: { name: a.name }
+              "
+            >
+              @for (l of a.levels; track l.level) {
+                <li
+                  class="card__level"
+                  [attr.data-testid]="
+                    'catalogue-achievement-' + a.id + '-level-' + l.level
+                  "
+                >
+                  <app-badge-art
+                    [imageUrl]="l.imageUrl"
+                    [material]="l.material"
+                    [measure]="a.measure"
+                    [level]="l.level"
+                  />
+                  <span class="card__level-name">{{
+                    l.material | enumLabel: 'badgeMaterial'
+                  }}</span>
+                  <span>{{
+                    measureKey(a.measure) + '.count'
+                      | transloco: { count: l.threshold }
+                  }}</span>
+                  @if (!l.imageUrl) {
+                    <app-chip tone="warning">{{
+                      'badges.admin.noArt' | transloco
+                    }}</app-chip>
+                  }
+                </li>
+              }
+            </ol>
           </li>
         }
       </ul>
     }
   } @else {
     <p class="text-muted">{{ 'badges.admin.monthsHint' | transloco }}</p>
-    @if (years.length) {
-      <ul
-        class="cards"
-        [attr.aria-label]="'badges.admin.years.title' | transloco"
+    @if (years.length > 1 && year !== null) {
+      <app-segmented-control
+        [label]="'badges.admin.years.tabsLabel' | transloco"
+        [options]="yearOptions"
+        [translateLabels]="false"
+        [value]="'' + year"
+        (valueChange)="setYear($event)"
+      />
+    }
+    @if (grandSlam; as y) {
+      <section
+        class="panel card slam"
+        [attr.aria-labelledby]="'catalogue-year-title-' + y.year"
+        [attr.data-testid]="'catalogue-year-' + y.year"
       >
-        @for (y of years; track y.id) {
-          <li
-            class="panel card"
-            [attr.data-testid]="'catalogue-year-' + y.year"
-          >
-            <app-badge-art
-              [imageUrl]="y.imageUrl"
-              material="GOLD"
-              [grandSlam]="y.year"
-            />
-            <div class="card__body">
-              <a
-                class="record__title"
-                [routerLink]="['/badges/catalogue/years', y.id]"
-                >{{ y.name }}</a
-              >
-              <span class="text-muted">{{
-                'badges.admin.years.hint' | transloco
-              }}</span>
-              <span>{{
-                'badges.admin.years.counts'
-                  | transloco: { months: y.months, won: y.earnedCount }
-              }}</span>
-            </div>
-            @if (!y.imageUrl) {
-              <app-chip tone="warning">{{
-                'badges.admin.noArt' | transloco
-              }}</app-chip>
-            }
-            @if (!y.isActive) {
-              <app-chip tone="neutral">{{
-                'common.inactive' | transloco
-              }}</app-chip>
-            }
-          </li>
+        <app-badge-art
+          class="slam__art"
+          [imageUrl]="y.imageUrl"
+          material="GOLD"
+          [grandSlam]="y.year"
+        />
+        <div class="card__body">
+          <p class="slam__eyebrow">
+            <app-icon name="trophy" />
+            {{ 'badges.admin.years.title' | transloco }}
+          </p>
+          <h2 class="slam__title" [id]="'catalogue-year-title-' + y.year">
+            <a
+              class="record__title"
+              [routerLink]="['/badges/catalogue/years', y.id]"
+              >{{ y.name }}</a
+            >
+          </h2>
+          <span class="text-muted">{{
+            'badges.admin.years.hint' | transloco
+          }}</span>
+          <span>{{
+            'badges.admin.years.counts'
+              | transloco: { months: y.months, won: y.earnedCount }
+          }}</span>
+        </div>
+        @if (!y.imageUrl) {
+          <app-chip tone="warning">{{
+            'badges.admin.noArt' | transloco
+          }}</app-chip>
         }
-      </ul>
+        @if (!y.isActive) {
+          <app-chip tone="neutral">{{
+            'common.inactive' | transloco
+          }}</app-chip>
+        }
+      </section>
     }
     <ul
       class="cards"
-      [attr.aria-label]="'badges.admin.tabs.months' | transloco"
+      [attr.aria-label]="
+        'badges.admin.years.monthsOf' | transloco: { year: year }
+      "
     >
       @for (m of months; track m.id) {
         <li
@@ -221,6 +252,11 @@
               }}</span>
             }
           </div>
+          @if (m.id === thisMonthId) {
+            <app-chip tone="accent">{{
+              'badges.admin.thisMonth' | transloco
+            }}</app-chip>
+          }
           @if (!m.imageUrl) {
             <app-chip tone="warning">{{
               'badges.admin.noArt' | transloco

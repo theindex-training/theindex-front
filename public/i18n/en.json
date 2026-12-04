@@ -2676,7 +2676,8 @@
       "complete": "Every level earned. Legend.",
       "levels": "Levels of {name}",
       "earnedOn": "Earned on {date}",
-      "locked": "Not earned yet",
+      "nextLevel": "Next: {level}",
+      "earnedLevels": "Earned levels of {name}",
       "rarity": "{percent}% have it"
     },
     "months": {
@@ -2757,6 +2758,7 @@
       "noAchievementsText": "Add one to give trainees something to chase.",
       "monthsHint": "The challenges of the rest of the year are ready (from December, the next year's too), each with the previous month's rule. Upload each month's artwork and check its rule before it starts.",
       "monthCounts": "{targets, plural, one {# trainee with a target} other {# trainees with a target}}, {won} won",
+      "thisMonth": "This month",
       "noArt": "No artwork",
       "editTitle": "Achievement",
       "editSubtitle": "Its levels, from the first to the hardest, and their artwork.",
@@ -2863,6 +2865,8 @@
       },
       "years": {
         "title": "Grand Slam",
+        "tabsLabel": "Year",
+        "monthsOf": "Months of {year}",
         "hint": "Won by winning every active monthly challenge of its year.",
         "counts": "{months, plural, one {# month counts} other {# months count}} · {won} won",
         "editTitle": "Grand Slam",

@@ -2,6 +2,7 @@ import {
   AchievementPayload,
   AdminAchievement,
   AdminMonth,
+  AdminYear,
   BadgeMaterial,
   MonthPayload,
   MonthlyGoal,
@@ -120,19 +121,60 @@ export function imageProblem(file: File): 'type' | 'size' | null {
   return null;
 }
 
-/**
- * The months as the Months tab lists them: this month first (the latest one started), then the
- * coming months in order (what the admin prepares next), then the past ones, newest first.
- */
-export function monthsInOrder(months: AdminMonth[]): AdminMonth[] {
-  const key = (m: AdminMonth) => m.year * 12 + m.month;
-  const started = months
+const monthKey = (m: AdminMonth) => m.year * 12 + m.month;
+
+/** This month: the latest one started, or null before the launch. */
+export function currentMonth(months: AdminMonth[]): AdminMonth | null {
+  return months
     .filter((m) => m.started)
-    .sort((a, b) => key(b) - key(a));
+    .reduce<AdminMonth | null>(
+      (latest, m) => (!latest || monthKey(m) > monthKey(latest) ? m : latest),
+      null,
+    );
+}
+
+/** The years the Months tab has a tab for (a month's badge or a Grand Slam), oldest first. */
+export function catalogueYears(
+  months: AdminMonth[],
+  years: AdminYear[],
+): number[] {
+  return [
+    ...new Set([...months.map((m) => m.year), ...years.map((y) => y.year)]),
+  ].sort((a, b) => a - b);
+}
+
+/**
+ * The year the Months tab opens on: this month's, else (before the launch) the first coming
+ * month's, else the latest year with a Grand Slam; null when there is nothing.
+ */
+export function defaultYear(
+  months: AdminMonth[],
+  years: AdminYear[],
+): number | null {
+  const current = currentMonth(months);
+  if (current) return current.year;
+  const all = catalogueYears(months, years);
   const coming = months
     .filter((m) => !m.started)
-    .sort((a, b) => key(a) - key(b));
-  return [...started.slice(0, 1), ...coming, ...started.slice(1)];
+    .sort((a, b) => monthKey(a) - monthKey(b))[0];
+  return coming?.year ?? all[all.length - 1] ?? null;
+}
+
+/** A year's months, January to December. */
+export function monthsOfYear(months: AdminMonth[], year: number): AdminMonth[] {
+  return months
+    .filter((m) => m.year === year)
+    .sort((a, b) => a.month - b.month);
+}
+
+/** `?year=` when it names one of the tabs, else the default year. */
+export function parseCatalogueYear(
+  value: string | null,
+  available: number[],
+  fallback: number | null,
+): number | null {
+  const year = Number(value);
+  return value && available.includes(year) ? year : fallback;
 }
 
 /** The numbers of a month's rule, as the form holds them (null: empty or not a number). */

@@ -12,6 +12,7 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { BadgeArtComponent } from '../../../components/badge-art/badge-art.component';
 import { ChipComponent } from '../../../components/chip/chip.component';
 import { EmptyStateComponent } from '../../../components/empty-state/empty-state.component';
+import { IconComponent } from '../../../components/icon/icon.component';
 import { PageHeaderComponent } from '../../../components/page-header/page-header.component';
 import {
   SegmentedControlComponent,
@@ -31,14 +32,22 @@ import {
   BadgesService,
 } from '../../../services/badges.service';
 import { measureKey } from '../badges-view';
-import { monthsInOrder, steadyTarget } from './badge-admin';
+import {
+  catalogueYears,
+  currentMonth,
+  defaultYear,
+  monthsOfYear,
+  parseCatalogueYear,
+  steadyTarget,
+} from './badge-admin';
 
 type Tab = 'achievements' | 'months' | 'special';
 
 /**
  * The admin's badges (`/badges/catalogue`, ADMIN): the achievements with their levels, the months'
- * challenges with their target rules and artwork (`?tab=months`), and the special badges admins
- * award (`?tab=special`); the tab replaces the entry.
+ * challenges with their target rules and artwork (`?tab=months`, a tab a year with `?year=`: the
+ * year's Grand Slam first, then its months from January), and the special badges admins award
+ * (`?tab=special`); the tab and the year replace the entry.
  */
 @Component({
   selector: 'app-badge-catalogue',
@@ -51,6 +60,7 @@ type Tab = 'achievements' | 'months' | 'special';
     BadgeArtComponent,
     ChipComponent,
     EmptyStateComponent,
+    IconComponent,
     PageHeaderComponent,
     SegmentedControlComponent,
     SkeletonListComponent,
@@ -72,6 +82,8 @@ export class BadgeCatalogueComponent implements OnInit {
   errorMessage: UiMessage | null = null;
   catalogue: BadgeCatalogue | null = null;
   tab: Tab = 'achievements';
+  /** `?year=` as given; `year` checks it against the catalogue. */
+  private yearParam: string | null = null;
 
   readonly measureKey = measureKey;
   readonly tabOptions: SegmentedOption[] = [
@@ -86,6 +98,7 @@ export class BadgeCatalogueComponent implements OnInit {
       .subscribe((params) => {
         const tab = params.get('tab');
         this.tab = tab === 'months' || tab === 'special' ? tab : 'achievements';
+        this.yearParam = params.get('year');
         this.cdr.detectChanges();
       });
     this.load();
@@ -109,12 +122,48 @@ export class BadgeCatalogueComponent implements OnInit {
     });
   }
 
-  /** This month, then the coming ones in order, then the past ones. */
   readonly steadyTarget = steadyTarget;
 
-  /** The Grand Slams, latest year first. */
-  get years(): AdminYear[] {
-    return [...(this.catalogue?.years ?? [])].sort((a, b) => b.year - a.year);
+  /** The Months tab's years, oldest first. */
+  get years(): number[] {
+    return this.catalogue
+      ? catalogueYears(this.catalogue.months, this.catalogue.years)
+      : [];
+  }
+
+  private get defaultYear(): number | null {
+    return this.catalogue
+      ? defaultYear(this.catalogue.months, this.catalogue.years)
+      : null;
+  }
+
+  /** The year shown on the Months tab. */
+  get year(): number | null {
+    return parseCatalogueYear(this.yearParam, this.years, this.defaultYear);
+  }
+
+  get yearOptions(): SegmentedOption[] {
+    return this.years.map((y) => ({ value: String(y), label: String(y) }));
+  }
+
+  /** The shown year's Grand Slam, or null. */
+  get grandSlam(): AdminYear | null {
+    return this.catalogue?.years.find((y) => y.year === this.year) ?? null;
+  }
+
+  /** The shown year's months, January to December. */
+  get months(): AdminMonth[] {
+    const year = this.year;
+    return this.catalogue && year !== null
+      ? monthsOfYear(this.catalogue.months, year)
+      : [];
+  }
+
+  /** This month's id, for its chip. */
+  get thisMonthId(): string | null {
+    return this.catalogue
+      ? (currentMonth(this.catalogue.months)?.id ?? null)
+      : null;
   }
 
   get special(): AdminSpecialBadge[] {
@@ -138,15 +187,22 @@ export class BadgeCatalogueComponent implements OnInit {
     return undefined;
   }
 
-  get months(): AdminMonth[] {
-    return this.catalogue ? monthsInOrder(this.catalogue.months) : [];
-  }
-
   setTab(value: string): void {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
         tab: value === 'months' || value === 'special' ? value : null,
+      },
+      replaceUrl: true,
+    });
+  }
+
+  setYear(value: string): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        tab: 'months',
+        year: value === String(this.defaultYear) ? null : value,
       },
       replaceUrl: true,
     });
