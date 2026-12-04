@@ -1,4 +1,5 @@
 import {
+  FeedBadge,
   FeedComment,
   FeedMember,
   FeedPost,
@@ -128,6 +129,58 @@ export function recordPost(extra: Partial<FeedPost> = {}): FeedPost {
         loadKg: 97.5,
       },
     },
+    ...quiet(),
+    can: NO_ACTIONS,
+    ...extra,
+  };
+}
+
+/** A claimed badge on a post: The Grind's first level, changed by `extra`. */
+export function feedBadge(extra: Partial<FeedBadge> = {}): FeedBadge {
+  return {
+    traineeBadgeId: 'tb-grind',
+    badgeId: 'badge-grind',
+    kind: 'ACHIEVEMENT',
+    name: 'The Grind',
+    year: null,
+    month: null,
+    goal: null,
+    measure: 'TRAININGS',
+    level: 1,
+    material: 'CHALK',
+    threshold: 10,
+    imageUrl: null,
+    ...extra,
+  };
+}
+
+/** A special badge (an admin's award) as a badges post carries it once shared: "Power for Two". */
+export function feedSpecialBadge(extra: Partial<FeedBadge> = {}): FeedBadge {
+  return feedBadge({
+    traineeBadgeId: 'tb-power',
+    badgeId: 'badge-power',
+    kind: 'SPECIAL',
+    name: 'Power for Two',
+    description: 'Trained through her pregnancy.\nStrong for two.',
+    measure: null,
+    material: null,
+    threshold: null,
+    ...extra,
+  });
+}
+
+/** Ana's claimed badges: a special badge and The Grind's first level, unless `badges` says else. */
+export function badgesPost(extra: Partial<FeedPost> = {}): FeedPost {
+  return {
+    id: 'post-badges',
+    cursor: 'cursor-badges',
+    type: 'BADGES',
+    postedAt: '2026-12-01T09:00:00.000Z',
+    actor: member('Ana'),
+    hidden: false,
+    training: null,
+    badges: [feedSpecialBadge(), feedBadge()],
+    record: null,
     ...quiet(),
     can: NO_ACTIONS,
     ...extra,

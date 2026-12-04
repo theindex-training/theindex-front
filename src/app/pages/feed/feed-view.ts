@@ -131,10 +131,7 @@ export function postTitle(post: FeedPost, texts: FeedTexts): string {
         { name },
       );
     case 'BADGES':
-      return texts.t('feed.post.badges.title', {
-        name,
-        count: post.badges?.length ?? 0,
-      });
+      return badgesTitle(post, name, texts);
     case 'RECORD': {
       const record = post.record;
       if (!record) return name;
@@ -150,6 +147,38 @@ export function postTitle(post: FeedPost, texts: FeedTexts): string {
       );
     }
   }
+}
+
+/** A badges post's special badges (an admin's awards), shown first in their own panel. */
+export function specialBadges(post: FeedPost): FeedBadge[] {
+  return (post.badges ?? []).filter((b) => b.kind === 'SPECIAL');
+}
+
+/** A badges post's other badges (levels, months, Grand Slams), in a row under the special ones. */
+export function earnedBadges(post: FeedPost): FeedBadge[] {
+  return (post.badges ?? []).filter((b) => b.kind !== 'SPECIAL');
+}
+
+/**
+ * "Ana unlocked 3 badges"; with a special badge it names it ("Ana was awarded “Strong for Two”"),
+ * or counts them when there are several, then the others ("… and unlocked 2 badges").
+ */
+function badgesTitle(post: FeedPost, name: string, texts: FeedTexts): string {
+  const special = specialBadges(post);
+  const count = earnedBadges(post).length;
+  if (!special.length) {
+    return texts.t('feed.post.badges.title', { name, count });
+  }
+  if (special.length === 1) {
+    const params = { name, badge: special[0].name ?? '', count };
+    return count
+      ? texts.t('feed.post.badges.awardedAndUnlocked', params)
+      : texts.t('feed.post.badges.awarded', params);
+  }
+  const params = { name, special: special.length, count };
+  return count
+    ? texts.t('feed.post.badges.awardedManyAndUnlocked', params)
+    : texts.t('feed.post.badges.awardedMany', params);
 }
 
 /** A record's score as text ("102.5 kg", "4:26"). */

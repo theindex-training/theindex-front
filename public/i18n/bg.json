@@ -3052,7 +3052,12 @@
         "title": "{name} {count, plural, one {отключи значка} other {отключи # значки}}",
         "month": "Предизвикателство за {month}",
         "level": "{name} · {material}",
-        "grandSlam": "Голям шлем"
+        "grandSlam": "Голям шлем",
+        "awarded": "{name} получи „{badge}“",
+        "awardedAndUnlocked": "{name} получи „{badge}“ и {count, plural, one {отключи значка} other {отключи # значки}}",
+        "awardedMany": "{name} получи {special, plural, one {специална значка} other {# специални значки}}",
+        "awardedManyAndUnlocked": "{name} получи {special, plural, one {специална значка} other {# специални значки}} и {count, plural, one {отключи значка} other {отключи # значки}}",
+        "special": "Специална значка"
       },
       "record": {
         "title": "{name} постави нов личен рекорд на {benchmark}",

@@ -3052,7 +3052,12 @@
         "title": "{name} {count, plural, one {unlocked a badge} other {unlocked # badges}}",
         "month": "{month} challenge",
         "level": "{name} · {material}",
-        "grandSlam": "Grand Slam"
+        "grandSlam": "Grand Slam",
+        "awarded": "{name} was awarded “{badge}”",
+        "awardedAndUnlocked": "{name} was awarded “{badge}” and {count, plural, one {unlocked a badge} other {unlocked # badges}}",
+        "awardedMany": "{name} was awarded {special, plural, one {a special badge} other {# special badges}}",
+        "awardedManyAndUnlocked": "{name} was awarded {special, plural, one {a special badge} other {# special badges}} and {count, plural, one {unlocked a badge} other {unlocked # badges}}",
+        "special": "Special badge"
       },
       "record": {
         "title": "{name} set a new personal best in {benchmark}",
