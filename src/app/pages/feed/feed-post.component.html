@@ -22,7 +22,17 @@
     }
     <div class="feed-post__heading">
       <h2 class="feed-post__title" [id]="'feed-post-title-' + post.id">
-        {{ title() }}
+        @if (post.training?.coach?.accountId && titleParts(); as parts) {
+          {{ parts.before
+          }}<a
+            class="feed-post__name"
+            data-testid="feed-training-coach"
+            [routerLink]="['/members', post.training!.coach.accountId]"
+            >{{ post.training!.coach.name }}</a
+          >{{ parts.after }}
+        } @else {
+          {{ title() }}
+        }
       </h2>
       <p class="feed-post__meta">
         <time [attr.datetime]="post.postedAt">{{ when() }}</time>
@@ -79,7 +89,22 @@
             }
             <p class="feed-post__line" data-testid="feed-training-count">
               @if (names()) {
-                <strong>{{ names() }}</strong>
+                <strong>
+                  @for (person of participants(); track $index) {
+                    @if (!$first) {
+                      <span>, </span>
+                    }
+                    @if (person.accountId) {
+                      <a
+                        class="feed-post__name"
+                        [routerLink]="['/members', person.accountId]"
+                        >{{ person.name }}</a
+                      >
+                    } @else {
+                      <span>{{ person.name }}</span>
+                    }
+                  }
+                </strong>
                 @if (training.othersCount) {
                   {{
                     'feed.post.training.andOthers'

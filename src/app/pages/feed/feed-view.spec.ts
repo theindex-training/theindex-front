@@ -15,8 +15,10 @@ import {
   earnedBadges,
   specialBadges,
   needsSharingChoice,
+  participantEntries,
   participantNames,
   postTitle,
+  trainingTitleParts,
   previousBestText,
   recordImprovement,
   shareAllChange,
@@ -154,6 +156,27 @@ describe('post texts', () => {
     expect(postTitle(post, texts)).toBe('Training with Petar');
     expect(participantNames(post, 'me', texts)).toBe('You, Ana');
     expect(participantNames(post, 'someone-else', texts)).toBe('Ana, Boris');
+  });
+
+  it("splits a class's headline around its coach, so the name can be a link", () => {
+    expect(trainingTitleParts(trainingPost(), texts)).toEqual({
+      before: 'Training with ',
+      after: '',
+    });
+    expect(trainingTitleParts(recordPost(), texts)).toBeNull();
+  });
+
+  it('gives each named person their account, the viewer\'s for "You"', () => {
+    const post = trainingPost();
+    post.training!.participants.push(
+      member('Boris'),
+      member('Vera', { accountId: null }),
+    );
+    expect(participantEntries(post, 'account-boris', texts)).toEqual([
+      { name: 'You', accountId: 'account-boris' },
+      { name: 'Ana', accountId: 'account-ana' },
+      { name: 'Vera', accountId: null },
+    ]);
   });
 
   it('a personal best gives the improvement as a figure, or the previous best', () => {

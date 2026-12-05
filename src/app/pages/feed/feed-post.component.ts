@@ -24,8 +24,10 @@ import { FeedReactionsComponent } from './feed-reactions.component';
 import { FeedSpecialBadgeComponent } from './feed-special-badge.component';
 import {
   FeedTexts,
+  ParticipantEntry,
   badgeTitle,
   earnedBadges,
+  participantEntries,
   participantNames,
   postTitle,
   previousBestText,
@@ -33,6 +35,7 @@ import {
   recordScore,
   specialBadges,
   trainedCount,
+  trainingTitleParts,
 } from './feed-view';
 
 /** How many attendees' avatars a class's card stacks. */
@@ -98,6 +101,11 @@ export class FeedPostComponent {
     return postTitle(this.post, this.texts);
   }
 
+  /** A class's headline around its coach's name, which links to their page. */
+  titleParts(): { before: string; after: string } | null {
+    return trainingTitleParts(this.post, this.texts);
+  }
+
   when(): string {
     const relative = relativeTime(this.post.postedAt, new Date());
     return relative
@@ -117,6 +125,11 @@ export class FeedPostComponent {
 
   names(): string {
     return participantNames(this.post, this.myAccountId, this.texts);
+  }
+
+  /** The names on a class's card, each linking to the member's page when they have one. */
+  participants(): ParticipantEntry[] {
+    return participantEntries(this.post, this.myAccountId, this.texts);
   }
 
   trained(): number {

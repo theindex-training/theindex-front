@@ -137,6 +137,17 @@
   overflow-wrap: anywhere;
 }
 
+// A member's name in the text (the coach, who trained): the text's color, underlined on hover,
+// as on the Friends page.
+.feed-post__name {
+  color: inherit;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
 .feed-post__person {
   border-radius: var(--avatar-radius, var(--radius-md));
 }
