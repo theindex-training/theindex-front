@@ -115,6 +115,22 @@ export function recordImprovement(
   }
 }
 
+/**
+ * A class's headline around its coach's name ("Training with " and ""), so the name can be a link
+ * to their page; null when the post isn't a class.
+ */
+export function trainingTitleParts(
+  post: FeedPost,
+  texts: FeedTexts,
+): { before: string; after: string } | null {
+  if (post.type !== 'TRAINING' || !post.training) return null;
+  const marker = '\uE000';
+  const [before, after = ''] = texts
+    .t('feed.post.training.title', { coach: marker })
+    .split(marker);
+  return { before, after };
+}
+
 /** The post's headline, in the reader's language. */
 export function postTitle(post: FeedPost, texts: FeedTexts): string {
   const name = post.actor?.name ?? '';
@@ -203,21 +219,40 @@ export function trainedCount(post: FeedPost): number {
   return t ? t.participants.length + t.othersCount : 0;
 }
 
-/** The names on a class's card, the viewer (their account) first as "You". */
-export function participantNames(
+/** A name on a class's card, with the member account their page is at (none: plain text). */
+export interface ParticipantEntry {
+  name: string;
+  accountId: string | null;
+}
+
+/** The people named on a class's card, the viewer (their account) first as "You". */
+export function participantEntries(
   post: FeedPost,
   myAccountId: string | null,
   texts: FeedTexts,
-): string {
+): ParticipantEntry[] {
   const people = post.training?.participants ?? [];
   const mine = people.filter(
     (p) => !!myAccountId && p.accountId === myAccountId,
   );
   const others = people.filter((p) => !mine.includes(p));
   return [
-    ...(mine.length ? [texts.t('feed.post.you')] : []),
-    ...others.map((p) => p.name),
-  ].join(', ');
+    ...(mine.length
+      ? [{ name: texts.t('feed.post.you'), accountId: myAccountId }]
+      : []),
+    ...others.map((p) => ({ name: p.name, accountId: p.accountId })),
+  ];
+}
+
+/** The names on a class's card, the viewer (their account) first as "You". */
+export function participantNames(
+  post: FeedPost,
+  myAccountId: string | null,
+  texts: FeedTexts,
+): string {
+  return participantEntries(post, myAccountId, texts)
+    .map((p) => p.name)
+    .join(', ');
 }
 
 /** Each reaction's emoji (content, not UI icons: an agreed exception to the icon rule). */

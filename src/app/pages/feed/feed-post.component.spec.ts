@@ -1,13 +1,23 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { badgesPost, feedBadge, feedSpecialBadge } from '../../../testing/feed';
+import {
+  badgesPost,
+  feedBadge,
+  feedSpecialBadge,
+  member,
+  trainingPost,
+} from '../../../testing/feed';
 import { FeedPost } from '../../services/feed.service';
 import { FeedPostComponent } from './feed-post.component';
 
-async function render(post: FeedPost): Promise<HTMLElement> {
+async function render(
+  post: FeedPost,
+  myAccountId: string | null = null,
+): Promise<HTMLElement> {
   TestBed.configureTestingModule({ providers: [provideRouter([])] });
   const fixture = TestBed.createComponent(FeedPostComponent);
   fixture.componentInstance.post = post;
+  fixture.componentInstance.myAccountId = myAccountId;
   fixture.detectChanges();
   await fixture.whenStable();
   return fixture.nativeElement as HTMLElement;
@@ -72,5 +82,47 @@ describe('FeedPostComponent: a badges post with a special badge', () => {
     expect(text(root.querySelector('.feed-post__badges li > span'))).toBe(
       'The Grind · Chalk',
     );
+  });
+});
+
+describe("FeedPostComponent: a class's card links its people", () => {
+  const links = (el: Element | null): [string, string | null][] =>
+    [...(el?.querySelectorAll('a') ?? [])].map((a) => [
+      text(a),
+      a.getAttribute('href'),
+    ]);
+
+  it('links the coach in the title to their page', async () => {
+    const post = trainingPost();
+    post.training!.coach = member('Petar', { profileType: 'TRAINER' });
+    const root = await render(post);
+
+    const title = root.querySelector('.feed-post__title');
+    expect(text(title)).toBe('Training with Petar');
+    expect(links(title)).toEqual([['Petar', '/members/account-petar']]);
+  });
+
+  it('keeps the title plain text for a coach without an account', async () => {
+    const root = await render(trainingPost());
+
+    const title = root.querySelector('.feed-post__title');
+    expect(text(title)).toBe('Training with Petar');
+    expect(title?.querySelector('a')).toBeNull();
+  });
+
+  it('links each participant to their page, the viewer as "You"', async () => {
+    const post = trainingPost();
+    post.training!.participants.push(
+      member('Boris'),
+      member('Vera', { accountId: null }),
+    );
+    const root = await render(post, 'account-boris');
+
+    const line = root.querySelector('[data-testid="feed-training-count"]');
+    expect(text(line)).toBe('You, Ana, Vera and 6 others trained');
+    expect(links(line)).toEqual([
+      ['You', '/members/account-boris'],
+      ['Ana', '/members/account-ana'],
+    ]);
   });
 });
