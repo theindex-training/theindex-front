@@ -8,7 +8,7 @@ import { AuthService } from '../../services/auth.service';
 import { PRIVACY_POLICY_PATH } from '../../utils/privacy-policy';
 
 /**
- * `/get`: where the gyms' QR posters and the promotion lead (public, outside the shell, signed in
+ * `/get`: a page for a promotion link (public, outside the shell, signed in
  * or not). It says what the app is, then the two steps: an account (Register or Sign in) and the
  * home screen (`InstallService`). Inside Instagram's or Facebook's browser it first says to open
  * the page in the phone's browser.

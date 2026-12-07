@@ -629,7 +629,7 @@ One spec per service, each method asserting method, URL, query and body. These p
 - [x] From real user agents: Safari before iOS 26 (Share) and on iOS 26 (⋯ menu, read from `Version/26` since the system version is frozen at 18_6), other iPhone browsers, the browsers inside Instagram, Facebook, TikTok and other apps' web views (always "open in the browser", even with a dialog on offer), an iPad that asks for the desktop site, Android and desktop with and without the browser's dialog, Samsung Internet, Safari on a Mac from 17, Firefox on a computer (can't install); phones only are invited; the platform sent to the API. "Not now" hides the invitations for 30 days and for good after 3 times or once installed; the report is due once a local day (checked near midnight). A deliberate break (iOS 26 from version 27) failed 2 specs.
 
 **`install/install.service.spec.ts`, `install/install-guide.component.spec.ts`, `pages/get/get.component.spec.ts`, `pages/register/register.component.spec.ts`, `components/user-block/user-block.component.spec.ts`**
-- [x] The browser's dialog (`beforeinstallprompt`) is held (its mini-bar kept away), shown on "Install" and remembered once accepted; turned down, the menu steps until a new offer; `appinstalled` ends the invitations; "Not now" is stored and leaves the menu entry; a computer gets no invitation and Firefox no entry. Opened from the home screen (`display-mode: standalone`): nothing to install, `POST /api/app-usage` `{ platform }` once a day, nothing from a browser tab. The dashboard invitation opens the guide with iOS 26's or the older steps; inside Instagram the guide names it and copies the page's address; "Not now" hides it. `/get` leads to Register and Sign in (or Open The Index when signed in) and warns inside Instagram. The account menu's "Install the app" opens the guide and goes once the app runs from the home screen.
+- [x] The browser's dialog (`beforeinstallprompt`) is held (its mini-bar kept away), shown on "Install" and remembered once accepted; turned down, the menu steps until a new offer; `appinstalled` ends the invitations; "Not now" is stored and leaves the menu entry; a computer gets no invitation and Firefox no entry. Opened from the home screen (`display-mode: standalone`): nothing to install, `POST /api/app-usage` `{ platform }` once a day, nothing from a browser tab. The dashboard invitation opens the guide with iOS 26's or the older steps; inside Instagram the guide names it and copies the page's address; "Not now" hides it. Register's done card invites to install on a phone (covered by J33, since jsdom is a computer). `/get` leads to Register and Sign in (or Open The Index when signed in) and warns inside Instagram. The account menu's "Install the app" opens the guide and goes once the app runs from the home screen.
 
 ## Part B — E2E user journeys (Playwright)
 
@@ -991,8 +991,9 @@ Unit specs also: the Friends tab of the feed (its own requests and new-posts cou
 
 ### J33. Installable app (P1) [mobile]
 ✅ `e2e/journeys/j33-install-app.e2e.ts`, as an iPhone with iOS 26 (Safari's user agent). Unit specs: see section 22.
-1. A gym's QR poster (`/get`): "Show me how" opens the guide with iOS 26's steps, "Got it" closes it; Create an account, then the registration is sent (without a `source`).
-2. The sign-in page's invitation goes with "Not now" and stays away after a reload.
+1. The poster's Register code (`/register`): the registration is sent; the done card's invitation ("Show me how") opens the guide with iOS 26's steps, "Got it" closes it.
+2. The poster's schedule code (`/schedule`), signed out: the sign-in page with `returnUrl=%2Fschedule` and the invitation.
+3. The sign-in page's invitation goes with "Not now" and stays away after a reload.
 
 ---
 

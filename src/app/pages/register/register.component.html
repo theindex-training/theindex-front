@@ -28,6 +28,8 @@
             {{ 'register.doneMessage' | transloco: { email: registeredEmail } }}
           </p>
           <p>{{ 'register.doneNext' | transloco }}</p>
+          <!-- The gyms' QR poster leads here: meanwhile, the app goes on the home screen. -->
+          <app-install-invite variant="banner" />
           <a class="btn btn--primary" routerLink="/login">{{
             'register.toSignIn' | transloco
           }}</a>
