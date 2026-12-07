@@ -589,6 +589,22 @@ describe('workouts area pages', () => {
         expect(note()).toBeNull();
       });
 
+      it('goes when a link to another week reuses the page', async () => {
+        await create({
+          date: '2026-11-10',
+          status: 'NO_TRAININGS',
+          trainings: [],
+        });
+        expect(note()).not.toBeNull();
+
+        // The sidebar's Workouts link or the tab, to another week.
+        await harness.navigateByUrl('/workouts?week=2026-11-16');
+        await page.settle();
+        http.expectOne('/api/workouts?from=2026-11-16&to=2026-11-22').flush([]);
+        await page.settle();
+        expect(note()).toBeNull();
+      });
+
       it('says when no week has trainings that day yet', async () => {
         await create({
           date: '2026-11-10',

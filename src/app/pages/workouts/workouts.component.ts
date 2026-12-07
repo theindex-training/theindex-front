@@ -101,6 +101,11 @@ export class WorkoutsComponent implements OnInit {
         const week = params.get('week') ?? '';
         const start = mondayOf(DATE_PATTERN.test(week) ? week : this.today());
         if (start !== this.weekStart) {
+          // The note is about the week the form opened; a later week (the sidebar's or the
+          // tab's link, which reuse the page) drops it.
+          if (this.weekStart) {
+            this.linkNote = null;
+          }
           this.weekStart = start;
           this.load();
           // The address changed outside a render: ask for one (the app is zoneless).
