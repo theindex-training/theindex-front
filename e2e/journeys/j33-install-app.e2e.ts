@@ -11,15 +11,15 @@ const OPTIONS = {
 };
 
 /**
- * TEST_PLAN.md J33: the installable app. Someone scans a gym's QR poster (`/get?from=`) on an
- * iPhone, sees how to add The Index to the home screen, registers (the poster is sent as the
- * registration's source) and is invited again on the sign-in page until they say "Not now".
+ * TEST_PLAN.md J33: the installable app. Someone scans a gym's QR poster (`/get`) on an
+ * iPhone, sees how to add The Index to the home screen, registers and is invited again on the
+ * sign-in page until they say "Not now".
  */
 test.describe('J33 installable app', () => {
   test.use({ userAgent: IPHONE_SAFARI_26 });
 
   test(
-    "from a gym's QR poster to the home screen guide and a registration with its source",
+    "from a gym's QR poster to the home screen guide and a registration",
     { tag: '@mobile' },
     async ({ page, api }) => {
       api.on('GET', '/api/auth/register/options', { body: OPTIONS });
@@ -28,7 +28,7 @@ test.describe('J33 installable app', () => {
         body: { id: 'acc-1', email: 'ivan@example.com', role: 'TRAINEE' },
       });
 
-      await page.goto('/get?from=lozenets-reception');
+      await page.goto('/get');
       await expect(
         page.getByRole('heading', { name: t('get.title') }),
       ).toBeVisible();
@@ -70,8 +70,10 @@ test.describe('J33 installable app', () => {
       await expect(page.getByTestId('register-done')).toBeVisible();
       expect(api.last('POST', '/api/auth/register')?.body).toMatchObject({
         email: 'ivan@example.com',
-        source: 'lozenets-reception',
       });
+      expect(api.last('POST', '/api/auth/register')?.body).not.toHaveProperty(
+        'source',
+      );
     },
   );
 

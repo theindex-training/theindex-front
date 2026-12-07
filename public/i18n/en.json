@@ -2265,7 +2265,7 @@
       "nickname": "Nickname: trainers may give you an internal nickname to tell apart people with the same name. Only trainers see it.",
       "consent": "When you agreed to the processing of your data.",
       "technical": "Technical data: when you open the app, our servers receive your IP address and browser details needed for the connection and for security.",
-      "app": "The app on your phone: if you add The Index to your home screen, we record when you first and last opened it from there and on which kind of device (Android, iPhone or a computer), to see how many members use it. If you came to us through one of our links (for example, the QR code in the gym), we record which one with your registration.",
+      "app": "The app on your phone: if you add The Index to your home screen, we record when you first and last opened it from there and on which kind of device (Android, iPhone or a computer), to see how many members use it.",
       "google": "If you sign in with Google: Google sends us your name and email. We use the email only to find your account and keep nothing else from your Google account."
     },
     "purposes": {
@@ -2300,7 +2300,7 @@
     },
     "storage": {
       "heading": "Cookies and data in your browser",
-      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, the gifts you found, the banitsa fortunes you pulled, and whether you switched the holiday effects off), and deletes them by itself after 10 January. It also keeps which of our links you came through, until you register (at most 30 days), when you last said “Not now” to adding the app to your home screen, and a page to show when there is no internet connection."
+      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, the gifts you found, the banitsa fortunes you pulled, and whether you switched the holiday effects off), and deletes them by itself after 10 January. It also keeps when you last said “Not now” to adding the app to your home screen, and a page to show when there is no internet connection."
     },
     "rights": {
       "heading": "Your rights",

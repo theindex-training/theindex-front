@@ -5,14 +5,9 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { RegisterComponent } from './register.component';
-import {
-  REGISTRATION_SOURCE_KEY,
-  rememberSource,
-} from '../../install/registration-source';
 
 const OPTIONS = {
   gyms: [
@@ -28,7 +23,6 @@ describe('RegisterComponent', () => {
   let page: PageDriver;
 
   beforeEach(async () => {
-    localStorage.clear();
     TestBed.configureTestingModule({
       imports: [RegisterComponent],
       providers: [
@@ -151,37 +145,6 @@ describe('RegisterComponent', () => {
     ).toBe('/login');
   });
 
-  it('sends where the person came from (`/get?from=`), then forgets it', async () => {
-    rememberSource(localStorage, 'lozenets-reception', new Date());
-    await fillRequired();
-    await page.check('#register-consent', true);
-    await page.submit();
-
-    const req = http.expectOne('/api/auth/register');
-    expect((req.request.body as { source?: string }).source).toBe(
-      'lozenets-reception',
-    );
-    req.flush({ id: 'a1', email: 'ivan@example.com', role: 'TRAINEE' });
-    await page.settle();
-    expect(localStorage.getItem(REGISTRATION_SOURCE_KEY)).toBeNull();
-  });
-
-  it('leaves the source out when it was remembered more than 30 days ago', async () => {
-    rememberSource(
-      localStorage,
-      'instagram',
-      new Date(Date.now() - 31 * 24 * 60 * 60 * 1000),
-    );
-    await fillRequired();
-    await page.check('#register-consent', true);
-    await page.submit();
-
-    const req = http.expectOne('/api/auth/register');
-    expect(req.request.body).not.toHaveProperty('source');
-    req.flush({ id: 'a1', email: 'ivan@example.com', role: 'TRAINEE' });
-    await page.settle();
-  });
-
   it('shows the API message (e.g. a taken email) and keeps the form', async () => {
     await fillRequired();
     await page.check('#register-consent', true);
@@ -196,43 +159,5 @@ describe('RegisterComponent', () => {
 
     expect(page.alert()).toBe('Email is already used by another account');
     expect(page.query('form')).not.toBeNull();
-  });
-});
-
-describe('RegisterComponent opened from a tracked link', () => {
-  it('remembers `?from=` of /register itself and sends it', async () => {
-    localStorage.clear();
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([{ path: 'register', component: RegisterComponent }]),
-      ],
-    });
-    const http = TestBed.inject(HttpTestingController);
-    const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl('/register?from=Instagram');
-    const page = driver(
-      () => harness.routeNativeElement!,
-      () => harness.fixture.whenStable(),
-    );
-    await page.settle();
-    http.expectOne('/api/auth/register/options').flush(OPTIONS);
-    await page.settle();
-
-    await page.type('#register-name', 'Ivan Petrov');
-    await page.type('#register-email', 'ivan@example.com');
-    await page.type('#register-password', 'my-pass-123');
-    await page.type('#register-confirm', 'my-pass-123');
-    await page.type('#register-phone', '+359881234567');
-    await page.check('#register-consent', true);
-    await page.submit();
-
-    const req = http.expectOne('/api/auth/register');
-    // Lower-cased, as the API keeps it.
-    expect((req.request.body as { source?: string }).source).toBe('instagram');
-    req.flush({ id: 'a1', email: 'ivan@example.com', role: 'TRAINEE' });
-    await page.settle();
-    http.verify();
   });
 });

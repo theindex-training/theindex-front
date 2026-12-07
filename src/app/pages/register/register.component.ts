@@ -11,7 +11,7 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { ContactFieldsComponent } from '../../components/contact-fields/contact-fields.component';
 import {
@@ -28,11 +28,6 @@ import {
 } from '../../services/registration.service';
 import { trimmedLength } from '../../utils/form-validators.util';
 import { PRIVACY_POLICY_PATH } from '../../utils/privacy-policy';
-import {
-  forgetSource,
-  rememberSource,
-  storedSource,
-} from '../../install/registration-source';
 
 const passwordsMatch: ValidatorFn = (group) => {
   const password = group.get('password')?.value as string;
@@ -108,17 +103,9 @@ export class RegisterComponent implements OnInit {
   constructor(
     private readonly registration: RegistrationService,
     private readonly changeDetector: ChangeDetectorRef,
-    private readonly route: ActivatedRoute,
   ) {}
 
   ngOnInit(): void {
-    // A tracked link may lead here directly (`/register?from=`), as well as through `/get`.
-    rememberSource(
-      localStorage,
-      this.route.snapshot.queryParamMap.get('from'),
-      new Date(),
-    );
-
     // Without the options the form still works, with no gym or gym subscription to pick.
     this.registration.options().subscribe({
       next: (options) => {
@@ -181,16 +168,12 @@ export class RegisterComponent implements OnInit {
       tiktok: contact.tiktok,
       acceptTerms: raw.acceptTerms,
     };
-    const source = storedSource(localStorage, new Date());
-    if (source) payload.source = source;
 
     this.submitting = true;
     this.registration.register(payload).subscribe({
       next: (account) => {
         this.submitting = false;
         this.registeredEmail = account.email;
-        // Counted once: another account made on this phone didn't come from the poster.
-        forgetSource(localStorage);
         this.changeDetector.detectChanges();
       },
       error: (error: unknown) => {

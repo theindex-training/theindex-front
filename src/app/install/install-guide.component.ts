@@ -67,7 +67,7 @@ export class InstallGuideComponent {
     void this.install.start().then(() => this.install.closeGuide());
   }
 
-  /** The page's address, `?from=` included, for the phone's own browser. */
+  /** The page's address, for the phone's own browser. */
   async copyLink(): Promise<void> {
     try {
       await navigator.clipboard.writeText(location.href);
