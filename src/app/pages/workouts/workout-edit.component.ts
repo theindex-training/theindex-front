@@ -419,8 +419,10 @@ export class WorkoutEditComponent implements OnInit, OnDestroy {
     request.subscribe({
       next: (workout) => {
         this.submitting = false;
+        // The week list says what the save did to the day's trainings.
         void this.router.navigate(['/workouts'], {
           queryParams: { week: workout.date },
+          state: { scheduleLink: workout.scheduleLink ?? null },
         });
       },
       error: (error) => {

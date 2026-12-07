@@ -20,6 +20,11 @@ import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import { Workout, WorkoutsService } from '../../services/workouts.service';
 import { addDays, dayKeyToDate, localDayKey } from '../../utils/calendar.util';
 import { WorkoutsNavComponent } from './workouts-nav.component';
+import {
+  ScheduleLinkNote,
+  scheduleLinkFromState,
+  scheduleLinkNote,
+} from './schedule-link-note';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -62,6 +67,11 @@ export class WorkoutsComponent implements OnInit {
   days: WeekDay[] = [];
   loading = true;
   errorMessage: UiMessage | null = null;
+  /**
+   * What saving a workout did to its day's trainings, when the workout form brought us here
+   * (navigation state, so a reload, Back or another week doesn't show it again).
+   */
+  linkNote: ScheduleLinkNote | null = null;
 
   constructor(
     private readonly workoutsService: WorkoutsService,
@@ -71,7 +81,16 @@ export class WorkoutsComponent implements OnInit {
     private readonly router: Router,
     private readonly changeDetector: ChangeDetectorRef,
     private readonly destroyRef: DestroyRef,
-  ) {}
+  ) {
+    // Read while the router is still activating this page (the navigation is over by the first
+    // render). Only a navigation made in the app carries it; Back and a reload don't.
+    const navigation = this.router.currentNavigation();
+    if (navigation?.trigger === 'imperative') {
+      this.linkNote = scheduleLinkNote(
+        scheduleLinkFromState(navigation.extras.state),
+      );
+    }
+  }
 
   ngOnInit(): void {
     // The page is reused when only `?week=` changes (the sidebar's Workouts link, the back
@@ -143,6 +162,7 @@ export class WorkoutsComponent implements OnInit {
    * link keeps it (the address change itself then finds the week already shown).
    */
   showWeek(start: string): void {
+    this.linkNote = null;
     this.weekStart = mondayOf(start);
     this.load();
     void this.router.navigate([], {
@@ -168,6 +188,15 @@ export class WorkoutsComponent implements OnInit {
     return this.language.t('workouts.list.week', {
       from: this.format.custom(dayKeyToDate(this.weekStart), 'd MMM'),
       to: this.format.custom(dayKeyToDate(this.weekEnd), 'd MMM y'),
+    });
+  }
+
+  /** The note's text, in the current language. */
+  linkNoteText(note: ScheduleLinkNote): string {
+    return this.language.t(`workouts.list.scheduleLink.${note.kind}`, {
+      count: note.count,
+      day: this.dayLabel(note.date),
+      gyms: note.gyms.join(', '),
     });
   }
 
