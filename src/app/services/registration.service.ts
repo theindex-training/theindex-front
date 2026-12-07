@@ -28,6 +28,8 @@ export interface RegisterPayload {
   tiktok?: string | null;
   /** The person agrees to the use of their personal data and to receiving emails. */
   acceptTerms: boolean;
+  /** Where they came from (`/get?from=`, e.g. a gym's QR poster); left out otherwise. */
+  source?: string;
 }
 
 /** Self-registration (theindex-api `POST /api/auth/register`, public). */

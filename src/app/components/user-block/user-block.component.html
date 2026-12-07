@@ -35,6 +35,17 @@
       <app-icon name="key" />
       {{ 'common.changePassword' | transloco }}
     </a>
+    @if (install.canInstall()) {
+      <button
+        class="user__action"
+        type="button"
+        data-testid="install-menu-item"
+        (click)="install.start()"
+      >
+        <app-icon name="smartphone" />
+        {{ 'install.menuItem' | transloco }}
+      </button>
+    }
     <button class="user__action" type="button" (click)="logout()">
       <app-icon name="log-out" />
       {{ 'common.logOut' | transloco }}

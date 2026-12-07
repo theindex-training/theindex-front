@@ -1,0 +1,43 @@
+@if (install.invite()) {
+  <section
+    class="install-invite"
+    [class.install-invite--banner]="variant === 'banner'"
+    aria-labelledby="install-invite-title"
+    data-testid="install-invite"
+  >
+    <span class="install-invite__icon" aria-hidden="true">
+      <app-icon name="smartphone" />
+    </span>
+    <div class="install-invite__body">
+      <h2 class="install-invite__title" id="install-invite-title">
+        {{ 'install.invite.title' | transloco }}
+      </h2>
+      <p class="install-invite__text">
+        {{ 'install.invite.text' | transloco }}
+      </p>
+    </div>
+    <div class="install-invite__actions">
+      <button
+        class="btn btn--ghost"
+        type="button"
+        data-testid="install-invite-dismiss"
+        (click)="install.dismiss()"
+      >
+        {{ 'install.invite.notNow' | transloco }}
+      </button>
+      <button
+        class="btn btn--primary"
+        type="button"
+        data-testid="install-invite-start"
+        (click)="install.start()"
+      >
+        {{
+          (install.method() === 'PROMPT'
+            ? 'install.invite.install'
+            : 'install.invite.howTo'
+          ) | transloco
+        }}
+      </button>
+    </div>
+  </section>
+}

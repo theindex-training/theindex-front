@@ -61,7 +61,8 @@ export type IconName =
   | 'message-circle'
   | 'flag'
   | 'user-minus'
-  | 'ban';
+  | 'ban'
+  | 'smartphone';
 
 /**
  * Inline stroke icons in the Lucide style (24px grid, 2px round strokes, currentColor).

@@ -54,10 +54,13 @@ import { BanitsaComponent } from '../../holidays/banitsa.component';
  * attendance link filled in with it; for admins, what is waiting for them (accounts to connect, a
  * report to finalize); then shortcuts to the pages used around a training.
  */
+import { InstallInviteComponent } from '../../install/install-invite.component';
+
 @Component({
   selector: 'app-staff-dashboard',
   standalone: true,
   imports: [
+    InstallInviteComponent,
     RouterLink,
     TranslocoPipe,
     UiMessagePipe,

@@ -9,6 +9,7 @@ import en from '../../../../public/i18n/en.json';
 import { makeToken, signInAs } from '../../../testing/jwt';
 import { MyProfile } from '../../services/my-profile.service';
 import { UserBlockComponent } from './user-block.component';
+import { InstallService } from '../../install/install.service';
 
 function profile(extra: Partial<MyProfile> = {}): MyProfile {
   return {
@@ -140,6 +141,8 @@ describe('UserBlockComponent', () => {
         en.common.myProfile,
         en.common.myDetails,
         en.common.changePassword,
+        // jsdom passes for a computer's browser that can install the app.
+        en.install.menuItem,
         en.common.logOut,
       ]);
       expect(myProfile(el)?.getAttribute('href')).toBe(
@@ -152,8 +155,26 @@ describe('UserBlockComponent', () => {
     expect(myProfile(admin)).toBeUndefined();
     expect(actions(admin)).toEqual([
       en.common.changePassword,
+      en.install.menuItem,
       en.common.logOut,
     ]);
+  });
+
+  it('offers "Install the app" only while it can be installed here, and opens the guide', async () => {
+    signInAs('ADMIN');
+    const { fixture, el } = await render();
+    const install = TestBed.inject(InstallService);
+    const item = () =>
+      el.querySelector<HTMLButtonElement>('[data-testid="install-menu-item"]');
+
+    item()!.click();
+    await fixture.whenStable();
+    expect(install.guideOpen()).toBe(true);
+
+    // Opened from the home screen: nothing to install.
+    install.standalone.set(true);
+    await fixture.whenStable();
+    expect(item()).toBeNull();
   });
 
   it("shows a trainee's or trainer's name initials once their profile loads, and their photo instead when they have one", async () => {

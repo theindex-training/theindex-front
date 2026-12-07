@@ -623,6 +623,14 @@ One spec per service, each method asserting method, URL, query and body. These p
 **`components/notifications/notification-view.spec.ts`, `app.routes.spec.ts`, `navigation.spec.ts`**
 - [x] `BADGE_EARNED` (a level, a month won, or a Grand Slam with its year), `BADGES_EARNED`, `MONTHLY_CHALLENGE_STARTED` (the target in each goal's words) and `MONTHLY_CHALLENGE_LAST_WEEK` (what is left, the days left, the Grand Slam line only while it is in reach) lead to `/badges`; `/badges` is for trainees only, in the Account sheet with Stats; `/badges/catalogue` and its pages are for admins, "Badges" in the Manage group (not for trainers).
 
+### 22. Installable app
+
+**`install/install-platform.spec.ts`, `install/install-state.spec.ts`, `install/registration-source.spec.ts`**
+- [x] From real user agents: Safari before iOS 26 (Share) and on iOS 26 (⋯ menu, read from `Version/26` since the system version is frozen at 18_6), other iPhone browsers, the browsers inside Instagram, Facebook, TikTok and other apps' web views (always "open in the browser", even with a dialog on offer), an iPad that asks for the desktop site, Android and desktop with and without the browser's dialog, Samsung Internet, Safari on a Mac from 17, Firefox on a computer (can't install); phones only are invited; the platform sent to the API. "Not now" hides the invitations for 30 days and for good after 3 times or once installed; the report is due once a local day (checked near midnight). The registration source: the API's rule (trimmed, lower case, letters, digits and hyphens, 1–60), kept 30 days, an invalid one never replaces a valid one, broken storage ignored. A deliberate break (iOS 26 from version 27) failed 2 specs.
+
+**`install/install.service.spec.ts`, `install/install-guide.component.spec.ts`, `pages/get/get.component.spec.ts`, `pages/register/register.component.spec.ts`, `components/user-block/user-block.component.spec.ts`**
+- [x] The browser's dialog (`beforeinstallprompt`) is held (its mini-bar kept away), shown on "Install" and remembered once accepted; turned down, the menu steps until a new offer; `appinstalled` ends the invitations; "Not now" is stored and leaves the menu entry; a computer gets no invitation and Firefox no entry. Opened from the home screen (`display-mode: standalone`): nothing to install, `POST /api/app-usage` `{ platform }` once a day, nothing from a browser tab. The dashboard invitation opens the guide with iOS 26's or the older steps; inside Instagram the guide names it and copies the page's address; "Not now" hides it. `/get?from=` is remembered (an invalid one isn't), leads to Register and Sign in (or Open The Index when signed in) and warns inside Instagram. Register sends the remembered `source` (also from `/register?from=`, lower-cased), forgets it once registered and leaves out one older than 30 days (a deliberate break, the source left out, failed 2 specs). The account menu's "Install the app" opens the guide and goes once the app runs from the home screen.
+
 ## Part B — E2E user journeys (Playwright)
 
 ### B0. Setup ✅ (PR 5, together with J1 and J2)
@@ -980,6 +988,11 @@ Unit specs also: `pages/feed/feed-list.component.spec.ts` (reactions at once and
 1. Desktop and phone, trainee: the feed's Friends link (a request waiting) opens `/feed/friends?tab=requests`; Accept (`POST …/requests/:id/accept`) empties the waiting list; Find shows a suggestion ("You trained together 6 times") and Add friend sends `{ accountId }`, taking it off; a directory row opens the member's page, which says they share with friends only; Block, confirmed, sends `PUT /api/friends/blocks/:id` and goes back to the feed.
 2. Desktop, trainee: What I share sets the trainings to Friends (`PUT /api/feed/settings` with every switch's audience) and unblocks a member from the blocked list (`DELETE /api/friends/blocks/:id`).
 Unit specs also: the Friends tab of the feed (its own requests and new-posts count, the empty state linking to Find), the Friends link's waiting count, the Friends page's tabs with counts, Unfriend behind `window.confirm`, Decline and Withdraw, the directory's debounced search and "Show more", a failed action kept as a notice, a search while "Show more" is pending (Codex review on PR #126: "Show more" stayed disabled; failed before its fix); a member's page asking, accepting, a confirmed unfriend, a block leaving for the feed, no actions for an admin without a profile.
+
+### J33. Installable app (P1) [mobile]
+✅ `e2e/journeys/j33-install-app.e2e.ts`, as an iPhone with iOS 26 (Safari's user agent). Unit specs: see section 22.
+1. A gym's QR poster (`/get?from=lozenets-reception`): "Show me how" opens the guide with iOS 26's steps, "Got it" closes it; Create an account, then the registration sends `source: 'lozenets-reception'`.
+2. The sign-in page's invitation goes with "Not now" and stays away after a reload.
 
 ---
 

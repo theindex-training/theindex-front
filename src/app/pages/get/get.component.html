@@ -1,0 +1,111 @@
+<main class="login">
+  <div class="login__panel login__panel--brand">
+    <app-language-switch class="login__language" [compact]="true" />
+    <div class="login__brand">
+      <img
+        class="login__logo"
+        src="brand/the-index-logo-red.png"
+        alt="The Index"
+        width="640"
+        height="270"
+      />
+      <h1>{{ 'get.welcome' | transloco }}</h1>
+      <p class="login__copy">{{ 'get.copy' | transloco }}</p>
+      <ul class="login__highlights">
+        <li>{{ 'get.highlightBook' | transloco }}</li>
+        <li>{{ 'get.highlightSubscription' | transloco }}</li>
+        <li>{{ 'get.highlightProgress' | transloco }}</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="login__panel">
+    <div class="login__card get__card">
+      <div class="login__header">
+        <h2>{{ 'get.title' | transloco }}</h2>
+        <p>{{ 'get.intro' | transloco }}</p>
+      </div>
+
+      @if (install.platform.inApp) {
+        <div
+          class="notice notice--warning get__in-app"
+          data-testid="get-in-app"
+        >
+          <p>
+            {{ 'get.inApp' | transloco: { app: (inAppName | transloco) } }}
+          </p>
+          <button
+            class="btn btn--secondary"
+            type="button"
+            (click)="install.start()"
+          >
+            {{ 'install.invite.howTo' | transloco }}
+          </button>
+        </div>
+      }
+
+      <ol class="get__steps">
+        <li class="get__step" data-testid="get-step-account">
+          <h3 class="get__step-title">
+            {{ 'get.account.title' | transloco }}
+          </h3>
+          @if (signedIn) {
+            <p>{{ 'get.account.signedIn' | transloco }}</p>
+            <div class="get__actions">
+              <a class="btn btn--secondary" routerLink="/home">{{
+                'get.account.open' | transloco
+              }}</a>
+            </div>
+          } @else {
+            <p>{{ 'get.account.text' | transloco }}</p>
+            <div class="get__actions">
+              <a class="btn btn--ghost" routerLink="/login">{{
+                'get.account.signIn' | transloco
+              }}</a>
+              <a
+                class="btn btn--primary"
+                routerLink="/register"
+                data-testid="get-register"
+                >{{ 'get.account.register' | transloco }}</a
+              >
+            </div>
+          }
+        </li>
+
+        <li class="get__step" data-testid="get-step-install">
+          <h3 class="get__step-title">
+            {{ 'get.install.title' | transloco }}
+          </h3>
+          @if (install.standalone()) {
+            <p>{{ 'get.install.done' | transloco }}</p>
+          } @else if (install.canInstall()) {
+            <p>{{ 'get.install.text' | transloco }}</p>
+            <div class="get__actions">
+              <button
+                class="btn btn--primary"
+                type="button"
+                data-testid="get-install"
+                (click)="install.start()"
+              >
+                {{
+                  (install.method() === 'PROMPT'
+                    ? 'install.invite.install'
+                    : 'install.invite.howTo'
+                  ) | transloco
+                }}
+              </button>
+            </div>
+          } @else {
+            <p>{{ 'get.install.unsupported' | transloco }}</p>
+          }
+        </li>
+      </ol>
+
+      <p class="login__policy">
+        <a [routerLink]="privacyPath">{{
+          'auth.login.privacyPolicy' | transloco
+        }}</a>
+      </p>
+    </div>
+  </div>
+</main>

@@ -10,6 +10,14 @@
     />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <!-- The installable app (CLAUDE.md, "Installable app"): the manifest, the nav shell's black
+         for the browser's bars, and the name under the icon on an iPhone's Home Screen. -->
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="theme-color" content="#121211" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="The Index" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <script>
       // Apply the saved theme before first paint to avoid a flash of the wrong theme.
       // Mirrors ThemeService (src/app/services/theme.service.ts), which takes over once Angular boots.

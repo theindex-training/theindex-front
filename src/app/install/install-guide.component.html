@@ -1,0 +1,92 @@
+<dialog
+  #dialog
+  class="install-guide"
+  aria-labelledby="install-guide-title"
+  aria-describedby="install-guide-intro"
+  data-testid="install-guide"
+  (close)="handleClose()"
+>
+  <div class="install-guide__header">
+    <h2 class="install-guide__title" id="install-guide-title">
+      {{ 'install.guide.title' | transloco }}
+    </h2>
+    <button
+      class="icon-btn"
+      type="button"
+      [attr.aria-label]="'common.close' | transloco"
+      (click)="close()"
+    >
+      <app-icon name="close" />
+    </button>
+  </div>
+
+  @switch (install.method()) {
+    @case ('IN_APP') {
+      <p class="install-guide__text" id="install-guide-intro">
+        {{
+          'install.guide.inApp.text'
+            | transloco: { app: (appName() | transloco) }
+        }}
+      </p>
+    }
+    @case ('UNSUPPORTED') {
+      <p class="install-guide__text" id="install-guide-intro">
+        {{ 'install.guide.unsupported' | transloco }}
+      </p>
+    }
+    @default {
+      <p class="install-guide__text" id="install-guide-intro">
+        {{ 'install.guide.intro' | transloco }}
+      </p>
+    }
+  }
+
+  @if (steps().length) {
+    <ol class="install-guide__steps" data-testid="install-guide-steps">
+      @for (step of steps(); track step) {
+        <li>{{ step | transloco }}</li>
+      }
+    </ol>
+  }
+
+  @if (
+    install.method() === 'ANDROID_MENU' &&
+    install.platform.browser === 'SAMSUNG'
+  ) {
+    <p class="install-guide__text text-muted">
+      {{ 'install.guide.samsung' | transloco }}
+    </p>
+  }
+
+  @if (install.method() === 'IN_APP') {
+    <div class="install-guide__copy">
+      <button
+        class="btn btn--secondary"
+        type="button"
+        data-testid="install-guide-copy"
+        (click)="copyLink()"
+      >
+        {{ 'install.guide.inApp.copy' | transloco }}
+      </button>
+      <p class="install-guide__text text-muted" role="status">
+        @if (copied() === 'copied') {
+          {{ 'install.guide.inApp.copied' | transloco }}
+        } @else if (copied() === 'failed') {
+          {{ 'install.guide.inApp.copyFailed' | transloco }}
+        }
+      </p>
+    </div>
+  }
+
+  <div class="form-actions">
+    @if (install.method() === 'PROMPT') {
+      <button class="btn btn--primary" type="button" (click)="installNow()">
+        {{ 'install.invite.install' | transloco }}
+      </button>
+    } @else {
+      <button class="btn btn--primary" type="button" (click)="close()">
+        {{ 'install.guide.done' | transloco }}
+      </button>
+    }
+  </div>
+</dialog>

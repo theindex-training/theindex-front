@@ -1,7 +1,13 @@
-import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  Input,
+  ChangeDetectionStrategy,
+  inject,
+} from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
+import { InstallService } from '../../install/install.service';
 import { AuthService } from '../../services/auth.service';
 import { MyProfileService } from '../../services/my-profile.service';
 import { AvatarComponent } from '../avatar/avatar.component';
@@ -29,6 +35,9 @@ import { IconComponent } from '../icon/icon.component';
 export class UserBlockComponent {
   /** `inline`: compact links (desktop sidebar). `list`: full-width rows (mobile sheet). */
   @Input() layout: 'inline' | 'list' = 'inline';
+
+  /** "Install the app" while it can be installed here and isn't. */
+  readonly install = inject(InstallService);
 
   readonly email: string | null;
   readonly role: string | null;

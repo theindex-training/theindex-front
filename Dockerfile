@@ -26,5 +26,22 @@ server {
   location / {
     try_files $uri $uri/ /index.html;
   }
+
+  # The installable app: the page, the service worker and the manifest are checked on every
+  # visit, so an installed app picks up a deploy (the hashed scripts and styles stay cacheable).
+  location = /index.html {
+    add_header Cache-Control "no-cache";
+  }
+
+  location = /sw.js {
+    add_header Cache-Control "no-cache";
+    try_files $uri =404;
+  }
+
+  location = /manifest.webmanifest {
+    types { application/manifest+json webmanifest; }
+    add_header Cache-Control "no-cache";
+    try_files $uri =404;
+  }
 }
 EOF
