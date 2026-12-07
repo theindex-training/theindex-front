@@ -541,6 +541,134 @@ describe('workouts area pages', () => {
       http.expectOne('/api/workouts?from=2026-11-09&to=2026-11-15').flush([]);
     });
 
+    describe("what saving did to the day's trainings", () => {
+      const note = () => page.query('[data-testid="workouts-schedule-link"]');
+      const training = (id: string, gym: string, startTime: string) => ({
+        id,
+        gym: { id: `g-${gym}`, name: gym },
+        startTime,
+        endTime: '08:10:00',
+      });
+
+      /** Saves the new workout for Tue 10 Nov, answers with `scheduleLink`, shows the week. */
+      async function create(scheduleLink: object | null): Promise<void> {
+        await openForm('/workouts/new?date=2026-11-10');
+        await page.type('#workout-summary', 'Run');
+        await page.submit('form');
+        http
+          .expectOne('/api/workouts')
+          .flush({ ...HELEN, date: '2026-11-10', scheduleLink });
+        await page.settle();
+        http
+          .expectOne('/api/workouts?from=2026-11-09&to=2026-11-15')
+          .flush([{ ...HELEN, date: '2026-11-10' }]);
+        await page.settle();
+      }
+
+      it('counts the trainings the workout went on, with their gyms, on the week list', async () => {
+        await create({
+          date: '2026-11-10',
+          status: 'LINKED',
+          trainings: [
+            training('s1', 'Center', '07:10:00'),
+            training('s2', 'Center', '17:00:00'),
+            training('s3', 'North', '07:10:00'),
+          ],
+        });
+
+        expect(router.url).toBe('/workouts?week=2026-11-10');
+        expect(note()?.classList).toContain('notice--success');
+        expect(note()?.querySelector('[role="status"]')?.textContent).toBe(
+          'Added to 3 trainings on the schedule for Tuesday, 10 November: Center, North.',
+        );
+
+        // Another week isn't about that day: the note goes.
+        await page.click(`[aria-label="${texts.list.nextWeek}"]`);
+        http.expectOne('/api/workouts?from=2026-11-16&to=2026-11-22').flush([]);
+        await page.settle();
+        expect(note()).toBeNull();
+      });
+
+      it('goes when a link to another week reuses the page', async () => {
+        await create({
+          date: '2026-11-10',
+          status: 'NO_TRAININGS',
+          trainings: [],
+        });
+        expect(note()).not.toBeNull();
+
+        // The sidebar's Workouts link or the tab, to another week.
+        await harness.navigateByUrl('/workouts?week=2026-11-16');
+        await page.settle();
+        http.expectOne('/api/workouts?from=2026-11-16&to=2026-11-22').flush([]);
+        await page.settle();
+        expect(note()).toBeNull();
+      });
+
+      it('says when no week has trainings that day yet', async () => {
+        await create({
+          date: '2026-11-10',
+          status: 'NO_TRAININGS',
+          trainings: [],
+        });
+
+        expect(note()?.textContent?.trim()).toBe(
+          'No week has trainings on Tuesday, 10 November yet. The week takes this workout when it is created.',
+        );
+        expect(note()?.querySelector('a')).toBeNull();
+      });
+
+      it("a move to a day with another workout points to that week's Schedule", async () => {
+        await openForm('/workouts/w1/edit', HELEN);
+        await page.type('#workout-date', '2026-11-10');
+        await page.submit('form');
+        const req = http.expectOne('/api/workouts/w1');
+        expect(req.request.body).toMatchObject({ date: '2026-11-10' });
+        req.flush({
+          ...HELEN,
+          date: '2026-11-10',
+          scheduleLink: {
+            date: '2026-11-10',
+            status: 'OTHER_WORKOUTS',
+            trainings: [],
+          },
+        });
+        await page.settle();
+        http.expectOne('/api/workouts?from=2026-11-09&to=2026-11-15').flush([]);
+        await page.settle();
+
+        expect(note()?.classList).toContain('notice--warning');
+        expect(note()?.querySelector('[role="status"]')?.textContent).toBe(
+          "Tuesday, 10 November has another workout too, so this one wasn't added to its trainings. Choose each training's workout on the Schedule.",
+        );
+        const link = note()?.querySelector('a');
+        expect(link?.textContent?.trim()).toBe(
+          texts.list.scheduleLink.openSchedule,
+        );
+        expect(link?.getAttribute('href')).toBe(
+          '/workouts/schedule?week=2026-11-10',
+        );
+      });
+
+      it('says nothing after an edit that kept the day, nor when the week list is opened directly', async () => {
+        await openForm('/workouts/w1/edit', HELEN);
+        await page.submit('form');
+        http
+          .expectOne('/api/workouts/w1')
+          .flush({ ...HELEN, scheduleLink: null });
+        await page.settle();
+        http.expectOne('/api/workouts?from=2026-11-09&to=2026-11-15').flush([]);
+        await page.settle();
+        expect(router.url).toBe('/workouts?week=2026-11-09');
+        expect(note()).toBeNull();
+
+        await open('/workouts?week=2026-11-16');
+        http.expectOne('/api/workouts?from=2026-11-16&to=2026-11-22').flush([]);
+        await page.settle();
+        expect(note()).toBeNull();
+      });
+    });
+
     it('keeps an inactive exercise a saved workout uses, marked as such', async () => {
       await openForm('/workouts/w1/edit', {
         ...HELEN,

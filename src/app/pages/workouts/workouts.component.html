@@ -10,6 +10,27 @@
 
   <app-workouts-nav />
 
+  @if (linkNote; as note) {
+    <div
+      class="notice"
+      [class.notice--success]="note.tone === 'success'"
+      [class.notice--warning]="note.tone === 'warning'"
+      [class.notice--retry]="note.kind === 'otherWorkouts'"
+      data-testid="workouts-schedule-link"
+    >
+      <span role="status">{{ linkNoteText(note) }}</span>
+      @if (note.kind === 'otherWorkouts') {
+        <a
+          class="btn btn--secondary"
+          routerLink="/workouts/schedule"
+          [queryParams]="{ week: note.date }"
+        >
+          {{ 'workouts.list.scheduleLink.openSchedule' | transloco }}
+        </a>
+      }
+    </div>
+  }
+
   <div class="week-bar">
     <button
       class="icon-btn"

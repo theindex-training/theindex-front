@@ -44,6 +44,29 @@ export interface Workout {
   updatedAt?: string;
 }
 
+/**
+ * What saving a workout did to its day's trainings (theindex-api `scheduleLink`): as the day's
+ * only workout it goes on that day's trainings without one, in every gym (`LINKED`, with those
+ * trainings); `NO_TRAININGS` when no week has trainings that day yet; `OTHER_WORKOUTS` when the
+ * day has another workout too, and none was changed.
+ */
+export interface WorkoutScheduleLink {
+  date: string;
+  status: 'LINKED' | 'NO_TRAININGS' | 'OTHER_WORKOUTS';
+  trainings: {
+    id: string;
+    gym: { id: string; name: string };
+    /** HH:mm:ss */
+    startTime: string;
+    endTime: string;
+  }[];
+}
+
+/** A workout as create and update answer it: null when an update didn't move it to another day. */
+export interface SavedWorkout extends Workout {
+  scheduleLink: WorkoutScheduleLink | null;
+}
+
 export interface WorkoutPayload {
   date: string;
   title: string | null;
@@ -98,13 +121,13 @@ export class WorkoutsService {
     return this.http.get<Workout>(`${this.baseUrl}/${id}`);
   }
 
-  create(payload: WorkoutPayload): Observable<Workout> {
-    return this.http.post<Workout>(this.baseUrl, payload);
+  create(payload: WorkoutPayload): Observable<SavedWorkout> {
+    return this.http.post<SavedWorkout>(this.baseUrl, payload);
   }
 
   /** `exerciseIds` replaces the list. */
-  update(id: string, payload: WorkoutPayload): Observable<Workout> {
-    return this.http.patch<Workout>(`${this.baseUrl}/${id}`, payload);
+  update(id: string, payload: WorkoutPayload): Observable<SavedWorkout> {
+    return this.http.patch<SavedWorkout>(`${this.baseUrl}/${id}`, payload);
   }
 
   delete(id: string): Observable<{ deleted: boolean }> {

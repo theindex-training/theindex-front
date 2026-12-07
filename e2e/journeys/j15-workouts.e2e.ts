@@ -78,7 +78,23 @@ test.describe('J15 workouts', () => {
       api.on('GET', '/api/exercises', { body: [run] });
       api.on('POST', '/api/workouts/import-pdf', { body: draft });
       api.on('POST', '/api/exercises', { status: 201, body: pullUp });
-      api.on('POST', '/api/workouts', { status: 201, body: saved });
+      // The day's only workout, so the API put it on the day's trainings.
+      api.on('POST', '/api/workouts', {
+        status: 201,
+        body: {
+          ...saved,
+          scheduleLink: {
+            date: '2026-11-09',
+            status: 'LINKED',
+            trainings: ['Center', 'Center', 'North'].map((name, i) => ({
+              id: `slot-${i}`,
+              gym: { id: `gym-${name}`, name },
+              startTime: '07:10:00',
+              endTime: '08:10:00',
+            })),
+          },
+        },
+      });
 
       // The week of the plan; an empty day offers to add its workout.
       await page.goto('/workouts?week=2026-11-09');
@@ -138,6 +154,15 @@ test.describe('J15 workouts', () => {
         exerciseIds: ['e-run', 'e-pull'],
         sourcePdfId: 'pdf-1',
       });
+
+      // The week list says which trainings got it.
+      await expect(page.getByTestId('workouts-schedule-link')).toHaveText(
+        t('workouts.list.scheduleLink.added', {
+          count: 3,
+          day: 'Monday, 9 November',
+          gyms: 'Center, North',
+        }),
+      );
 
       // The week shows the summary and the exercises, the video linked.
       const day = page.getByTestId('day-2026-11-09');

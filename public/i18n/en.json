@@ -1608,7 +1608,13 @@
       "addAnotherFor": "Add another workout for {day}",
       "loading": "Loading workouts",
       "loadError": "Couldn't load workouts",
-      "loadErrorMessage": "Unable to load workouts right now."
+      "loadErrorMessage": "Unable to load workouts right now.",
+      "scheduleLink": {
+        "added": "Added to {count, plural, one {# training} other {# trainings}} on the schedule for {day}: {gyms}.",
+        "noTrainings": "No week has trainings on {day} yet. The week takes this workout when it is created.",
+        "otherWorkouts": "{day} has another workout too, so this one wasn't added to its trainings. Choose each training's workout on the Schedule.",
+        "openSchedule": "Open the Schedule"
+      }
     },
     "form": {
       "createTitle": "New workout",
