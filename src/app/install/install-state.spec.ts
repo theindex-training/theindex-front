@@ -48,6 +48,15 @@ describe('install state', () => {
     );
   });
 
+  it('hides them for good once the guide was followed ("Got it")', () => {
+    expect(
+      invitationsHidden(
+        { guidedAt: now.toISOString() },
+        new Date(now.getTime() + 400 * DAY),
+      ),
+    ).toBe(true);
+  });
+
   it('reports at most once a local day', () => {
     // 00:30 in Sofia is still the day before in UTC: the device's own day counts.
     vi.useFakeTimers({ toFake: ['Date'] });

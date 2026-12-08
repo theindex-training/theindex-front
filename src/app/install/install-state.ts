@@ -9,6 +9,11 @@ export interface InstallState {
   dismissCount?: number;
   /** The browser said the app was installed (`appinstalled`). */
   installedAt?: string;
+  /**
+   * "Got it" in the guide (ISO time): the person followed the steps. An iPhone never tells the
+   * page it was added to the home screen, so this is the only sign the browser gets.
+   */
+  guidedAt?: string;
   /** The local day (YYYY-MM-DD) of the last `POST /api/app-usage`. */
   reportedOn?: string;
 }
@@ -31,9 +36,12 @@ export function parseInstallState(raw: string | null): InstallState {
   }
 }
 
-/** Whether the dashboard card and the sign-in page's banner stay hidden. */
+/**
+ * Whether the dashboard card and the sign-in page's banner stay hidden: for good once installed or
+ * the guide was followed (the account menu still offers the steps), for a while after "Not now".
+ */
 export function invitationsHidden(state: InstallState, now: Date): boolean {
-  if (state.installedAt) return true;
+  if (state.installedAt || state.guidedAt) return true;
   if ((state.dismissCount ?? 0) >= MAX_DISMISSALS) return true;
   if (!state.dismissedAt) return false;
   const dismissed = Date.parse(state.dismissedAt);

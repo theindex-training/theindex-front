@@ -73,6 +73,8 @@ test.describe('J33 installable app', () => {
         .getByRole('button', { name: t('install.guide.done') })
         .click();
       await expect(guide).toBeHidden();
+      // "Got it": the steps were followed (an iPhone never says so), so the invitation ends.
+      await expect(invite).toBeHidden();
     },
   );
 
