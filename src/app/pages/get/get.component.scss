@@ -1,0 +1,65 @@
+// The login layout (login.component.scss) with a slightly wider card for the two steps.
+.get__card {
+  width: min(32rem, 100%);
+}
+
+.get__in-app {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin: 0 0 var(--space-6);
+}
+
+.get__in-app p {
+  margin: 0;
+}
+
+.get__steps {
+  display: grid;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.get__step {
+  display: grid;
+  gap: var(--space-2);
+  padding-left: calc(2rem + var(--space-3));
+  position: relative;
+  counter-increment: step;
+}
+
+.get__step::before {
+  content: counter(step);
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.get__step-title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-lg);
+}
+
+.get__step p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.get__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}

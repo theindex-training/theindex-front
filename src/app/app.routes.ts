@@ -39,6 +39,13 @@ export const routes: Routes = [
     canActivate: [authGuard],
   },
   {
+    // Public: where the gyms' QR posters lead (what the app is, an account, the home screen).
+    path: 'get',
+    title: 'get.pageTitle',
+    loadComponent: () =>
+      import('./pages/get/get.component').then((m) => m.GetComponent),
+  },
+  {
     // Public, for anyone signed in or not (Register's consent and Google's consent screen link here).
     path: 'privacy',
     title: 'privacy.title',

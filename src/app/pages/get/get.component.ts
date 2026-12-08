@@ -1,0 +1,29 @@
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { TranslocoPipe } from '@jsverse/transloco';
+import { LanguageSwitchComponent } from '../../components/language-switch/language-switch.component';
+import { inAppNameKey } from '../../install/install-guide';
+import { InstallService } from '../../install/install.service';
+import { AuthService } from '../../services/auth.service';
+import { PRIVACY_POLICY_PATH } from '../../utils/privacy-policy';
+
+/**
+ * `/get`: a page for a promotion link (public, outside the shell, signed in
+ * or not). It says what the app is, then the two steps: an account (Register or Sign in) and the
+ * home screen (`InstallService`). Inside Instagram's or Facebook's browser it first says to open
+ * the page in the phone's browser.
+ */
+@Component({
+  selector: 'app-get',
+  standalone: true,
+  imports: [RouterLink, TranslocoPipe, LanguageSwitchComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './get.component.html',
+  styleUrls: ['../login/login.component.scss', './get.component.scss'],
+})
+export class GetComponent {
+  readonly install = inject(InstallService);
+  readonly signedIn = inject(AuthService).isAuthenticated();
+  readonly privacyPath = PRIVACY_POLICY_PATH;
+  readonly inAppName = inAppNameKey(this.install.platform.inApp);
+}

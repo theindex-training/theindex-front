@@ -1,0 +1,85 @@
+.install-guide {
+  width: calc(100% - 2 * var(--space-4));
+  max-width: 34rem;
+  max-height: calc(100dvh - 2 * var(--space-4));
+  padding: var(--space-4);
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.install-guide[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+@media (min-width: 768px) {
+  .install-guide {
+    padding: var(--space-6);
+  }
+}
+
+.install-guide::backdrop {
+  background: var(--scrim);
+}
+
+.install-guide__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+}
+
+.install-guide__title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xl);
+}
+
+.install-guide__text {
+  margin: 0;
+}
+
+.install-guide__steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.install-guide__steps li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  counter-increment: step;
+}
+
+.install-guide__steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-heading);
+  font-weight: 700;
+}
+
+.install-guide__copy {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.install-guide .form-actions {
+  margin: 0;
+}

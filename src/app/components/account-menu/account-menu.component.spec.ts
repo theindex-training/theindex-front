@@ -62,6 +62,8 @@ describe('AccountMenuComponent', () => {
       en.common.myProfile,
       en.common.myDetails,
       en.common.changePassword,
+      // jsdom passes for a computer's browser that can install the app.
+      en.install.menuItem,
       en.common.logOut,
     ]);
     expect(document.activeElement?.textContent?.trim()).toBe(
@@ -114,6 +116,10 @@ describe('AccountMenuComponent', () => {
     http.expectNone('/api/my-profile');
 
     trigger.click();
-    expect(actions()).toEqual([en.common.changePassword, en.common.logOut]);
+    expect(actions()).toEqual([
+      en.common.changePassword,
+      en.install.menuItem,
+      en.common.logOut,
+    ]);
   });
 });

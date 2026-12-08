@@ -24,6 +24,8 @@ const GOOGLE_ERRORS: Record<string, string> = {
   GOOGLE_TOKEN_INVALID: 'auth.login.google.error',
 };
 
+import { InstallInviteComponent } from '../../install/install-invite.component';
+
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
@@ -31,6 +33,7 @@ const GOOGLE_ERRORS: Record<string, string> = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [
+    InstallInviteComponent,
     LanguageSwitchComponent,
     RouterLink,
     UiMessagePipe,

@@ -20,6 +20,7 @@ import { AccountMenuComponent } from '../account-menu/account-menu.component';
 import { NotificationBellComponent } from '../notifications/notification-bell.component';
 import { NotificationsPanelComponent } from '../notifications/notifications-panel.component';
 import { NotificationsService } from '../../services/notifications.service';
+import { InstallService } from '../../install/install.service';
 import { buildNavigation, isUrlInItems } from '../navigation/navigation';
 import { SidebarComponent } from '../sidebar/sidebar.component';
 import { TabBarComponent } from '../tab-bar/tab-bar.component';
@@ -86,6 +87,9 @@ export class MainLayoutComponent {
 
     // The bell's unread count, kept fresh while the shell is shown.
     inject(NotificationsService).startPolling(destroyRef);
+
+    // Opened from the home screen: tell the API once a day (adoption figures).
+    inject(InstallService).reportUsage();
 
     // The sheet is mobile-only; close it if the window grows into the desktop layout.
     const desktop = window.matchMedia?.(DESKTOP_QUERY);

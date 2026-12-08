@@ -28,6 +28,7 @@ import {
 } from '../../services/registration.service';
 import { trimmedLength } from '../../utils/form-validators.util';
 import { PRIVACY_POLICY_PATH } from '../../utils/privacy-policy';
+import { InstallInviteComponent } from '../../install/install-invite.component';
 
 const passwordsMatch: ValidatorFn = (group) => {
   const password = group.get('password')?.value as string;
@@ -43,6 +44,7 @@ const passwordsMatch: ValidatorFn = (group) => {
   selector: 'app-register',
   standalone: true,
   imports: [
+    InstallInviteComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslocoPipe,
