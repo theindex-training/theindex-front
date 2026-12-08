@@ -58,6 +58,11 @@ export class InstallGuideComponent {
     this.install.closeGuide();
   }
 
+  /** "Got it": the steps were followed, so the invitations end here. */
+  done(): void {
+    this.install.finishGuide();
+  }
+
   /** Closed by Escape or the button: the service follows. */
   handleClose(): void {
     this.install.closeGuide();

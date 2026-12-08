@@ -3287,6 +3287,7 @@
       "title": "Add The Index to your home screen",
       "intro": "It takes a few seconds. Then The Index opens with one tap from your home screen, full screen, like any other app.",
       "done": "Got it",
+      "later": "You'll find these steps again under “Install the app” in your account menu.",
       "unsupported": "This browser can't add apps to your home screen. Open the page in Chrome, Edge or Safari.",
       "samsung": "In Samsung Internet: tap ≡ at the bottom, then “Add page to” and “Home screen”.",
       "steps": {

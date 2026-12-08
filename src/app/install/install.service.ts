@@ -109,6 +109,15 @@ export class InstallService {
     this.guideOpen.set(false);
   }
 
+  /**
+   * "Got it" in the guide: the steps were followed, so the invitations end in this browser (an
+   * iPhone never says the app was added). The account menu's "Install the app" stays.
+   */
+  finishGuide(): void {
+    this.update({ ...this.state(), guidedAt: new Date().toISOString() });
+    this.guideOpen.set(false);
+  }
+
   /** "Not now" on an invitation: it stays away for a while (see `invitationsHidden`). */
   dismiss(): void {
     this.update(withDismissal(this.state(), new Date()));

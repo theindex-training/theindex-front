@@ -87,9 +87,38 @@ describe('The install invitation and guide', () => {
       en.install.guide.steps.IOS_MENU.s4,
     ]);
 
-    await page.click('[data-testid="install-guide"] .form-actions button');
+    expect(guide().textContent).toContain(en.install.guide.later);
+    await page.click('[data-testid="install-guide-done"]');
     expect(guide().open).toBe(false);
     expect(TestBed.inject(InstallService).guideOpen()).toBe(false);
+  });
+
+  it('"Got it" ends the invitation in this browser, and it stays away', async () => {
+    await render(IPHONE_SAFARI_26);
+    await page.click('[data-testid="install-invite-start"]');
+    await page.click('[data-testid="install-guide-done"]');
+
+    expect(page.query('[data-testid="install-invite"]')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('install') ?? '{}')).toHaveProperty(
+      'guidedAt',
+    );
+    // The account menu still offers the steps.
+    expect(TestBed.inject(InstallService).canInstall()).toBe(true);
+
+    TestBed.resetTestingModule();
+    await render(IPHONE_SAFARI_26);
+    expect(page.query('[data-testid="install-invite"]')).toBeNull();
+  });
+
+  it('closing the guide without "Got it" keeps the invitation', async () => {
+    await render(IPHONE_SAFARI_26);
+    await page.click('[data-testid="install-invite-start"]');
+    await page.click(
+      `[data-testid="install-guide"] [aria-label="${en.common.close}"]`,
+    );
+    expect(guide().open).toBe(false);
+    expect(page.query('[data-testid="install-invite"]')).not.toBeNull();
+    expect(localStorage.getItem('install')).toBeNull();
   });
 
   it('before iOS 26, it shows the Share button steps', async () => {
