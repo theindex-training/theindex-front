@@ -2,7 +2,17 @@
   <app-page-header
     [title]="'notifications.title' | transloco"
     [subtitle]="'notifications.subtitle' | transloco"
-  />
+  >
+    <a
+      pageHeaderAside
+      class="btn btn--ghost"
+      routerLink="/notifications/settings"
+      data-testid="notifications-settings-link"
+    >
+      <app-icon name="settings" />
+      {{ 'notifications.settingsLink' | transloco }}
+    </a>
+  </app-page-header>
 
   @if (!loading && !errorMessage && items.length) {
     <div class="list-toolbar">

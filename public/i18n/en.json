@@ -2266,7 +2266,7 @@
       "photo": "A profile photo, if you upload one. We also keep the original photo so you can crop it again; only you see it.",
       "training": "Trainings and subscriptions: your bookings, your attendance (date, time, gym and trainer), the subscriptions you buy and the amounts paid.",
       "results": "The benchmark and heavy lift results you log yourself, with their date and note.",
-      "notifications": "Notifications in the app: what we tell you about your account (attendance registered, subscriptions sold or ending; for administrators, reports and accounts waiting) and whether you have read each one. We don't send them by email or to your phone.",
+      "notifications": "Notifications in the app: what we tell you about your account (attendance registered, subscriptions sold or ending; for administrators, reports and accounts waiting) and whether you have read each one. If you turn on notifications on a phone or computer, we also send them there and keep, for each such device, the address its push service gives it, its keys, what it is (Android, iPhone or a computer, and the browser), its language and when a notification last reached it, plus your choices (what to send and your quiet hours). Turning notifications off there, removing the device or signing out on purpose deletes it; a device its push service no longer knows is deleted too. We don't send notifications by email.",
       "badges": "Badges: the badges you earn from your trainings and bookings, when you earned and opened them, and your monthly challenge target, which we work out from your trainings of the last months. Only you, the trainers and the administrators see them, and we keep them with your profile. An administrator can also award you a special badge for something nothing measures (for example, training through a pregnancy), with a note: only you and the administrators see it, never the trainers, and it reaches the Feed only if you share it yourself.",
       "nickname": "Nickname: trainers may give you an internal nickname to tell apart people with the same name. Only trainers see it.",
       "consent": "When you agreed to the processing of your data.",
@@ -2293,6 +2293,7 @@
       "heading": "Who helps us process it",
       "hosting": "Contabo GmbH (Germany) hosts the servers the app and its database run on. The servers are in the European Union.",
       "google": "Google, when you: sign in with Google; watch a YouTube video (the youtube-nocookie.com player loads only when you press play; until then you only see its picture from YouTube); add a training to Google Calendar. The app also loads its fonts from Google Fonts. Google therefore receives your IP address and may process data outside the EU under its own privacy policy.",
+      "push": "The push services of Google (Chrome, Edge on Android, Samsung Internet), Apple (iPhone, iPad, Safari), Mozilla (Firefox) and Microsoft (Edge on Windows), only when you turn on notifications on a device: they carry each notification to it. Its text is encrypted so that only your device can read it; the service sees the device's address and when a notification is sent, and may process them outside the EU under its own privacy policy.",
       "authorities": "Public authorities, only when the law requires it."
     },
     "retention": {
@@ -2306,7 +2307,7 @@
     },
     "storage": {
       "heading": "Cookies and data in your browser",
-      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, the gifts you found, the banitsa fortunes you pulled, and whether you switched the holiday effects off), and deletes them by itself after 10 January. It also keeps when you last said “Not now” to adding the app to your home screen, and a page to show when there is no internet connection."
+      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, the gifts you found, the banitsa fortunes you pulled, and whether you switched the holiday effects off), and deletes them by itself after 10 January. It also keeps when you last said “Not now” to adding the app to your home screen, a page to show when there is no internet connection and, when you turn on notifications there, which of your devices it is."
     },
     "rights": {
       "heading": "Your rights",
@@ -2652,6 +2653,127 @@
       "friendAccepted": {
         "title": "{name} accepted your friend request",
         "text": "You now see what you share with friends."
+      }
+    },
+    "settingsLink": "Notification settings",
+    "opening": "Opening the notification...",
+    "settings": {
+      "title": "Notification settings",
+      "subtitle": "Choose what reaches your phone or computer as a notification.",
+      "back": "Back to notifications",
+      "loading": "Loading your settings...",
+      "loadError": "Couldn't load your settings",
+      "saveError": "Couldn't save. Try again.",
+      "saved": "Saved.",
+      "device": {
+        "title": "This device",
+        "states": {
+          "ON": "Notifications are on for this device.",
+          "OFF": "Notifications are off for this device. Turn them on to get them even when the app is closed.",
+          "BLOCKED": "Notifications are blocked for The Index in this browser. Allow them in the browser's or the phone's settings, then come back here.",
+          "IOS_HOME_SCREEN": "On an iPhone or iPad, notifications come only to the app on the home screen. Add The Index to your home screen, open it from there and turn them on.",
+          "IN_APP": "This page is open inside another app, which can't show notifications. Open it in your phone's browser.",
+          "UNSUPPORTED": "This browser can't receive notifications. You'll still find everything under Notifications.",
+          "UNAVAILABLE": "Notifications to your devices aren't switched on at The Index yet. You'll still find everything under Notifications."
+        },
+        "turnOn": "Turn on",
+        "turningOn": "Turning on...",
+        "turnOff": "Turn off",
+        "turningOff": "Turning off...",
+        "test": "Send a test",
+        "testSent": "Sent. It should arrive in a few seconds.",
+        "testNone": "Nothing was delivered. Turn notifications off and on again on this device.",
+        "showHow": "Show me how",
+        "errors": {
+          "DENIED": "Notifications were blocked. Allow them in the browser's settings to turn them on.",
+          "DISMISSED": "The browser didn't allow notifications. Try again and choose Allow.",
+          "NO_WORKER": "This version of the page can't receive notifications. Reload it and try again.",
+          "FAILED": "Couldn't turn on notifications here. Try again.",
+          "offFailed": "Couldn't turn off notifications here. Try again.",
+          "testFailed": "Couldn't send the test. Try again."
+        }
+      },
+      "groups": {
+        "title": "What to send",
+        "hint": "Everything still shows under Notifications in the app.",
+        "TRAININGS": {
+          "label": "Trainings registered",
+          "description": "Your attendance and what is left on your subscription."
+        },
+        "SUBSCRIPTION": {
+          "label": "Subscription",
+          "description": "A new subscription, and your pass about to end."
+        },
+        "BADGES": {
+          "label": "Badges",
+          "description": "Badges you earn and special badges."
+        },
+        "CHALLENGE": {
+          "label": "Monthly challenge",
+          "description": "Your target when a month starts, and its last week."
+        },
+        "FRIENDS": {
+          "label": "Friends",
+          "description": "Friend requests and accepted requests."
+        },
+        "COMMENTS": {
+          "label": "Comments",
+          "description": "Comments on your posts and replies to yours."
+        },
+        "REACTIONS": {
+          "label": "Reactions",
+          "description": "Reactions to your posts. They come often, so they start off."
+        },
+        "ACCOUNTS": {
+          "label": "New accounts",
+          "description": "Accounts waiting to be connected."
+        },
+        "SETTLEMENTS": {
+          "label": "Settlement reports",
+          "description": "A report ready for your review."
+        },
+        "REPORTS": {
+          "label": "Reports in the feed",
+          "description": "Posts and comments members report."
+        }
+      },
+      "quiet": {
+        "title": "Quiet hours",
+        "hint": "Nothing buzzes in these hours: what comes then arrives when they end. Sofia time.",
+        "enabled": "Hold notifications in these hours",
+        "start": "From",
+        "end": "Until",
+        "startHint": "E.g. 22:00.",
+        "endHint": "E.g. 07:00, the next morning.",
+        "clockError": "Enter a time, e.g. 22:00.",
+        "sameTimes": "Choose an end different from the start.",
+        "save": "Save quiet hours"
+      },
+      "devices": {
+        "title": "Your devices",
+        "hint": "Each phone or computer where you turned notifications on.",
+        "empty": "No device gets notifications yet.",
+        "name": "{browser} on {platform}",
+        "thisDevice": "This device",
+        "added": "Added on {date}",
+        "lastDelivered": "last delivered on {date}",
+        "removeLabel": "Remove {name}",
+        "removeConfirm": "Stop notifications on {name}?",
+        "removeError": "Couldn't remove the device. Try again."
+      },
+      "platforms": {
+        "ANDROID": "Android",
+        "IOS": "iPhone or iPad",
+        "DESKTOP": "a computer",
+        "OTHER": "another device"
+      },
+      "browsers": {
+        "CHROME": "Chrome",
+        "SAFARI": "Safari",
+        "EDGE": "Edge",
+        "FIREFOX": "Firefox",
+        "SAMSUNG": "Samsung Internet",
+        "OTHER": "A browser"
       }
     }
   },

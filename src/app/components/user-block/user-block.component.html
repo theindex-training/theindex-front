@@ -31,6 +31,14 @@
         {{ 'common.myDetails' | transloco }}
       </a>
     }
+    <a
+      class="user__action"
+      routerLink="/notifications/settings"
+      data-testid="notification-settings-menu-item"
+    >
+      <app-icon name="bell" />
+      {{ 'notifications.settingsLink' | transloco }}
+    </a>
     <a class="user__action" routerLink="/change-password">
       <app-icon name="key" />
       {{ 'common.changePassword' | transloco }}

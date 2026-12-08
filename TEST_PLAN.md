@@ -631,6 +631,11 @@ One spec per service, each method asserting method, URL, query and body. These p
 **`install/install.service.spec.ts`, `install/install-guide.component.spec.ts`, `pages/get/get.component.spec.ts`, `pages/register/register.component.spec.ts`, `components/user-block/user-block.component.spec.ts`**
 - [x] The browser's dialog (`beforeinstallprompt`) is held (its mini-bar kept away), shown on "Install" and remembered once accepted; turned down, the menu steps until a new offer; `appinstalled` ends the invitations; "Not now" is stored and leaves the menu entry; a computer gets no invitation and Firefox no entry. Opened from the home screen (`display-mode: standalone`): nothing to install, `POST /api/app-usage` `{ platform }` once a day, nothing from a browser tab. The dashboard invitation opens the guide with iOS 26's or the older steps; inside Instagram the guide names it and copies the page's address; "Not now" hides it; "Got it" in the guide ends it in that browser for good (the close button doesn't), while the account menu keeps the steps. Register's done card invites to install on a phone (covered by J33, since jsdom is a computer). `/get` leads to Register and Sign in (or Open The Index when signed in) and warns inside Instagram. The account menu's "Install the app" opens the guide and goes once the app runs from the home screen.
 
+### 23. Push notifications
+
+**`push/push-device.spec.ts`, `services/push.service.spec.ts`, `pages/notifications/notification-settings.component.spec.ts`, `pages/notifications/notification-open.component.spec.ts`, `components/user-block/user-block.component.spec.ts`, `components/account-menu/account-menu.component.spec.ts`, `app.routes.spec.ts`**
+- [x] The device's state: inside another app's browser, an iPhone outside the home-screen app, no push support, the API without keys, blocked, off, on; the key's bytes and a changed key; the stored device and only the app's own paths. Turning on asks the permission, subscribes with the API's key and sends the platform, browser and language, remembering the device; refused, dismissed or without a worker it says why and sends nothing; turning off deletes the device and unsubscribes. A deliberate sign-out removes the device with the still-valid token; an expired session keeps it (a deliberate break of the listener's condition failed). Another account on the device ends the subscription (a break of the account check failed). The badge follows the unread count; the worker's message navigates. The page: the groups as switches, saved at once and set back on an error, the quiet hours (the same start and end refused), a test push, the devices with This device and Remove after a confirm. The open route marks read and replaces itself with the notification's page, or goes to `/notifications` on an error.
+
 ## Part B — E2E user journeys (Playwright)
 
 ### B0. Setup ✅ (PR 5, together with J1 and J2)
@@ -994,6 +999,11 @@ Unit specs also: the Friends tab of the feed (its own requests and new-posts cou
 1. The poster's Register code (`/register`): the registration is sent; the done card's invitation ("Show me how") opens the guide with iOS 26's steps; "Got it" closes it and ends the invitation.
 2. The poster's schedule code (`/schedule`), signed out: the sign-in page with `returnUrl=%2Fschedule` and the invitation.
 3. The sign-in page's invitation goes with "Not now" and stays away after a reload.
+
+### J34. Push notifications (P1) [desktop, mobile]
+✅ `e2e/journeys/j34-push-notifications.e2e.ts`. Unit specs: section 23. Playwright's Chromium has no push service, so no real push is sent.
+1. Desktop, trainee: the account menu links the settings; Reactions start off and switching them on sends `PUT /api/push/settings` with that group alone; quiet hours from 23:00 are saved; removing the phone asks and sends `DELETE /api/push/subscriptions/:id`, leaving no device.
+2. Desktop and phone: `/notifications/:id/open` (where a push leads) sends `POST /:id/read` once and lands on the badge's page; Back returns to the page before.
 
 ---
 

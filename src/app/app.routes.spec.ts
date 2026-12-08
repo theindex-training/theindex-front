@@ -65,6 +65,9 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   'change-password': null,
   // Every role's own notifications (the bell's "See all").
   notifications: null,
+  // Push notification settings, and where a tapped push leads: every role.
+  'notifications/settings': null,
+  'notifications/:id/open': null,
   // The members' feed and what they share in it: every role.
   feed: null,
   'feed/friends': null,
