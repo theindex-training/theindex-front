@@ -336,6 +336,22 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'notifications/settings',
+        title: 'notifications.settings.title',
+        loadComponent: () =>
+          import('./pages/notifications/notification-settings.component').then(
+            (m) => m.NotificationSettingsComponent,
+          ),
+      },
+      {
+        path: 'notifications/:id/open',
+        title: 'notifications.title',
+        loadComponent: () =>
+          import('./pages/notifications/notification-open.component').then(
+            (m) => m.NotificationOpenComponent,
+          ),
+      },
+      {
         path: 'my-details',
         title: 'myDetails.title',
         loadComponent: () =>

@@ -5,7 +5,9 @@ import {
   OnInit,
   inject,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { IconComponent } from '../../components/icon/icon.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { NotificationListComponent } from '../../components/notifications/notification-list.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -29,8 +31,10 @@ export const NOTIFICATIONS_PAGE_SIZE = 20;
   selector: 'app-notifications',
   standalone: true,
   imports: [
+    RouterLink,
     TranslocoPipe,
     UiMessagePipe,
+    IconComponent,
     EmptyStateComponent,
     NotificationListComponent,
     PageHeaderComponent,

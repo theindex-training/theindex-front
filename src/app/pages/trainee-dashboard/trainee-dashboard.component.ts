@@ -50,6 +50,7 @@ import {
 import { AdventCalendarComponent } from '../../holidays/advent-calendar.component';
 import { BanitsaComponent } from '../../holidays/banitsa.component';
 import { InstallInviteComponent } from '../../install/install-invite.component';
+import { PushInviteComponent } from '../../push/push-invite.component';
 import { BadgesCardComponent } from '../badges/badges-card.component';
 import { HolidayService } from '../../holidays/holiday.service';
 import { YearInReviewComponent } from '../../holidays/year-in-review.component';
@@ -73,6 +74,7 @@ interface UpcomingDay {
   standalone: true,
   imports: [
     InstallInviteComponent,
+    PushInviteComponent,
     IconComponent,
     UiMessagePipe,
     TranslocoPipe,

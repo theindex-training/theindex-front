@@ -47,8 +47,24 @@ export class AuthService {
       .pipe(tap((response) => this.setToken(response.accessToken)));
   }
 
-  logout(): void {
+  /**
+   * Ends the session. Signing out on purpose (the default) first lets `onSignOut` listeners undo
+   * what belongs to this device (push notifications) while the token still works; a session that
+   * merely ended (`{ expired: true }`, the interceptor's 401) keeps them for when the same person
+   * signs in again.
+   */
+  logout(options: { expired?: boolean } = {}): void {
+    if (!options.expired) {
+      for (const listener of this.signOutListeners) listener();
+    }
     localStorage.removeItem(this.tokenKey);
+  }
+
+  private readonly signOutListeners: (() => void)[] = [];
+
+  /** Runs `listener` when someone signs out on purpose, before the token is removed. */
+  onSignOut(listener: () => void): void {
+    this.signOutListeners.push(listener);
   }
 
   isAuthenticated(): boolean {
