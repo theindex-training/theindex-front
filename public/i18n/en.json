@@ -2307,7 +2307,7 @@
     },
     "storage": {
       "heading": "Cookies and data in your browser",
-      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, the gifts you found, the banitsa fortunes you pulled, and whether you switched the holiday effects off), and deletes them by itself after 10 January. It also keeps when you last said “Not now” to adding the app to your home screen, a page to show when there is no internet connection and, when you turn on notifications there, which of your devices it is."
+      "text": "We don’t use cookies for tracking, advertising or visitor analytics. The app keeps in your browser (local storage) only what it needs to work: your sign-in while you are signed in, and settings such as language, theme and chosen gym. From December to early January it also keeps the holiday extras (which Advent calendar doors you opened, the gifts you found, the banitsa fortunes you pulled, and whether you switched the holiday effects off), and deletes them by itself after 10 January. It also keeps when you last said “Not now” to adding the app to your home screen, a page to show when there is no internet connection, which of your devices it is when you turn on notifications there, and whether you answered the invitation to turn them on."
     },
     "rights": {
       "heading": "Your rights",
@@ -2657,6 +2657,15 @@
     },
     "settingsLink": "Notification settings",
     "opening": "Opening the notification...",
+    "invite": {
+      "title": "Get notifications on this device",
+      "text": "See your notifications even when The Index is closed. You choose which ones, and none come between 22:00 and 07:00 unless you change it.",
+      "turnOn": "Turn on",
+      "notNow": "Not now",
+      "done": "Notifications are on for this device.",
+      "choose": "Choose which ones",
+      "close": "Close"
+    },
     "settings": {
       "title": "Notification settings",
       "subtitle": "Choose what reaches your phone or computer as a notification.",

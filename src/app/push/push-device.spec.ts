@@ -1,5 +1,9 @@
 import { detectPlatform } from '../install/install-platform';
 import {
+  PUSH_INVITE_KEY,
+  pushInviteAnswered,
+  pushInviteWanted,
+  storePushInviteAnswer,
   PushEnvironment,
   pushDeviceState,
   safeAppPath,
@@ -87,5 +91,56 @@ describe('safeAppPath', () => {
     expect(safeAppPath('/\\evil.example')).toBeNull();
     expect(safeAppPath('https://evil.example')).toBeNull();
     expect(safeAppPath(42)).toBeNull();
+  });
+});
+
+describe('pushInviteWanted', () => {
+  const asked = {
+    supported: true,
+    standalone: false,
+    permission: 'default' as NotificationPermission,
+    answered: false,
+  };
+
+  it('invites where one tap turns push on and the browser was never asked', () => {
+    expect(pushInviteWanted(detectPlatform(ANDROID), asked)).toBe(true);
+    expect(
+      pushInviteWanted(detectPlatform(IPHONE), { ...asked, standalone: true }),
+    ).toBe(true);
+  });
+
+  it('not on an iPhone outside the home screen app, inside another app or without push', () => {
+    expect(pushInviteWanted(detectPlatform(IPHONE), asked)).toBe(false);
+    expect(
+      pushInviteWanted(detectPlatform(INSTAGRAM), {
+        ...asked,
+        standalone: true,
+      }),
+    ).toBe(false);
+    expect(
+      pushInviteWanted(detectPlatform(ANDROID), { ...asked, supported: false }),
+    ).toBe(false);
+  });
+
+  it('never again once answered here, or once the browser was asked', () => {
+    const android = detectPlatform(ANDROID);
+    expect(pushInviteWanted(android, { ...asked, answered: true })).toBe(false);
+    expect(pushInviteWanted(android, { ...asked, permission: 'granted' })).toBe(
+      false,
+    );
+    expect(pushInviteWanted(android, { ...asked, permission: 'denied' })).toBe(
+      false,
+    );
+  });
+
+  it('remembers the answer on this device', () => {
+    localStorage.clear();
+    expect(pushInviteAnswered()).toBe(false);
+    storePushInviteAnswer('NOT_NOW');
+    expect(pushInviteAnswered()).toBe(true);
+    expect(
+      JSON.parse(localStorage.getItem(PUSH_INVITE_KEY) ?? '{}'),
+    ).toMatchObject({ answer: 'NOT_NOW' });
+    localStorage.clear();
   });
 });

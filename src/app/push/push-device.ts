@@ -101,3 +101,47 @@ export function safeAppPath(url: unknown): string | null {
     ? url
     : null;
 }
+
+/**
+ * The dashboards' one-time invitation to turn push on (`app-push-invite`): only where it can be
+ * turned on with one tap (`OFF`), on a device that was never asked (the browser's permission still
+ * `default`), and not once it was answered here ("Not now" or turned on).
+ */
+export function pushInviteWanted(
+  platform: InstallPlatform,
+  env: Omit<PushEnvironment, 'available' | 'subscribed'> & {
+    answered: boolean;
+  },
+): boolean {
+  return (
+    !env.answered &&
+    env.permission === 'default' &&
+    pushDeviceState(platform, {
+      ...env,
+      available: true,
+      subscribed: false,
+    }) === 'OFF'
+  );
+}
+
+/** Whether this device answered the invitation (localStorage `pushInvite`, kept for good). */
+export const PUSH_INVITE_KEY = 'pushInvite';
+
+export function pushInviteAnswered(): boolean {
+  try {
+    return localStorage.getItem(PUSH_INVITE_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function storePushInviteAnswer(answer: 'NOT_NOW' | 'ON'): void {
+  try {
+    localStorage.setItem(
+      PUSH_INVITE_KEY,
+      JSON.stringify({ answer, at: new Date().toISOString() }),
+    );
+  } catch {
+    // Storage full or off: the invitation may come again, which is harmless.
+  }
+}
