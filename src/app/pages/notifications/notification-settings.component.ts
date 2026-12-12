@@ -34,6 +34,7 @@ import {
   PushService,
   PushSettings,
 } from '../../services/push.service';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
 
@@ -70,6 +71,7 @@ function differentTimes(group: AbstractControl): ValidationErrors | null {
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class NotificationSettingsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   readonly push = inject(PushService);
   readonly install = inject(InstallService);
   private readonly language = inject(LanguageService);
@@ -312,14 +314,19 @@ export class NotificationSettingsComponent implements OnInit {
 
   async removeDevice(device: PushDevice): Promise<void> {
     const name = this.deviceName(device);
-    if (
-      this.removingDevice ||
-      !window.confirm(
-        this.language.t('notifications.settings.devices.removeConfirm', {
-          name,
-        }),
-      )
-    ) {
+    if (this.removingDevice) {
+      return;
+    }
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t(
+        'notifications.settings.devices.removeConfirmTitle',
+      ),
+      message: this.language.t('notifications.settings.devices.removeConfirm', {
+        name,
+      }),
+      confirm: this.language.t('common.remove'),
+    });
+    if (!confirmed || this.removingDevice) {
       return;
     }
     this.removingDevice = device.id;

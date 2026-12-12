@@ -5,6 +5,7 @@ import {
 } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import {
   actions,
@@ -176,7 +177,6 @@ describe('FeedListComponent', () => {
 
   it('reports a post after confirming, and thanks', async () => {
     await render([recordPost()]);
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     // Report is in the post's "⋯" menu, which closes once an action is chosen.
     expect(button('Report')).toBeUndefined();
     button('More actions')!.click();
@@ -185,7 +185,13 @@ describe('FeedListComponent', () => {
     button('Report')!.click();
     await page.settle();
     expect(button('Report')).toBeUndefined();
-    expect(confirm).toHaveBeenCalledWith('Report this post to the admins?');
+    expect(await answerConfirm(true)).toEqual({
+      title: 'Report post',
+      message: 'Report this post to the admins?',
+      confirm: 'Report',
+      cancel: 'Cancel',
+    });
+    await page.settle();
     const post = http.expectOne('/api/feed/posts/post-record/report');
     expect(post.request.method).toBe('POST');
     post.flush({ reported: true });

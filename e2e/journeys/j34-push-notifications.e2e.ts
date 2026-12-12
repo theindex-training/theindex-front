@@ -1,4 +1,5 @@
 import { mockTraineeHome } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -107,7 +108,6 @@ test.describe('J34 push notifications', () => {
       // The phone stops getting them.
       const phone = page.getByTestId('push-device-device-phone');
       await expect(phone).toContainText('Chrome on Android');
-      page.once('dialog', (dialog) => void dialog.accept());
       await phone
         .getByRole('button', {
           name: t('notifications.settings.devices.removeLabel', {
@@ -115,6 +115,7 @@ test.describe('J34 push notifications', () => {
           }),
         })
         .click();
+      await answerConfirmation(page);
       await expect(phone).toBeHidden();
       await expect(
         page.getByText(t('notifications.settings.devices.empty')),

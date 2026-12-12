@@ -47,6 +47,7 @@ import { apiErrorMessage, i18nMessage, UiMessage } from '../../i18n/ui-message';
 import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
 import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 @Component({
   selector: 'app-trainee-details',
@@ -72,6 +73,7 @@ import { LocaleFormatService } from '../../i18n/locale-format.service';
   styleUrl: './trainee-details.component.scss',
 })
 export class TraineeDetailsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   subscriptionFilter: SubscriptionFilter = 'ACTIVE';
   readonly subscriptionFilterOptions: SegmentedOption<SubscriptionFilter>[] = [
     { value: 'ACTIVE', label: 'subscriptions.filter.active' },
@@ -164,7 +166,7 @@ export class TraineeDetailsComponent implements OnInit {
     return 'trainees.details.noSubscriptions';
   }
 
-  deleteSubscription(subscription: Subscription): void {
+  async deleteSubscription(subscription: Subscription): Promise<void> {
     if (
       !this.canDeleteSubscriptions ||
       this.deletingSubscriptionId ||
@@ -174,8 +176,9 @@ export class TraineeDetailsComponent implements OnInit {
     }
 
     // Deleting takes a paid subscription's sale back out of the cash register.
-    const confirmed = window.confirm(
-      this.i18n.t(
+    const confirmed = await this.confirmService.ask({
+      title: this.i18n.t('trainees.details.confirmDeleteSubscriptionTitle'),
+      message: this.i18n.t(
         subscription.paidCents > 0
           ? 'trainees.details.confirmDeletePaidSubscription'
           : 'trainees.details.confirmDeleteSubscription',
@@ -185,15 +188,17 @@ export class TraineeDetailsComponent implements OnInit {
           amount: this.format.money(subscription.paidCents),
         },
       ),
-    );
+      confirm: this.i18n.t('common.delete'),
+    });
 
-    if (!confirmed) {
+    if (!confirmed || this.deletingSubscriptionId) {
       return;
     }
 
     this.deletingSubscriptionId = subscription.id;
     this.subscriptionErrorMessage = null;
 
+    this.changeDetector.detectChanges();
     this.subscriptionsService.delete(subscription.id).subscribe({
       next: () => {
         this.subscriptions = this.subscriptions.filter(

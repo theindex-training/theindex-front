@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { PageDriver, apiError, driver } from '../../../../testing/dom';
+import { answerConfirm } from '../../../../testing/confirm';
 import { signInAs } from '../../../../testing/jwt';
 import {
   AdminAchievement,
@@ -413,15 +414,19 @@ describe('Badge admin pages', () => {
         .flush({ ...CATALOGUE, achievements: [unused] });
       await page.settle();
 
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       await page.click('.btn--danger');
-      expect(confirm).toHaveBeenCalledWith(
-        "Delete the achievement “The Grind”? This can't be undone.",
-      );
+      expect(await answerConfirm(false)).toEqual({
+        title: 'Delete achievement',
+        message: "Delete the achievement “The Grind”? This can't be undone.",
+        confirm: 'Delete',
+        cancel: 'Cancel',
+      });
+      await page.settle();
       http.expectNone('/api/badges/achievements/grind');
 
-      confirm.mockReturnValue(true);
       await page.click('.btn--danger');
+      await answerConfirm(true);
+      await page.settle();
       const refused = apiError('Trainees have earned this achievement', 409);
       http
         .expectOne(

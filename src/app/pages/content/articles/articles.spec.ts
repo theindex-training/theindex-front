@@ -11,6 +11,7 @@ import bg from '../../../../../public/i18n/bg.json';
 import en from '../../../../../public/i18n/en.json';
 import { firstValueFrom } from 'rxjs';
 import { LanguageService } from '../../../i18n/language.service';
+import { answerConfirm } from '../../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../../testing/dom';
 import { signInAs } from '../../../../testing/jwt';
 import { Article, ArticleSummary } from '../../../services/articles.service';
@@ -956,7 +957,6 @@ describe('article pages', () => {
     });
 
     it('asks before leaving when the last save fails, and stays when told to', async () => {
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       await openEditor();
       await ui.type('#article-title', 'Ново');
 
@@ -964,9 +964,15 @@ describe('article pages', () => {
       await sleep(0);
       const failure = apiError(undefined, 500);
       drafts()[0].flush(failure.body, failure.options);
+      const asked = await answerConfirm(false);
 
       expect(await leaving).toBe(false);
-      expect(confirm).toHaveBeenCalledWith(t.editor.leaveUnsaved);
+      expect(asked).toEqual({
+        title: t.editor.leaveUnsavedTitle,
+        message: t.editor.leaveUnsaved,
+        confirm: t.editor.leaveAnyway,
+        cancel: t.editor.stay,
+      });
       expect(router.url).toBe('/content/articles/a1');
     });
 

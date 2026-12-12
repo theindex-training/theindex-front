@@ -8,6 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
 import { BookingGym, GymTraining } from '../../services/bookings.service';
@@ -385,11 +386,10 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
 
     it('cancels a booking after asking, and shows it as cancelled', async () => {
       await render([], [CENTER, LOZENETS], [CENTER_BOOKED]);
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
       expect(myBookings()).toEqual(['center-booked']);
 
       button('center-booked', en.traineeSchedule.cancel)!.click();
-      expect(confirm).toHaveBeenCalledWith(
+      expect((await answerConfirm(true)).message).toBe(
         'Cancel your booking for Sunday, 22 November 07:00 – 08:00?',
       );
       const cancel = http.expectOne('/api/bookings/center-booked');
@@ -408,7 +408,6 @@ describe('TraineeDashboardComponent: subscription and the next trainings', () =>
       // Not booked any more, and at the other gym: it leaves the list, and "Your bookings" goes.
       expect(shown(TODAY)).toEqual([]);
       expect(page.query('[data-testid="my-bookings"]')).toBeNull();
-      confirm.mockRestore();
     });
 
     it("shows a failed booking's message and asks for the trainings again", async () => {

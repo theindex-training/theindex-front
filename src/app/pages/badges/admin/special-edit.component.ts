@@ -32,6 +32,7 @@ import {
   specialProblems,
 } from './badge-admin';
 import { BadgeImageFieldComponent } from './badge-image-field.component';
+import { ConfirmService } from '../../../components/confirm-dialog/confirm.service';
 
 /**
  * A special badge (`/badges/catalogue/special/new`, `/:id`, ADMIN): its name, description and
@@ -56,6 +57,7 @@ import { BadgeImageFieldComponent } from './badge-image-field.component';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class SpecialEditComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly badges = inject(BadgesService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
@@ -152,16 +154,17 @@ export class SpecialEditComponent implements OnInit {
     });
   }
 
-  delete(): void {
+  async delete(): Promise<void> {
     const badge = this.badge;
     if (!badge || badge.awardedCount || this.saving) return;
-    if (
-      !window.confirm(
-        this.language.t('badges.admin.special.deleteConfirm', {
-          name: badge.name,
-        }),
-      )
-    ) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('badges.admin.special.deleteConfirmTitle'),
+      message: this.language.t('badges.admin.special.deleteConfirm', {
+        name: badge.name,
+      }),
+      confirm: this.language.t('common.delete'),
+    });
+    if (!confirmed || this.saving) {
       return;
     }
     this.saving = true;
@@ -186,17 +189,18 @@ export class SpecialEditComponent implements OnInit {
   }
 
   /** Takes back an award the trainee hasn't claimed yet, after asking. */
-  revoke(award: SpecialAward): void {
+  async revoke(award: SpecialAward): Promise<void> {
     const badge = this.badge;
     if (!badge || award.claimedAt || this.revoking) return;
-    if (
-      !window.confirm(
-        this.language.t('badges.admin.special.revokeConfirm', {
-          name: badge.name,
-          trainee: award.trainee.name,
-        }),
-      )
-    ) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('badges.admin.special.revokeConfirmTitle'),
+      message: this.language.t('badges.admin.special.revokeConfirm', {
+        name: badge.name,
+        trainee: award.trainee.name,
+      }),
+      confirm: this.language.t('badges.admin.special.revokeConfirmAction'),
+    });
+    if (!confirmed || this.revoking) {
       return;
     }
     this.revoking = award.id;

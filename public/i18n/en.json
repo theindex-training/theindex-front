@@ -11,6 +11,8 @@
     "skipToContent": "Skip to content",
     "close": "Close",
     "cancel": "Cancel",
+    "delete": "Delete",
+    "remove": "Remove",
     "search": "Search",
     "clearSearch": "Clear search",
     "showAll": "Show all",
@@ -268,7 +270,8 @@
       "noExhaustedSubscriptions": "No exhausted subscriptions found for this trainee.",
       "noSubscriptions": "No subscriptions found for this trainee.",
       "confirmDeleteSubscription": "Delete the {plan} subscription from {date}?",
-      "confirmDeletePaidSubscription": "Delete the {plan} subscription from {date}? Its {amount} will be taken out of the cash register."
+      "confirmDeletePaidSubscription": "Delete the {plan} subscription from {date}? Its {amount} will be taken out of the cash register.",
+      "confirmDeleteSubscriptionTitle": "Delete subscription"
     },
     "sell": {
       "title": "Sell a subscription",
@@ -846,6 +849,9 @@
         "loading": "Loading article...",
         "reload": "Reload the article",
         "leaveUnsaved": "Some changes are not saved. Leave the editor anyway?",
+        "leaveUnsavedTitle": "Unsaved changes",
+        "leaveAnyway": "Leave",
+        "stay": "Stay",
         "save": {
           "saved": "Saved",
           "pending": "Unsaved changes",
@@ -1146,6 +1152,7 @@
       "actions": "Actions",
       "deleteLabel": "Delete attendance for {name}",
       "confirmDelete": "Delete attendance for {name} at {date} · {time}?",
+      "confirmDeleteTitle": "Delete attendance",
       "deleteError": "Unable to delete attendance right now.",
       "title": "Attendance history"
     }
@@ -1178,6 +1185,7 @@
       "finalizing": "Finalizing...",
       "finalize": "Finalize settlement",
       "confirmFinalize": "Finalize the report for {start} to {end}? {total} is paid out of the cash register, and attendance on or before {end} can no longer be added or deleted.",
+      "confirmFinalizeTitle": "Finalize the settlement",
       "trainerTotals": "Trainer totals",
       "noTotals": "No trainer totals found for this settlement.",
       "trainerTotalsTable": "Trainer totals table",
@@ -1511,6 +1519,7 @@
       "editAction": "Edit",
       "deleteAction": "Delete",
       "deleteConfirm": "Delete your {name} result of {day}? This can't be undone.",
+      "deleteConfirmTitle": "Delete result",
       "deleteError": "Unable to delete this result right now."
     },
     "detail": {
@@ -1527,6 +1536,7 @@
       "deleteMine": "Delete your result of {day}",
       "deleteMineConfirm": "Delete your result of {day}? This can't be undone.",
       "deleteEntryConfirm": "Delete the result of {name}? Their next best result takes its place.",
+      "deleteConfirmTitle": "Delete result",
       "deleteError": "Unable to delete this result right now."
     },
     "form": {
@@ -1628,6 +1638,7 @@
       "pending": "Some exercises from the PDF aren't in the exercise list yet. Create them, link them to an exercise, or remove them.",
       "saveError": "Unable to save this workout right now.",
       "deleteConfirm": "Delete this workout? This can't be undone.",
+      "deleteConfirmTitle": "Delete workout",
       "deleteError": "Unable to delete this workout right now.",
       "delete": "Delete workout",
       "deleting": "Deleting...",
@@ -1733,7 +1744,8 @@
         "subtitle": "Rename it, add other names or make it inactive.",
         "delete": "Delete exercise",
         "deleting": "Deleting...",
-        "deleteConfirm": "Delete “{name}”? An exercise used in workouts can't be deleted, only made inactive."
+        "deleteConfirm": "Delete “{name}”? An exercise used in workouts can't be deleted, only made inactive.",
+        "deleteConfirmTitle": "Delete exercise"
       }
     },
     "benchmarks": {
@@ -1792,6 +1804,7 @@
         "delete": "Delete",
         "deleting": "Deleting...",
         "deleteConfirm": "Delete “{name}”? This can't be undone.",
+        "deleteConfirmTitle": "Delete benchmark",
         "hasResults": "It has {count, plural, one {# result} other {# results}}, so it can't be deleted. Make it inactive instead."
       },
       "errors": {
@@ -1852,6 +1865,7 @@
       "loadErrorMessage": "Unable to load the template right now.",
       "count": "{count, plural, =0 {No trainings yet} one {# training a week} other {# trainings a week}}",
       "confirmRemove": "Remove the {time} training with {trainer} on {day} from the template?",
+      "confirmRemoveTitle": "Remove training",
       "gymHint": "The trainings of a usual week, which each week's schedule starts from.",
       "open": "Open the weekly template"
     },
@@ -1874,6 +1888,7 @@
       "setUpTemplate": "Set up the template",
       "lockedHint": "Trainings of today and earlier days can no longer be changed.",
       "confirmRemove": "Remove the {time} training with {trainer} on {day}?",
+      "confirmRemoveTitle": "Remove training",
       "cannotRemoveBooked": "This training has {count, plural, one {# booking} other {# bookings}}, so it can't be removed.",
       "draftTitle": "Draft: trainees can't see this week yet",
       "draftMessage": "Review the trainings, change, add or remove what's needed, then publish the week. Publishing shows it to trainees and opens booking.",
@@ -1883,10 +1898,12 @@
       "publishing": "Publishing...",
       "publishError": "Unable to publish this week right now.",
       "confirmPublish": "Publish the {gym} schedule for {week} ({count, plural, one {# training} other {# trainings}})? Trainees will see it and can book its trainings. It can't go back to a draft.",
+      "confirmPublishTitle": "Publish the week",
       "discard": "Discard draft",
       "discarding": "Discarding...",
       "discardError": "Unable to discard this draft right now.",
       "confirmDiscard": "Discard the {gym} draft for {week}? Its trainings and the changes made to them are deleted; you can create the week from the template again.",
+      "confirmDiscardTitle": "Discard the draft",
       "publishedHint": "Published: trainees see this week and can book its trainings."
     },
     "training": {
@@ -1950,6 +1967,8 @@
     "closed": "Booking closed",
     "cancelClosed": "Too late to cancel",
     "confirmCancel": "Cancel your booking for {training}?",
+    "confirmCancelTitle": "Cancel booking",
+    "keepBooking": "Keep booking",
     "bookError": "Unable to book this training right now.",
     "cancelError": "Unable to cancel this booking right now."
   },
@@ -2230,6 +2249,7 @@
       "adjust": "Adjust the crop",
       "remove": "Remove photo",
       "removeConfirm": "Remove your profile photo?",
+      "removeConfirmTitle": "Remove photo",
       "hint": "JPEG, PNG or WebP, up to 15 MB.",
       "editTitle": "Choose what shows",
       "editHint": "Drag the square or its corners. With the keyboard: the arrow keys move it, Shift and an arrow key resize it.",
@@ -2768,6 +2788,7 @@
         "lastDelivered": "last delivered on {date}",
         "removeLabel": "Remove {name}",
         "removeConfirm": "Stop notifications on {name}?",
+        "removeConfirmTitle": "Remove device",
         "removeError": "Couldn't remove the device. Try again."
       },
       "platforms": {
@@ -2990,6 +3011,7 @@
       "save": "Save",
       "delete": "Delete achievement",
       "confirmDelete": "Delete the achievement “{name}”? This can't be undone.",
+      "confirmDeleteTitle": "Delete achievement",
       "saveError": "The badge couldn't be saved.",
       "deleteError": "The achievement couldn't be deleted.",
       "imageError": "The artwork couldn't be saved.",
@@ -3047,8 +3069,11 @@
         "waiting": "Not claimed yet",
         "revoke": "Take back the award from {name}",
         "deleteConfirm": "Delete the special badge {name}? This can't be undone.",
+        "deleteConfirmTitle": "Delete special badge",
         "deleteError": "Couldn't delete the badge.",
         "revokeConfirm": "Take back {name} from {trainee}? Their notification goes too.",
+        "revokeConfirmTitle": "Take back the award",
+        "revokeConfirmAction": "Take back",
         "revokeError": "Couldn't take back the award.",
         "awardedOnBy": "Awarded on {date} by {name}",
         "awardedOn": "Awarded on {date}",
@@ -3225,6 +3250,7 @@
       "show": "Show again",
       "remove": "Remove for everyone",
       "removeConfirm": "Remove this post for everyone? This can't be undone.",
+      "removeConfirmTitle": "Remove post",
       "error": "Couldn't do that. Please try again."
     },
     "settings": {
@@ -3298,7 +3324,9 @@
       "delete": "Delete",
       "remove": "Remove",
       "deleteConfirm": "Delete your comment?",
+      "deleteConfirmTitle": "Delete comment",
       "removeConfirm": "Remove this comment for everyone?",
+      "removeConfirmTitle": "Remove comment",
       "edited": "edited",
       "deleted": "Comment deleted",
       "removed": "Comment removed",
@@ -3312,7 +3340,9 @@
       "count": "{count, plural, one {# report waiting} other {# reports waiting}}",
       "dismiss": "Dismiss reports",
       "confirmPost": "Report this post to the admins?",
+      "confirmPostTitle": "Report post",
       "confirmComment": "Report this comment to the admins?",
+      "confirmCommentTitle": "Report comment",
       "thanks": "Thanks. The admins will have a look."
     },
     "postPage": {
@@ -3338,6 +3368,7 @@
       "noPostsMessage": "Their trainings, badges and personal bests appear here when they share them.",
       "block": "Block",
       "blockConfirm": "Block {name}? You and they won’t see each other in the feed, and any friendship ends. Nobody is told; you can unblock them in “What I share”.",
+      "blockConfirmTitle": "Block member",
       "sharesWithFriends": "{name} shares with friends only. Ask to be friends to see it."
     },
     "audience": {
@@ -3371,6 +3402,7 @@
       "unfriendLabel": "Unfriend {name}",
       "menu": "More for {name}",
       "unfriendConfirm": "Unfriend {name}? They aren’t told.",
+      "unfriendConfirmTitle": "Unfriend",
       "tabs": {
         "label": "Show",
         "friends": "Friends ({count})",

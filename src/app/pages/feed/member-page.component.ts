@@ -37,6 +37,7 @@ import { FeedListComponent } from './feed-list.component';
 import { memberSharing } from './feed-view';
 import { FEED_PAGE_SIZE } from './feed.component';
 import { FriendAction, FriendButtonComponent } from './friend-button.component';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * A member's page (`/members/:accountId`, every role; their name in the feed links here): who
@@ -67,6 +68,7 @@ import { FriendAction, FriendButtonComponent } from './friend-button.component';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class MemberPageComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly feed = inject(FeedService);
   private readonly friends = inject(FriendsService);
   private readonly router = inject(Router);
@@ -190,24 +192,28 @@ export class MemberPageComponent implements OnInit {
   }
 
   memberAction(id: string): void {
-    if (id === 'unfriend') this.act('unfriend');
-    else if (id === 'block') this.block();
+    if (id === 'unfriend') void this.act('unfriend');
+    else if (id === 'block') void this.block();
   }
 
-  act(action: FriendAction): void {
+  async act(action: FriendAction): Promise<void> {
     const page = this.page;
     if (!page) return;
+    // Read before the question: the page is reused for another member.
+    const id = this.accountId;
     if (
       action === 'unfriend' &&
-      !window.confirm(
-        this.language.t('feed.friends.unfriendConfirm', {
+      !(await this.confirmService.ask({
+        title: this.language.t('feed.friends.unfriendConfirmTitle'),
+        message: this.language.t('feed.friends.unfriendConfirm', {
           name: page.member.name,
         }),
-      )
+        confirm: this.language.t('feed.friends.unfriend'),
+      }))
     ) {
       return;
     }
-    const id = this.accountId;
+    if (id !== this.accountId) return;
     const requests: Record<FriendAction, () => Observable<RelationChange>> = {
       request: () => this.friends.request(id),
       withdraw: () => this.friends.withdraw(id),
@@ -233,20 +239,25 @@ export class MemberPageComponent implements OnInit {
   }
 
   /** Blocks them (after confirming); the two stop seeing each other, so back to the feed. */
-  block(): void {
+  async block(): Promise<void> {
     const page = this.page;
-    if (
-      !page ||
-      !window.confirm(
-        this.language.t('feed.member.blockConfirm', { name: page.member.name }),
-      )
-    ) {
+    if (!page) return;
+    // Read before the question: the page is reused for another member.
+    const id = this.accountId;
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('feed.member.blockConfirmTitle'),
+      message: this.language.t('feed.member.blockConfirm', {
+        name: page.member.name,
+      }),
+      confirm: this.language.t('feed.member.block'),
+    });
+    if (!confirmed || id !== this.accountId) {
       return;
     }
     this.acting = true;
     this.actionError = null;
     this.cdr.detectChanges();
-    this.friends.block(this.accountId).subscribe({
+    this.friends.block(id).subscribe({
       next: () => {
         this.acting = false;
         void this.router.navigateByUrl('/feed');

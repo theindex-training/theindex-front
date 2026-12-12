@@ -9,6 +9,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { signInAs } from '../../../testing/jwt';
 import { GymDetailsComponent } from '../gyms/gym-details.component';
 import { ScheduleTemplateComponent } from './schedule-template.component';
@@ -336,16 +337,20 @@ describe('schedule pages', () => {
       signInAs('TRAINER');
       await openSchedule('/workouts/schedule');
       await showWeek(DRAFT);
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
-
       await page.click('[data-testid="schedule-publish"]');
-      expect(confirm).toHaveBeenCalledWith(
-        "Publish the Center schedule for 9 Nov – 15 Nov 2026 (3 trainings)? Trainees will see it and can book its trainings. It can't go back to a draft.",
-      );
+      expect(await answerConfirm(false)).toEqual({
+        title: 'Publish the week',
+        message:
+          "Publish the Center schedule for 9 Nov – 15 Nov 2026 (3 trainings)? Trainees will see it and can book its trainings. It can't go back to a draft.",
+        confirm: texts.week.publish,
+        cancel: 'Cancel',
+      });
+      await page.settle();
       http.expectNone('/api/schedules/week-1/publish');
 
-      confirm.mockReturnValueOnce(true);
       await page.click('[data-testid="schedule-publish"]');
+      await answerConfirm(true);
+      await page.settle();
       const publish = http.expectOne('/api/schedules/week-1/publish');
       expect(publish.request.method).toBe('POST');
       expect(publish.request.body).toEqual({});
@@ -368,9 +373,9 @@ describe('schedule pages', () => {
       signInAs('TRAINER');
       await openSchedule('/workouts/schedule');
       await showWeek(DRAFT);
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       await page.click('[data-testid="schedule-publish"]');
+      await answerConfirm(true);
+      await page.settle();
       flushError(
         http.expectOne('/api/schedules/week-1/publish'),
         'This week is already published',
@@ -404,16 +409,20 @@ describe('schedule pages', () => {
       signInAs('TRAINER');
       await openSchedule('/workouts/schedule');
       await showWeek(DRAFT);
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
-
       await page.click('[data-testid="schedule-discard-draft"]');
-      expect(confirm).toHaveBeenCalledWith(
-        'Discard the Center draft for 9 Nov – 15 Nov 2026? Its trainings and the changes made to them are deleted; you can create the week from the template again.',
-      );
+      expect(await answerConfirm(false)).toEqual({
+        title: 'Discard the draft',
+        message:
+          'Discard the Center draft for 9 Nov – 15 Nov 2026? Its trainings and the changes made to them are deleted; you can create the week from the template again.',
+        confirm: texts.week.discard,
+        cancel: 'Cancel',
+      });
+      await page.settle();
       http.expectNone('/api/schedules/week-1');
 
-      confirm.mockReturnValueOnce(true);
       await page.click('[data-testid="schedule-discard-draft"]');
+      await answerConfirm(true);
+      await page.settle();
       const discard = http.expectOne('/api/schedules/week-1');
       expect(discard.request.method).toBe('DELETE');
       discard.flush({ deleted: true });
@@ -727,8 +736,6 @@ describe('schedule pages', () => {
           s.id === 's-sat' ? { ...s, bookedCount: 2 } : s,
         ),
       });
-      const confirm = vi.spyOn(window, 'confirm');
-
       expect(slotLines('2026-11-14')).toEqual([
         '07:10 – 08:10 Velcho Sokolov Helen 2 booked',
       ]);
@@ -739,7 +746,7 @@ describe('schedule pages', () => {
       )!.click();
       await page.settle();
 
-      expect(confirm).not.toHaveBeenCalled();
+      expect(openConfirm()).toBeNull();
       expect(page.alert()).toBe(
         "This training has 2 bookings, so it can't be removed.",
       );
@@ -804,19 +811,22 @@ describe('schedule pages', () => {
       signInAs('TRAINER');
       await openSchedule('/workouts/schedule');
       await showWeek();
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
       const remove =
         'Remove Saturday, 14 November 07:10 – 08:10 Velcho Sokolov';
 
       button(day('2026-11-14'), remove)!.click();
+      expect(await answerConfirm(false)).toEqual({
+        title: texts.week.confirmRemoveTitle,
+        message:
+          'Remove the 07:10 – 08:10 training with Velcho Sokolov on Saturday, 14 November?',
+        confirm: 'Remove',
+        cancel: 'Cancel',
+      });
       await page.settle();
-      expect(confirm).toHaveBeenCalledWith(
-        'Remove the 07:10 – 08:10 training with Velcho Sokolov on Saturday, 14 November?',
-      );
       http.expectNone('/api/schedules/slots/s-sat');
 
-      confirm.mockReturnValueOnce(true);
       button(day('2026-11-14'), remove)!.click();
+      await answerConfirm(true);
       await page.settle();
       const del = http.expectOne('/api/schedules/slots/s-sat');
       expect(del.request.method).toBe('DELETE');
@@ -932,15 +942,15 @@ describe('schedule pages', () => {
     it('removes a training once confirmed, and shows a failure above the days', async () => {
       signInAs('ADMIN');
       await openTemplate();
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       button(
         day('3'),
         'Remove Wednesday 07:10 – 08:10 Velcho Sokolov',
       )!.click();
+      const asked = await answerConfirm(true);
       await page.settle();
 
-      expect(window.confirm).toHaveBeenCalledWith(
+      expect(asked.title).toBe(texts.template.confirmRemoveTitle);
+      expect(asked.message).toBe(
         'Remove the 07:10 – 08:10 training with Velcho Sokolov on Wednesday from the template?',
       );
       const del = http.expectOne('/api/schedule-templates/slots/ts-3');

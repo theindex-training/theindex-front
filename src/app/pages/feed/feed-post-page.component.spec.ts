@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { actions, comment, recordPost } from '../../../testing/feed';
 import { signInAs } from '../../../testing/jwt';
@@ -136,8 +137,13 @@ describe('FeedPostPageComponent', () => {
     expect(ofComment('c1').textContent).toContain('Strong!');
     expect(ofComment('c1').textContent).toContain('edited');
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     button('Delete', ofComment('c1'))!.click();
+    expect(await answerConfirm(true)).toEqual({
+      title: 'Delete comment',
+      message: 'Delete your comment?',
+      confirm: 'Delete',
+      cancel: 'Cancel',
+    });
     http.expectOne('/api/feed/comments/c1').flush({ deleted: true });
     http.expectOne('/api/feed/posts/post-record/comments').flush([]);
     await page.settle();
@@ -158,9 +164,13 @@ describe('FeedPostPageComponent', () => {
     await open(recordPost(), [gone]);
     expect(ofComment('c1').textContent?.trim()).toBe('Comment deleted');
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     button('Report', ofComment('c2'))!.click();
-    expect(confirm).toHaveBeenCalledWith('Report this comment to the admins?');
+    expect(await answerConfirm(true)).toEqual({
+      title: 'Report comment',
+      message: 'Report this comment to the admins?',
+      confirm: 'Report',
+      cancel: 'Cancel',
+    });
     http.expectOne('/api/feed/comments/c2/report').flush({ reported: true });
     await page.settle();
     expect(page.text()).toContain('Thanks. The admins will have a look.');
@@ -190,9 +200,13 @@ describe('FeedPostPageComponent', () => {
     await page.settle();
     expect(ofComment('c1').textContent).not.toContain('report');
 
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     button('Remove', ofComment('c1'))!.click();
-    expect(confirm).toHaveBeenCalledWith('Remove this comment for everyone?');
+    expect(await answerConfirm(true)).toEqual({
+      title: 'Remove comment',
+      message: 'Remove this comment for everyone?',
+      confirm: 'Remove',
+      cancel: 'Cancel',
+    });
     const del = http.expectOne('/api/feed/comments/c1');
     expect(del.request.method).toBe('DELETE');
     del.flush({ deleted: true });

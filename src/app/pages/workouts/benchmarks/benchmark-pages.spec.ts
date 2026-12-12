@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../../public/i18n/en.json';
+import { answerConfirm, openConfirm } from '../../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../../testing/dom';
 import { signInAs } from '../../../../testing/jwt';
 import { BenchmarkEditComponent } from './benchmark-edit.component';
@@ -235,8 +236,6 @@ describe('benchmark catalogue pages', () => {
 
   it('edits one with results: its score type is fixed and it is not deleted', async () => {
     await openForm('/workouts/benchmarks/fran/edit', FRAN);
-    const confirm = vi.spyOn(window, 'confirm');
-
     expect(page.query<HTMLSelectElement>('#benchmark-score')?.disabled).toBe(
       true,
     );
@@ -244,7 +243,7 @@ describe('benchmark catalogue pages', () => {
     expect(page.query('[data-testid="benchmark-kind-LIFT"]')).toBeNull();
 
     await page.click('[data-testid="benchmark-delete"]');
-    expect(confirm).not.toHaveBeenCalled();
+    expect(openConfirm()).toBeNull();
     expect(page.alert()).toBe(
       "It has 3 results, so it can't be deleted. Make it inactive instead.",
     );
@@ -269,12 +268,18 @@ describe('benchmark catalogue pages', () => {
 
   it('deletes one without results after asking', async () => {
     await openForm('/workouts/benchmarks/dl/edit', DEADLIFT);
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     expect(
       page.query<HTMLSelectElement>('#benchmark-lift-exercise')?.value,
     ).toBe('e-thr');
 
     await page.click('[data-testid="benchmark-delete"]');
+    expect(await answerConfirm(true)).toEqual({
+      title: texts.edit.deleteConfirmTitle,
+      message: "Delete “Deadlift”? This can't be undone.",
+      confirm: 'Delete',
+      cancel: 'Cancel',
+    });
+    await page.settle();
     const req = http.expectOne('/api/benchmarks/dl');
     expect(req.request.method).toBe('DELETE');
     req.flush({ deleted: true });

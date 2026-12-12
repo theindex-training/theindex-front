@@ -1,4 +1,5 @@
 import { gym, mockStaffHome, plan, trainee } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -230,15 +231,12 @@ test(
     );
 
     // 5. Delete it again.
-    page.once('dialog', (dialog) => {
-      expect(dialog.message()).toContain('Monthly');
-      void dialog.accept();
-    });
     await page
       .getByRole('button', {
         name: t('subscriptions.deleteLabel', { plan: 'Monthly' }),
       })
       .click();
+    expect((await answerConfirmation(page)).message).toContain('Monthly');
     await expect(
       page.getByText(t('trainees.details.noActiveSubscriptions')),
     ).toBeVisible();

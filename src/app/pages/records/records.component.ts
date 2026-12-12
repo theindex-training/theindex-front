@@ -36,6 +36,7 @@ import {
 import { BenchmarkCardComponent } from './benchmark-card.component';
 import { canLogResults } from './records-access';
 import { scoreText } from './score-format';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 export type RecordsTab = 'benchmarks' | 'lifts' | 'mine';
 
@@ -111,6 +112,7 @@ const TABS: RecordsTab[] = ['benchmarks', 'lifts', 'mine'];
   `,
 })
 export class RecordsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly canLog: boolean;
@@ -224,19 +226,25 @@ export class RecordsComponent implements OnInit {
    * Deletes one of the person's results after asking. The list is then asked for again without
    * the skeleton, since another result may become the personal best.
    */
-  deleteResult(result: BenchmarkResult): void {
+  async deleteResult(result: BenchmarkResult): Promise<void> {
     const params = {
       name: result.benchmark.name,
       day: this.day(result.performedOn),
     };
-    if (
-      this.deletingId ||
-      !window.confirm(this.language.t('records.mine.deleteConfirm', params))
-    ) {
+    if (this.deletingId) {
+      return;
+    }
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('records.mine.deleteConfirmTitle'),
+      message: this.language.t('records.mine.deleteConfirm', params),
+      confirm: this.language.t('common.delete'),
+    });
+    if (!confirmed || this.deletingId) {
       return;
     }
     this.deletingId = result.id;
     this.actionError = null;
+    this.changeDetector.detectChanges();
     this.benchmarks.deleteResult(result.id).subscribe({
       next: () => {
         this.deletingId = null;
@@ -284,7 +292,7 @@ export class RecordsComponent implements OnInit {
         { queryParams: { from: 'mine' } },
       );
     } else if (action === 'delete') {
-      this.deleteResult(result);
+      void this.deleteResult(result);
     }
   }
 

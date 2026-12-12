@@ -186,8 +186,11 @@ describe('article lifecycle in the editor', () => {
   };
   const publishButton = () =>
     ui.query<HTMLButtonElement>('[data-testid="article-publish"]')!;
+  // The confirmation is the app's (ConfirmService), added to the document's body.
   const dialog = () =>
-    ui.query<HTMLDialogElement>('app-confirm-dialog dialog')!;
+    document.querySelector<HTMLDialogElement>(
+      'dialog[data-testid="confirm-dialog"]',
+    )!;
   const dialogButton = (label: string) =>
     Array.from(dialog().querySelectorAll('button')).find(
       (b) => b.textContent?.trim() === label,
@@ -615,14 +618,29 @@ describe('article lifecycle in the editor', () => {
       expect(button(actions.delete)?.disabled).toBe(false);
     });
 
-    it('takes Escape or the backdrop as "no"', async () => {
+    it('stays open on Escape; its close button answers "no"', async () => {
       await openEditor();
 
       await click(button(actions.delete));
-      // Escape and the backdrop close the dialog without an answer.
-      dialog().close();
+      const escape = new KeyboardEvent('keydown', {
+        key: 'Escape',
+        bubbles: true,
+        cancelable: true,
+      });
+      dialog().dispatchEvent(escape);
+      const cancel = new Event('cancel', { cancelable: true });
+      dialog().dispatchEvent(cancel);
       await ui.settle();
+      expect(escape.defaultPrevented).toBe(true);
+      expect(cancel.defaultPrevented).toBe(true);
+      expect(dialog().hasAttribute('open')).toBe(true);
 
+      await click(
+        dialog().querySelector<HTMLButtonElement>(
+          '[data-testid="confirm-dialog-close"]',
+        )!,
+      );
+      expect(dialog().hasAttribute('open')).toBe(false);
       expect(http.match({ method: 'DELETE' })).toHaveLength(0);
       expect(router.url).toBe('/content/articles/a1');
     });

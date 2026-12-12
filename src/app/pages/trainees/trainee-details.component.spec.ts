@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
@@ -388,37 +389,40 @@ describe('TraineeDetailsComponent: subscriptions list', () => {
   );
 
   it('asks before deleting, and does nothing when cancelled', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await open();
     const format = TestBed.inject(LocaleFormatService);
 
     deleteButtons()[0].click();
     await page.settle();
+    const asked = await answerConfirm(false);
+    await page.settle();
 
     // Deleting takes the sale back out of the cash register (theindex-api SUB-21).
-    expect(confirm).toHaveBeenCalledWith(
-      `Delete the 10 visits subscription from ${format.date('2026-10-01')}? Its ${format.money(4550)} will be taken out of the cash register.`,
-    );
+    expect(asked).toEqual({
+      title: 'Delete subscription',
+      message: `Delete the 10 visits subscription from ${format.date('2026-10-01')}? Its ${format.money(4550)} will be taken out of the cash register.`,
+      confirm: 'Delete',
+      cancel: 'Cancel',
+    });
     http.expectNone('/api/subscriptions/s-active');
   });
 
   it('asks without an amount for a free subscription', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await open();
     const format = TestBed.inject(LocaleFormatService);
 
-    component.deleteSubscription({ ...SUBSCRIPTIONS[0], paidCents: 0 });
+    void component.deleteSubscription({ ...SUBSCRIPTIONS[0], paidCents: 0 });
 
-    expect(confirm).toHaveBeenCalledWith(
+    expect((await answerConfirm(false)).message).toBe(
       `Delete the 10 visits subscription from ${format.date('2026-10-01')}?`,
     );
   });
 
   it('deletes the subscription and removes it from the list', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open();
 
     deleteButtons()[0].click();
+    await answerConfirm(true);
     await page.settle();
     const req = http.expectOne('/api/subscriptions/s-active');
     expect(req.request.method).toBe('DELETE');
@@ -433,22 +437,23 @@ describe('TraineeDetailsComponent: subscriptions list', () => {
   });
 
   it('ignores a second delete while one is in progress', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open();
     await showFilter('ALL');
 
-    component.deleteSubscription(SUBSCRIPTIONS[0]);
-    component.deleteSubscription(SUBSCRIPTIONS[1]);
+    void component.deleteSubscription(SUBSCRIPTIONS[0]);
+    await answerConfirm(true);
+    void component.deleteSubscription(SUBSCRIPTIONS[1]);
+    expect(openConfirm()).toBeNull();
 
     http.expectOne('/api/subscriptions/s-active').flush({ deleted: true });
     http.expectNone('/api/subscriptions/s-used');
   });
 
   it('shows the API error when a delete fails, and keeps the subscription', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open();
 
     deleteButtons()[0].click();
+    await answerConfirm(true);
     await page.settle();
     const error = apiError('Subscription has attendance', 409);
     http

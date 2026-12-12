@@ -55,6 +55,7 @@ import { LocaleFormatService } from '../../i18n/locale-format.service';
 import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
 import { LanguageService } from '../../i18n/language.service';
 import { timePassLastDay } from '../../utils/time-pass.util';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 type SettlementTab = 'paid' | 'waiting';
 
@@ -90,6 +91,7 @@ type SettlementTab = 'paid' | 'waiting';
  * defaults left out, replacing the entry), so going back from a trainee returns to the same rows.
  */
 export class SettlementDetailsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   readonly format = inject(LocaleFormatService);
   private readonly i18n = inject(LanguageService);
   private readonly router = inject(Router);
@@ -412,7 +414,7 @@ export class SettlementDetailsComponent implements OnInit {
     }
   }
 
-  finalizeSettlement(): void {
+  async finalizeSettlement(): Promise<void> {
     const settlement = this.settlement;
     if (
       !this.isAdmin ||
@@ -424,20 +426,24 @@ export class SettlementDetailsComponent implements OnInit {
     }
 
     const total = this.lines.reduce((sum, line) => sum + line.amountCents, 0);
-    const confirmed = window.confirm(
-      this.i18n.t('settlements.details.confirmFinalize', {
+    const confirmed = await this.confirmService.ask({
+      title: this.i18n.t('settlements.details.confirmFinalizeTitle'),
+      message: this.i18n.t('settlements.details.confirmFinalize', {
         start: this.format.date(settlement.periodStart),
         end: this.format.date(settlement.periodEnd),
         total: this.formatCurrency(total),
       }),
-    );
-    if (!confirmed) {
+      confirm: this.i18n.t('settlements.details.finalize'),
+      tone: 'primary',
+    });
+    if (!confirmed || this.finalizing) {
       return;
     }
 
     this.finalizing = true;
     this.errorMessage = null;
 
+    this.changeDetector.detectChanges();
     this.settlementsService.finalize(settlement.id).subscribe({
       next: (finalized) => {
         this.settlement = finalized;
