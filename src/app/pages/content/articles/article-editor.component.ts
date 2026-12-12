@@ -39,7 +39,6 @@ import {
   MediaService,
   mediaThumbnail,
 } from '../../../services/media.service';
-import { ConfirmDialogComponent } from '../confirm-dialog.component';
 import { MediaPickerComponent } from '../media/media-picker.component';
 import { LeavesSafely } from './leave-editor.guard';
 import {
@@ -63,6 +62,7 @@ import {
   DraftField,
   SaveStatus,
 } from './editor/draft-autosave';
+import { ConfirmService } from '../../../components/confirm-dialog/confirm.service';
 
 /** How long autosave waits after the last change: about 2 seconds (the decision record). */
 export const AUTOSAVE_DELAY = new InjectionToken<number>('AUTOSAVE_DELAY', {
@@ -109,13 +109,13 @@ const STATUS_KEYS: Record<SaveStatus, string> = {
     IconComponent,
     BlockEditorComponent,
     MediaPickerComponent,
-    ConfirmDialogComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './article-editor.component.html',
   styleUrl: './article-editor.component.scss',
 })
 export class ArticleEditorComponent implements OnInit, OnDestroy, LeavesSafely {
+  private readonly confirmService = inject(ConfirmService);
   readonly limits = {
     excerpt: ARTICLE_EXCERPT_MAX,
     seoTitle: ARTICLE_SEO_TITLE_MAX,
@@ -154,8 +154,6 @@ export class ArticleEditorComponent implements OnInit, OnDestroy, LeavesSafely {
 
   @ViewChild(MediaPickerComponent, { static: true })
   private readonly picker!: MediaPickerComponent;
-  @ViewChild(ConfirmDialogComponent, { static: true })
-  private readonly confirmDialog!: ConfirmDialogComponent;
   @ViewChild(BlockEditorComponent)
   private readonly blockEditor?: BlockEditorComponent;
 
@@ -438,10 +436,10 @@ export class ArticleEditorComponent implements OnInit, OnDestroy, LeavesSafely {
     if (!article || this.busy) {
       return;
     }
-    const confirmed = await this.confirmDialog.ask({
-      title: 'content.articles.confirm.unpublish.title',
-      message: 'content.articles.confirm.unpublish.message',
-      confirm: 'content.articles.confirm.unpublish.confirm',
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('content.articles.confirm.unpublish.title'),
+      message: this.language.t('content.articles.confirm.unpublish.message'),
+      confirm: this.language.t('content.articles.confirm.unpublish.confirm'),
     });
     if (!confirmed) {
       return;
@@ -468,10 +466,10 @@ export class ArticleEditorComponent implements OnInit, OnDestroy, LeavesSafely {
     if (!article || !autosave || this.busy) {
       return;
     }
-    const confirmed = await this.confirmDialog.ask({
-      title: 'content.articles.confirm.discard.title',
-      message: 'content.articles.confirm.discard.message',
-      confirm: 'content.articles.confirm.discard.confirm',
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('content.articles.confirm.discard.title'),
+      message: this.language.t('content.articles.confirm.discard.message'),
+      confirm: this.language.t('content.articles.confirm.discard.confirm'),
     });
     if (!confirmed) {
       return;
@@ -497,10 +495,10 @@ export class ArticleEditorComponent implements OnInit, OnDestroy, LeavesSafely {
     if (!article || this.busy || article.status === 'PUBLISHED') {
       return;
     }
-    const confirmed = await this.confirmDialog.ask({
-      title: 'content.articles.confirm.delete.title',
-      message: 'content.articles.confirm.delete.message',
-      confirm: 'content.articles.confirm.delete.confirm',
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('content.articles.confirm.delete.title'),
+      message: this.language.t('content.articles.confirm.delete.message'),
+      confirm: this.language.t('content.articles.confirm.delete.confirm'),
     });
     if (!confirmed) {
       return;
@@ -551,9 +549,12 @@ export class ArticleEditorComponent implements OnInit, OnDestroy, LeavesSafely {
     if (await this.saveAll()) {
       return true;
     }
-    return window.confirm(
-      this.language.t('content.articles.editor.leaveUnsaved'),
-    );
+    return this.confirmService.ask({
+      title: this.language.t('content.articles.editor.leaveUnsavedTitle'),
+      message: this.language.t('content.articles.editor.leaveUnsaved'),
+      confirm: this.language.t('content.articles.editor.leaveAnyway'),
+      cancel: this.language.t('content.articles.editor.stay'),
+    });
   }
 
   /** Closing the tab or reloading with unsaved changes: the browser asks, and a save starts. */

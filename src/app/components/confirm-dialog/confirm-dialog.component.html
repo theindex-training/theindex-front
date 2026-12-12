@@ -1,0 +1,62 @@
+<dialog
+  #dialog
+  class="confirm-dialog"
+  role="alertdialog"
+  closedby="none"
+  aria-labelledby="confirm-dialog-title"
+  aria-describedby="confirm-dialog-message"
+  data-testid="confirm-dialog"
+  (cancel)="preventCancel($event)"
+  (keydown)="handleKeydown($event)"
+  (close)="handleClose()"
+>
+  @if (request(); as current) {
+    <div class="confirm-dialog__head">
+      <h2
+        class="confirm-dialog__title"
+        id="confirm-dialog-title"
+        data-testid="confirm-dialog-title"
+      >
+        {{ current.title }}
+      </h2>
+      <button
+        class="icon-btn confirm-dialog__close"
+        type="button"
+        data-testid="confirm-dialog-close"
+        [attr.aria-label]="'common.close' | transloco"
+        [title]="'common.close' | transloco"
+        (click)="answer(false)"
+      >
+        <app-icon name="close" />
+      </button>
+    </div>
+    <p
+      class="confirm-dialog__message"
+      id="confirm-dialog-message"
+      data-testid="confirm-dialog-message"
+    >
+      {{ current.message }}
+    </p>
+    <div class="form-actions">
+      <button
+        #cancel
+        class="btn btn--secondary"
+        type="button"
+        data-testid="confirm-dialog-cancel"
+        (click)="answer(false)"
+      >
+        {{ current.cancel ?? ('common.cancel' | transloco) }}
+      </button>
+      <button
+        class="btn"
+        type="button"
+        data-testid="confirm-dialog-confirm"
+        [class.btn--danger-solid]="current.tone !== 'primary'"
+        [class.btn--primary]="current.tone === 'primary'"
+        (click)="answer(true)"
+      >
+        {{ current.confirm }}
+      </button>
+    </div>
+  }
+</dialog>

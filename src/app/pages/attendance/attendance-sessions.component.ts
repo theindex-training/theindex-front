@@ -31,6 +31,7 @@ import { apiErrorMessage, UiMessage } from '../../i18n/ui-message';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
 import { LanguageService } from '../../i18n/language.service';
 import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 @Component({
   selector: 'app-attendance-sessions',
@@ -53,6 +54,7 @@ import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
   styleUrl: './attendance-sessions.component.scss',
 })
 export class AttendanceSessionsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly i18n = inject(LanguageService);
   readonly format = inject(LocaleFormatService);
   sessions: AttendanceSession[] = [];
@@ -280,10 +282,10 @@ export class AttendanceSessionsComponent implements OnInit {
     );
   }
 
-  deleteAttendance(
+  async deleteAttendance(
     session: AttendanceSession,
     item: AttendanceSessionAttendanceItem,
-  ): void {
+  ): Promise<void> {
     if (
       !this.canDeleteSessionAttendance(session) ||
       this.deletingAttendanceId
@@ -291,15 +293,17 @@ export class AttendanceSessionsComponent implements OnInit {
       return;
     }
 
-    const confirmed = window.confirm(
-      this.i18n.t('attendance.sessions.confirmDelete', {
+    const confirmed = await this.confirmService.ask({
+      title: this.i18n.t('attendance.sessions.confirmDeleteTitle'),
+      message: this.i18n.t('attendance.sessions.confirmDelete', {
         name: this.traineeName(item.traineeId),
         date: this.format.date(item.trainedAt),
         time: this.format.clock(item.trainedAt),
       }),
-    );
+      confirm: this.i18n.t('common.delete'),
+    });
 
-    if (!confirmed) {
+    if (!confirmed || this.deletingAttendanceId) {
       return;
     }
 

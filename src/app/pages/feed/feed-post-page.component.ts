@@ -27,6 +27,7 @@ import {
 } from '../../services/feed.service';
 import { FeedListComponent } from './feed-list.component';
 import { COMMENT_MAX_LENGTH, commentValid } from './feed-view';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * A post's page (`/feed/posts/:postId`, every role; where comment and reaction notifications
@@ -52,6 +53,7 @@ import { COMMENT_MAX_LENGTH, commentValid } from './feed-view';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class FeedPostPageComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly feed = inject(FeedService);
   private readonly language = inject(LanguageService);
   private readonly format = inject(LocaleFormatService);
@@ -174,16 +176,33 @@ export class FeedPostPageComponent implements OnInit {
   }
 
   /** The author deletes their comment; an admin removes anyone's. Both reload the thread. */
-  delete(comment: FeedComment): void {
-    const key = comment.can.delete
-      ? 'feed.comments.deleteConfirm'
-      : 'feed.comments.removeConfirm';
-    if (!window.confirm(this.language.t(key))) return;
+  async delete(comment: FeedComment): Promise<void> {
+    const own = comment.can.delete;
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t(
+        own
+          ? 'feed.comments.deleteConfirmTitle'
+          : 'feed.comments.removeConfirmTitle',
+      ),
+      message: this.language.t(
+        own ? 'feed.comments.deleteConfirm' : 'feed.comments.removeConfirm',
+      ),
+      confirm: this.language.t(
+        own ? 'feed.comments.delete' : 'feed.comments.remove',
+      ),
+    });
+    if (!confirmed) return;
     this.act(this.feed.deleteComment(comment.id), () => this.reloadThread());
   }
 
-  report(comment: FeedComment): void {
-    if (!window.confirm(this.language.t('feed.reports.confirmComment'))) {
+  async report(comment: FeedComment): Promise<void> {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('feed.reports.confirmCommentTitle'),
+      message: this.language.t('feed.reports.confirmComment'),
+      confirm: this.language.t('feed.reports.report'),
+      tone: 'primary',
+    });
+    if (!confirmed) {
       return;
     }
     this.act(this.feed.reportComment(comment.id), () => {

@@ -54,6 +54,7 @@ import { PushInviteComponent } from '../../push/push-invite.component';
 import { BadgesCardComponent } from '../badges/badges-card.component';
 import { HolidayService } from '../../holidays/holiday.service';
 import { YearInReviewComponent } from '../../holidays/year-in-review.component';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 type SubscriptionFilter = 'ACTIVE' | 'EXHAUSTED' | 'ALL';
 
@@ -100,6 +101,7 @@ interface UpcomingDay {
   ],
 })
 export class TraineeDashboardComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly bookings = inject(BookingsService);
   private readonly language = inject(LanguageService);
   private readonly format = inject(LocaleFormatService);
@@ -295,11 +297,17 @@ export class TraineeDashboardComponent implements OnInit {
     });
   }
 
-  cancel(training: GymTraining): void {
+  async cancel(training: GymTraining): Promise<void> {
     const question = this.language.t('traineeSchedule.confirmCancel', {
       training: this.describe(training),
     });
-    if (!window.confirm(question)) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('traineeSchedule.confirmCancelTitle'),
+      message: question,
+      confirm: this.language.t('traineeSchedule.cancel'),
+      cancel: this.language.t('traineeSchedule.keepBooking'),
+    });
+    if (!confirmed) {
       return;
     }
     this.busyId = training.id;

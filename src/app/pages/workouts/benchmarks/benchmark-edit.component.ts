@@ -42,6 +42,7 @@ import {
   fillBenchmarkForm,
   updateBenchmarkPayload,
 } from './benchmark-form';
+import { ConfirmService } from '../../../components/confirm-dialog/confirm.service';
 
 /** An exercise on the list: the catalogue's, or the saved benchmark's own (maybe inactive). */
 type Listed = Pick<Exercise, 'id' | 'name' | 'isActive'>;
@@ -68,6 +69,7 @@ type Listed = Pick<Exercise, 'id' | 'name' | 'isActive'>;
   styleUrl: './benchmark-edit.component.scss',
 })
 export class BenchmarkEditComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly form: BenchmarkForm;
@@ -253,7 +255,7 @@ export class BenchmarkEditComponent implements OnInit {
   }
 
   /** Asks first. One with results can't be deleted; the page says so without asking the API. */
-  deleteBenchmark(): void {
+  async deleteBenchmark(): Promise<void> {
     if (!this.benchmark || this.busy) {
       return;
     }
@@ -266,7 +268,12 @@ export class BenchmarkEditComponent implements OnInit {
     const question = this.language.t('workouts.benchmarks.edit.deleteConfirm', {
       name: this.benchmark.name,
     });
-    if (!window.confirm(question)) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('workouts.benchmarks.edit.deleteConfirmTitle'),
+      message: question,
+      confirm: this.language.t('common.delete'),
+    });
+    if (!confirmed || !this.benchmark || this.busy) {
       return;
     }
 

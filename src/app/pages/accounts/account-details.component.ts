@@ -59,6 +59,7 @@ import {
   profileDifferences,
   suggestProfiles,
 } from './accounts';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 type ProfileMode = 'new' | 'existing';
 
@@ -86,6 +87,7 @@ type ProfileMode = 'new' | 'existing';
   templateUrl: './account-details.component.html',
 })
 export class AccountDetailsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   readonly typeOptions: SegmentedOption<ProfileType>[] = [
     { value: 'trainee', label: 'accountsAdmin.connect.trainee' },
     { value: 'trainer', label: 'accountsAdmin.connect.trainer' },
@@ -316,16 +318,18 @@ export class AccountDetailsComponent implements OnInit {
     });
   }
 
-  deletePermanently(): void {
+  async deletePermanently(): Promise<void> {
     if (!this.account) {
       return;
     }
-    const confirmed = window.confirm(
-      this.i18n.t('accountsAdmin.delete.confirm', {
+    const confirmed = await this.confirmService.ask({
+      title: this.i18n.t('accountsAdmin.delete.title'),
+      message: this.i18n.t('accountsAdmin.delete.confirm', {
         email: this.account.email ?? '',
       }),
-    );
-    if (!confirmed) {
+      confirm: this.i18n.t('accountsAdmin.delete.submit'),
+    });
+    if (!confirmed || !this.account) {
       return;
     }
     this.errorMessage = null;

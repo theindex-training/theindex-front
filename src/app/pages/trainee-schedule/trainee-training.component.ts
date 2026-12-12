@@ -29,6 +29,7 @@ import { noWorkoutMessage } from './no-workout-message';
 import { trainingCalendarUrl } from './training-calendar';
 import { TrainingWorkoutComponent } from './training-workout.component';
 import { HolidayService } from '../../holidays/holiday.service';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * A trainee's training (`/schedule/:id`): when and where (the gym's address too), the trainer, how
@@ -59,6 +60,7 @@ import { HolidayService } from '../../holidays/holiday.service';
   styleUrl: './trainee-training.component.scss',
 })
 export class TraineeTrainingComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   training: TrainingDetails | null = null;
   loading = true;
   errorMessage: UiMessage | null = null;
@@ -204,7 +206,7 @@ export class TraineeTrainingComponent implements OnInit {
     });
   }
 
-  cancel(): void {
+  async cancel(): Promise<void> {
     const training = this.training;
     if (!training) {
       return;
@@ -212,7 +214,13 @@ export class TraineeTrainingComponent implements OnInit {
     const question = this.language.t('traineeSchedule.confirmCancel', {
       training: this.describe(training),
     });
-    if (!window.confirm(question)) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('traineeSchedule.confirmCancelTitle'),
+      message: question,
+      confirm: this.language.t('traineeSchedule.cancel'),
+      cancel: this.language.t('traineeSchedule.keepBooking'),
+    });
+    if (!confirmed) {
       return;
     }
     this.busy = true;

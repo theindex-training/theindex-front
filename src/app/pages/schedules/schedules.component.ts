@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  inject,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -54,6 +55,7 @@ import {
 import { initialGymId, rememberGym } from './schedule-gym';
 import { changedSlotFields } from './schedule-slot-form';
 import { timeRange } from './schedule-slot-form.component';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -84,6 +86,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
   styleUrl: './schedules.component.scss',
 })
 export class SchedulesComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   gyms: GymLocation[] = [];
   trainingTimes: TrainingTime[] = [];
   trainers: TrainerProfile[] = [];
@@ -406,19 +409,22 @@ export class SchedulesComponent implements OnInit {
   }
 
   /** Shows the draft to trainees, after asking; the page then shows the published week. */
-  publishWeek(): void {
+  async publishWeek(): Promise<void> {
     const schedule = this.schedule;
     if (!schedule?.week || this.editing || this.busy) {
       return;
     }
-    const confirmed = window.confirm(
-      this.language.t('schedules.week.confirmPublish', {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('schedules.week.confirmPublishTitle'),
+      message: this.language.t('schedules.week.confirmPublish', {
         gym: schedule.gym.name,
         week: this.weekLabel(),
         count: schedule.slots.length,
       }),
-    );
-    if (!confirmed) {
+      confirm: this.language.t('schedules.week.publish'),
+      tone: 'primary',
+    });
+    if (!confirmed || !schedule.week || this.schedule !== schedule) {
       return;
     }
     const { gym, weekStart } = schedule;
@@ -441,18 +447,20 @@ export class SchedulesComponent implements OnInit {
   }
 
   /** Throws the draft away, after asking; the week can then be created again. */
-  discardDraft(): void {
+  async discardDraft(): Promise<void> {
     const schedule = this.schedule;
     if (!schedule?.week || this.busy) {
       return;
     }
-    const confirmed = window.confirm(
-      this.language.t('schedules.week.confirmDiscard', {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('schedules.week.confirmDiscardTitle'),
+      message: this.language.t('schedules.week.confirmDiscard', {
         gym: schedule.gym.name,
         week: this.weekLabel(),
       }),
-    );
-    if (!confirmed) {
+      confirm: this.language.t('schedules.week.discard'),
+    });
+    if (!confirmed || !schedule.week || this.schedule !== schedule) {
       return;
     }
     const { gym, weekStart } = schedule;
@@ -526,7 +534,7 @@ export class SchedulesComponent implements OnInit {
     });
   }
 
-  removeSlot(view: ScheduleSlotView): void {
+  async removeSlot(view: ScheduleSlotView): Promise<void> {
     const slot = this.findSlot(view.id);
     if (!slot) {
       return;
@@ -539,7 +547,12 @@ export class SchedulesComponent implements OnInit {
       });
       return;
     }
-    if (!window.confirm(this.confirmText(slot))) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('schedules.week.confirmRemoveTitle'),
+      message: this.confirmText(slot),
+      confirm: this.language.t('common.remove'),
+    });
+    if (!confirmed) {
       return;
     }
     this.removingId = slot.id;

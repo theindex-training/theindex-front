@@ -1,0 +1,45 @@
+.confirm-dialog {
+  width: calc(100% - 2 * var(--space-4));
+  max-width: 32rem;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow-md);
+}
+
+.confirm-dialog::backdrop {
+  background: var(--scrim);
+}
+
+.confirm-dialog__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-3);
+}
+
+.confirm-dialog__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  // Vertically centred on the 44px close button's first line.
+  padding-top: var(--space-2);
+  font-size: var(--text-xl);
+  letter-spacing: var(--heading-tracking);
+  overflow-wrap: anywhere;
+}
+
+// In the corner: pulled into the dialog's padding a little, still 44px to tap.
+.confirm-dialog__close {
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-2)) 0 0;
+  border-color: transparent;
+  background: transparent;
+}
+
+.confirm-dialog__message {
+  margin: 0 0 var(--space-6);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

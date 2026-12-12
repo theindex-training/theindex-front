@@ -4,6 +4,7 @@ import {
   Component,
   OnDestroy,
   OnInit,
+  inject,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -33,6 +34,7 @@ import {
   WorkoutForm,
   workoutPayload,
 } from './workout-form';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -60,6 +62,7 @@ const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
   styleUrl: './workout-edit.component.scss',
 })
 export class WorkoutEditComponent implements OnInit, OnDestroy {
+  private readonly confirmService = inject(ConfirmService);
   readonly form: WorkoutForm;
   readonly maxExercises = WORKOUT_EXERCISES_MAX;
 
@@ -433,11 +436,16 @@ export class WorkoutEditComponent implements OnInit, OnDestroy {
     });
   }
 
-  deleteWorkout(): void {
+  async deleteWorkout(): Promise<void> {
     if (!this.workout || this.busy) {
       return;
     }
-    if (!window.confirm(this.language.t('workouts.form.deleteConfirm'))) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('workouts.form.deleteConfirmTitle'),
+      message: this.language.t('workouts.form.deleteConfirm'),
+      confirm: this.language.t('common.delete'),
+    });
+    if (!confirmed || !this.workout || this.busy) {
       return;
     }
 
