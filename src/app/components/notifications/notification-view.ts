@@ -72,6 +72,15 @@ export function notificationLink(notification: AppNotification): string {
   }
 }
 
+/** The query parameters of where it leads (a friend request opens the Requests tab). */
+export function notificationQuery(
+  notification: AppNotification,
+): Record<string, string> | undefined {
+  return notification.type === 'FRIEND_REQUEST'
+    ? { tab: 'requests' }
+    : undefined;
+}
+
 function attendanceView(
   p: Record<string, unknown>,
   texts: NotificationTexts,
@@ -440,7 +449,7 @@ export function notificationView(
         }),
         lines: [t('notifications.types.friendRequest.text')],
         link,
-        query: { tab: 'requests' },
+        query: notificationQuery(notification),
       };
     case 'FRIEND_ACCEPTED':
       return {

@@ -11,6 +11,16 @@
     <h2 class="panel-dialog__title" id="notifications-panel-title">
       {{ 'notifications.title' | transloco }}
     </h2>
+    <a
+      class="icon-btn panel-dialog__settings"
+      routerLink="/notifications/settings"
+      data-testid="notifications-panel-settings"
+      [attr.aria-label]="'notifications.settingsLink' | transloco"
+      [title]="'notifications.settingsLink' | transloco"
+      (click)="close()"
+    >
+      <app-icon name="settings" />
+    </a>
     <button
       class="icon-btn"
       type="button"

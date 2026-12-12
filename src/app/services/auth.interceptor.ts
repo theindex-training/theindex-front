@@ -31,7 +31,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         token &&
         authService.getToken() === token
       ) {
-        authService.logout();
+        authService.logout({ expired: true });
         void router.navigateByUrl(
           loginUrlTree(
             router,

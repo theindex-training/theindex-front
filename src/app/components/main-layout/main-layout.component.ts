@@ -19,6 +19,7 @@ import { NavSheetComponent } from '../nav-sheet/nav-sheet.component';
 import { AccountMenuComponent } from '../account-menu/account-menu.component';
 import { NotificationBellComponent } from '../notifications/notification-bell.component';
 import { NotificationsPanelComponent } from '../notifications/notifications-panel.component';
+import { PushService } from '../../services/push.service';
 import { NotificationsService } from '../../services/notifications.service';
 import { InstallService } from '../../install/install.service';
 import { buildNavigation, isUrlInItems } from '../navigation/navigation';
@@ -90,6 +91,8 @@ export class MainLayoutComponent {
 
     // Opened from the home screen: tell the API once a day (adoption figures).
     inject(InstallService).reportUsage();
+    // Push on this device: its entry kept in step, or ended when someone else signed in here.
+    void inject(PushService).sync();
 
     // The sheet is mobile-only; close it if the window grows into the desktop layout.
     const desktop = window.matchMedia?.(DESKTOP_QUERY);

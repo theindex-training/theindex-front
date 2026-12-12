@@ -1,0 +1,33 @@
+.push-settings__state {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  margin: 0;
+  --icon-size: 1.25rem;
+}
+
+.push-settings__state-icon {
+  flex: none;
+  color: var(--accent-text);
+}
+
+.push-settings__hint {
+  margin: 0;
+}
+
+.push-settings__groups {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.push-settings__group {
+  align-items: flex-start;
+}
+
+.push-settings__group-text {
+  display: grid;
+  gap: var(--space-1);
+}

@@ -1,0 +1,333 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'notifications.settings.title' | transloco"
+    [subtitle]="'notifications.settings.subtitle' | transloco"
+    [back]="{
+      label: 'notifications.settings.back' | transloco,
+      link: '/notifications',
+    }"
+  />
+
+  @if (loading) {
+    <app-skeleton-list [label]="'notifications.settings.loading' | transloco" />
+  } @else if (errorMessage || !settings()) {
+    <app-empty-state
+      tone="danger"
+      [title]="'notifications.settings.loadError' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else {
+    <section
+      class="panel"
+      aria-labelledby="push-device-title"
+      data-testid="push-device"
+    >
+      <h2 class="panel__title" id="push-device-title">
+        {{ 'notifications.settings.device.title' | transloco }}
+      </h2>
+      <p
+        class="push-settings__state"
+        data-testid="push-device-state"
+        [attr.data-state]="deviceState()"
+      >
+        <app-icon
+          [name]="deviceState() === 'ON' ? 'bell' : 'info'"
+          class="push-settings__state-icon"
+        />
+        <span>{{
+          'notifications.settings.device.states.' + deviceState() | transloco
+        }}</span>
+      </p>
+
+      @if (deviceError) {
+        <p class="notice notice--danger" role="alert">
+          {{ deviceError | uiMessage }}
+        </p>
+      }
+      @if (testResult === 'sent') {
+        <p class="notice notice--success" role="status">
+          {{ 'notifications.settings.device.testSent' | transloco }}
+        </p>
+      } @else if (testResult === 'none') {
+        <p class="notice notice--warning" role="alert">
+          {{ 'notifications.settings.device.testNone' | transloco }}
+        </p>
+      }
+
+      @switch (deviceState()) {
+        @case ('ON') {
+          <div class="form-actions">
+            <button
+              class="btn btn--ghost"
+              type="button"
+              data-testid="push-turn-off"
+              [disabled]="!!deviceBusy"
+              (click)="turnOff()"
+            >
+              {{
+                (deviceBusy === 'off'
+                  ? 'notifications.settings.device.turningOff'
+                  : 'notifications.settings.device.turnOff'
+                ) | transloco
+              }}
+            </button>
+            <button
+              class="btn btn--secondary"
+              type="button"
+              data-testid="push-test"
+              [disabled]="!!deviceBusy"
+              [attr.aria-busy]="deviceBusy === 'test'"
+              (click)="sendTest()"
+            >
+              {{ 'notifications.settings.device.test' | transloco }}
+            </button>
+          </div>
+        }
+        @case ('OFF') {
+          <div class="form-actions">
+            <button
+              class="btn btn--primary"
+              type="button"
+              data-testid="push-turn-on"
+              [disabled]="!!deviceBusy"
+              (click)="turnOn()"
+            >
+              {{
+                (deviceBusy === 'on'
+                  ? 'notifications.settings.device.turningOn'
+                  : 'notifications.settings.device.turnOn'
+                ) | transloco
+              }}
+            </button>
+          </div>
+        }
+        @case ('IOS_HOME_SCREEN') {
+          @if (install.canInstall()) {
+            <div class="form-actions">
+              <button
+                class="btn btn--primary"
+                type="button"
+                data-testid="push-install"
+                (click)="install.start()"
+              >
+                {{ 'notifications.settings.device.showHow' | transloco }}
+              </button>
+            </div>
+          }
+        }
+      }
+    </section>
+
+    <section
+      class="panel"
+      aria-labelledby="push-groups-title"
+      data-testid="push-groups"
+    >
+      <h2 class="panel__title" id="push-groups-title">
+        {{ 'notifications.settings.groups.title' | transloco }}
+      </h2>
+      <p class="text-muted push-settings__hint">
+        {{ 'notifications.settings.groups.hint' | transloco }}
+      </p>
+      <ul class="push-settings__groups">
+        @for (item of settings()!.groups; track item.group) {
+          <li>
+            <label class="form-field form-field--check push-settings__group">
+              <input
+                type="checkbox"
+                role="switch"
+                [attr.data-testid]="'push-group-' + item.group"
+                [attr.aria-describedby]="'push-group-' + item.group + '-help'"
+                [checked]="item.enabled"
+                [disabled]="savingGroup !== null"
+                (change)="toggleGroup(item.group, $any($event.target).checked)"
+              />
+              <span class="push-settings__group-text">
+                <span>{{
+                  'notifications.settings.groups.' + item.group + '.label'
+                    | transloco
+                }}</span>
+                <span
+                  class="form-field__hint"
+                  [id]="'push-group-' + item.group + '-help'"
+                  >{{
+                    'notifications.settings.groups.' +
+                      item.group +
+                      '.description' | transloco
+                  }}</span
+                >
+              </span>
+            </label>
+          </li>
+        }
+      </ul>
+      @if (groupsError) {
+        <p class="notice notice--danger" role="alert">
+          {{ groupsError | uiMessage }}
+        </p>
+      }
+      <p class="visually-hidden" aria-live="polite">
+        {{ groupsSaved ? ('notifications.settings.saved' | transloco) : '' }}
+      </p>
+    </section>
+
+    <form
+      class="panel"
+      aria-labelledby="push-quiet-title"
+      data-testid="push-quiet"
+      [formGroup]="quietForm"
+      (ngSubmit)="saveQuietHours()"
+    >
+      <h2 class="panel__title" id="push-quiet-title">
+        {{ 'notifications.settings.quiet.title' | transloco }}
+      </h2>
+      <p class="text-muted push-settings__hint">
+        {{ 'notifications.settings.quiet.hint' | transloco }}
+      </p>
+      <div class="form-grid">
+        <label class="form-field form-field--check">
+          <input type="checkbox" formControlName="enabled" />
+          <span>{{ 'notifications.settings.quiet.enabled' | transloco }}</span>
+        </label>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-field__label" for="push-quiet-start">{{
+              'notifications.settings.quiet.start' | transloco
+            }}</label>
+            <input
+              id="push-quiet-start"
+              type="time"
+              formControlName="start"
+              aria-describedby="push-quiet-start-help"
+              [attr.aria-invalid]="clockInvalid('start') || sameTimes()"
+            />
+            @if (clockInvalid('start')) {
+              <span class="form-field__error" id="push-quiet-start-help">{{
+                'notifications.settings.quiet.clockError' | transloco
+              }}</span>
+            } @else {
+              <span class="form-field__hint" id="push-quiet-start-help">{{
+                'notifications.settings.quiet.startHint' | transloco
+              }}</span>
+            }
+          </div>
+          <div class="form-field">
+            <label class="form-field__label" for="push-quiet-end">{{
+              'notifications.settings.quiet.end' | transloco
+            }}</label>
+            <input
+              id="push-quiet-end"
+              type="time"
+              formControlName="end"
+              aria-describedby="push-quiet-end-help"
+              [attr.aria-invalid]="clockInvalid('end') || sameTimes()"
+            />
+            @if (clockInvalid('end')) {
+              <span class="form-field__error" id="push-quiet-end-help">{{
+                'notifications.settings.quiet.clockError' | transloco
+              }}</span>
+            } @else if (sameTimes()) {
+              <span class="form-field__error" id="push-quiet-end-help">{{
+                'notifications.settings.quiet.sameTimes' | transloco
+              }}</span>
+            } @else {
+              <span class="form-field__hint" id="push-quiet-end-help">{{
+                'notifications.settings.quiet.endHint' | transloco
+              }}</span>
+            }
+          </div>
+        </div>
+      </div>
+      @if (quietError) {
+        <p class="notice notice--danger" role="alert">
+          {{ quietError | uiMessage }}
+        </p>
+      }
+      @if (quietSaved) {
+        <p class="notice notice--success" role="status">
+          {{ 'notifications.settings.saved' | transloco }}
+        </p>
+      }
+      <div class="form-actions">
+        <button
+          class="btn btn--primary"
+          type="submit"
+          data-testid="push-quiet-save"
+          [disabled]="savingQuiet"
+        >
+          {{
+            (savingQuiet
+              ? 'common.saving'
+              : 'notifications.settings.quiet.save'
+            ) | transloco
+          }}
+        </button>
+      </div>
+    </form>
+
+    <section
+      class="page-stack"
+      aria-labelledby="push-devices-title"
+      data-testid="push-devices"
+    >
+      <div class="section-header">
+        <div>
+          <h2 class="panel__title" id="push-devices-title">
+            {{ 'notifications.settings.devices.title' | transloco }}
+          </h2>
+          <p class="text-muted section-header__sub">
+            {{ 'notifications.settings.devices.hint' | transloco }}
+          </p>
+        </div>
+      </div>
+      @if (devicesError) {
+        <p class="notice notice--danger" role="alert">
+          {{ devicesError | uiMessage }}
+        </p>
+      }
+      @if (!settings()!.devices.length) {
+        <p class="notice" data-testid="push-devices-empty">
+          {{ 'notifications.settings.devices.empty' | transloco }}
+        </p>
+      } @else {
+        <ul
+          class="list-card"
+          [attr.aria-label]="'notifications.settings.devices.title' | transloco"
+        >
+          @for (device of settings()!.devices; track device.id) {
+            <li class="record" [attr.data-testid]="'push-device-' + device.id">
+              <div class="record__main">
+                <span class="record__title">{{ deviceName(device) }}</span>
+                <span class="record__meta">{{ deviceMeta(device) }}</span>
+              </div>
+              <div class="record__aside">
+                @if (device.id === thisDeviceId()) {
+                  <app-chip tone="accent">{{
+                    'notifications.settings.devices.thisDevice' | transloco
+                  }}</app-chip>
+                }
+                <button
+                  class="icon-btn icon-btn--danger"
+                  type="button"
+                  [attr.data-testid]="'push-device-remove-' + device.id"
+                  [attr.aria-label]="
+                    'notifications.settings.devices.removeLabel'
+                      | transloco: { name: deviceName(device) }
+                  "
+                  [disabled]="removingDevice !== null"
+                  (click)="removeDevice(device)"
+                >
+                  <app-icon name="trash" />
+                </button>
+              </div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  }
+</section>

@@ -1,0 +1,78 @@
+@if (shown()) {
+  <section
+    class="install-invite"
+    aria-labelledby="push-invite-title"
+    data-testid="push-invite"
+  >
+    <span class="install-invite__icon" aria-hidden="true">
+      <app-icon name="bell" />
+    </span>
+    <div class="install-invite__body">
+      <h2 class="install-invite__title" id="push-invite-title">
+        {{ 'notifications.invite.title' | transloco }}
+      </h2>
+      @if (done()) {
+        <p
+          class="install-invite__text"
+          role="status"
+          data-testid="push-invite-done"
+        >
+          {{ 'notifications.invite.done' | transloco }}
+        </p>
+      } @else {
+        <p class="install-invite__text">
+          {{ 'notifications.invite.text' | transloco }}
+        </p>
+      }
+      @if (error(); as message) {
+        <p class="notice notice--danger" role="alert">
+          {{ message | uiMessage }}
+        </p>
+      }
+    </div>
+    <div class="install-invite__actions">
+      @if (done()) {
+        <a
+          class="btn btn--ghost"
+          routerLink="/notifications/settings"
+          data-testid="push-invite-settings"
+        >
+          {{ 'notifications.invite.choose' | transloco }}
+        </a>
+        <button
+          class="btn btn--primary"
+          type="button"
+          data-testid="push-invite-close"
+          (click)="close()"
+        >
+          {{ 'notifications.invite.close' | transloco }}
+        </button>
+      } @else {
+        <button
+          class="btn btn--ghost"
+          type="button"
+          data-testid="push-invite-dismiss"
+          [disabled]="busy()"
+          (click)="notNow()"
+        >
+          {{ 'notifications.invite.notNow' | transloco }}
+        </button>
+        <button
+          class="btn btn--primary"
+          type="button"
+          data-testid="push-invite-turn-on"
+          [disabled]="busy()"
+          [attr.aria-busy]="busy() || null"
+          (click)="turnOn()"
+        >
+          {{
+            (busy()
+              ? 'notifications.settings.device.turningOn'
+              : 'notifications.invite.turnOn'
+            ) | transloco
+          }}
+        </button>
+      }
+    </div>
+  </section>
+}

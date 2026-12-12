@@ -55,12 +55,14 @@ import { BanitsaComponent } from '../../holidays/banitsa.component';
  * report to finalize); then shortcuts to the pages used around a training.
  */
 import { InstallInviteComponent } from '../../install/install-invite.component';
+import { PushInviteComponent } from '../../push/push-invite.component';
 
 @Component({
   selector: 'app-staff-dashboard',
   standalone: true,
   imports: [
     InstallInviteComponent,
+    PushInviteComponent,
     RouterLink,
     TranslocoPipe,
     UiMessagePipe,
