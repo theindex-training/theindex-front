@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import {
   actions,
@@ -310,17 +311,20 @@ describe('FeedComponent', () => {
       can: actions({ hide: false, show: false, remove: true }),
     });
     await open({ posts: [post, trainingPost()], nextCursor: null });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await openMenu();
+    button('Remove for everyone')!.click();
+    expect(await answerConfirm(false)).toEqual({
+      title: 'Remove post',
+      message: "Remove this post for everyone? This can't be undone.",
+      confirm: 'Remove',
+      cancel: 'Cancel',
+    });
+    await page.settle();
+    http.expectNone('/api/feed/posts/post-joined');
 
     await openMenu();
     button('Remove for everyone')!.click();
-    expect(confirm).toHaveBeenCalledWith(
-      "Remove this post for everyone? This can't be undone.",
-    );
-
-    confirm.mockReturnValue(true);
-    await openMenu();
-    button('Remove for everyone')!.click();
+    await answerConfirm(true);
     const notFound = apiError('Post not found', 404);
     http
       .expectOne('/api/feed/posts/post-joined')
@@ -331,6 +335,7 @@ describe('FeedComponent', () => {
 
     await openMenu();
     button('Remove for everyone')!.click();
+    await answerConfirm(true);
     const remove = http.expectOne('/api/feed/posts/post-joined');
     expect(remove.request.method).toBe('DELETE');
     remove.flush({ removed: true });

@@ -226,6 +226,7 @@ export class TraineeTrainingComponent implements OnInit {
     this.busy = true;
     this.actionError = null;
     this.actionDone = null;
+    this.changeDetector.detectChanges();
     this.bookings.cancel(training.id).subscribe({
       next: (updated) => {
         this.applyBooking(updated);

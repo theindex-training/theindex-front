@@ -452,6 +452,7 @@ export class WorkoutEditComponent implements OnInit, OnDestroy {
     const week = this.workout.date;
     this.deleting = true;
     this.errorMessage = null;
+    this.changeDetector.detectChanges();
     this.workoutsService.delete(this.workout.id).subscribe({
       next: () => {
         this.deleting = false;

@@ -6,6 +6,7 @@ import {
   feedTrainingPost,
   mockTraineeHome,
 } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -190,11 +191,11 @@ test.describe('J31 feed', () => {
         page.getByRole('group', { name: t('feed.tabs.label') }),
       ).toHaveCount(0);
 
-      page.once('dialog', (dialog) => void dialog.accept());
       await welcome.getByRole('button', { name: t('feed.post.menu') }).click();
       await welcome
         .getByRole('button', { name: t('feed.actions.remove') })
         .click();
+      await answerConfirmation(page);
       await expect
         .poll(() => api.calls('DELETE', '/api/feed/posts/post-joined').length)
         .toBe(1);

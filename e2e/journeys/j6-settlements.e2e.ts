@@ -1,6 +1,7 @@
 import { Page } from '@playwright/test';
 import { apiError } from '../support/api-mock';
 import { gym, mockStaffHome, trainee, trainer } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -174,12 +175,8 @@ test.describe('J6 settlements', { tag: '@desktop' }, () => {
       page.getByText(t('settlements.details.noWaiting')),
     ).toBeVisible();
 
-    let question = '';
-    page.once('dialog', (dialog) => {
-      question = dialog.message();
-      void dialog.accept();
-    });
     await finalizeButton(page).click();
+    const { message: question } = await answerConfirmation(page);
 
     await expect(page.getByTestId('settlement-status')).toHaveText(
       t('enums.settlementStatus.FINAL'),
@@ -290,14 +287,14 @@ test.describe('J6 settlements', { tag: '@desktop' }, () => {
     );
 
     await page.goto('/settlements/s-new');
-    page.once('dialog', (dialog) => void dialog.dismiss());
     await finalizeButton(page).click();
+    await answerConfirmation(page, false);
     expect(api.calls('POST', '/api/settlements/s-new/finalize')).toHaveLength(
       0,
     );
 
-    page.once('dialog', (dialog) => void dialog.accept());
     await finalizeButton(page).click();
+    await answerConfirmation(page);
 
     await expect(page.getByRole('alert')).toHaveText(
       'Finalize the report for 2026-11-01 to 2026-11-15 first',

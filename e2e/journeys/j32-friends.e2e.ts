@@ -1,4 +1,5 @@
 import { feedMember, feedSettings, mockTraineeHome } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -131,7 +132,6 @@ test.describe('J32 friends', () => {
         .click();
       await expect(page).toHaveURL(/\/members\/account-elena$/);
       await expect(page.getByTestId('member-shares-friends')).toBeVisible();
-      page.once('dialog', (dialog) => void dialog.accept());
       // Block is in the member's "⋯" menu.
       await page
         .getByRole('button', {
@@ -141,6 +141,7 @@ test.describe('J32 friends', () => {
       await page
         .getByRole('button', { name: t('feed.member.block'), exact: true })
         .click();
+      await answerConfirmation(page);
       await expect(page).toHaveURL(/\/feed$/);
       expect(
         api.calls('PUT', '/api/friends/blocks/account-elena'),

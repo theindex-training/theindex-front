@@ -179,6 +179,7 @@ export class BenchmarkDetailComponent implements OnInit {
     }
     this.deletingId = id;
     this.actionError = null;
+    this.changeDetector.detectChanges();
     this.benchmarks.deleteResult(id).subscribe({
       next: () => {
         this.deletingId = null;

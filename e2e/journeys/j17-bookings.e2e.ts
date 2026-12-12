@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { mockTraineeHome } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -252,7 +253,6 @@ test.describe('J17 bookings', () => {
         }),
       ).toBeVisible();
 
-      page.once('dialog', (dialog) => void dialog.accept());
       await page
         .getByTestId('trainee-training-t-thu')
         .getByRole('button', {
@@ -261,6 +261,7 @@ test.describe('J17 bookings', () => {
           }),
         })
         .click();
+      await answerConfirmation(page);
       await expect
         .poll(() => api.calls('DELETE', '/api/bookings/t-thu').length)
         .toBe(1);

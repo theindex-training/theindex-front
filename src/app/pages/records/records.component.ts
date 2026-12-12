@@ -244,6 +244,7 @@ export class RecordsComponent implements OnInit {
     }
     this.deletingId = result.id;
     this.actionError = null;
+    this.changeDetector.detectChanges();
     this.benchmarks.deleteResult(result.id).subscribe({
       next: () => {
         this.deletingId = null;

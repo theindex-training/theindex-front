@@ -8,6 +8,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
+import { answerConfirm } from '../../../testing/confirm';
 import { signInAs } from '../../../testing/jwt';
 import { SCHEDULE_GYM_KEY } from '../schedules/schedule-gym';
 import { TraineeScheduleComponent } from './trainee-schedule.component';
@@ -302,17 +303,19 @@ describe('TraineeScheduleComponent', () => {
 
   it('cancels a booking once confirmed', async () => {
     await open();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
-
     buttonIn('t-sat')!.click();
     await page.settle();
-    expect(confirm).toHaveBeenCalledWith(
-      'Cancel your booking for Saturday, 14 November 07:10 – 23:00?',
-    );
+    expect(await answerConfirm(false)).toEqual({
+      title: texts.confirmCancelTitle,
+      message: 'Cancel your booking for Saturday, 14 November 07:10 – 23:00?',
+      confirm: texts.cancel,
+      cancel: texts.keepBooking,
+    });
+    await page.settle();
     http.expectNone('/api/bookings/t-sat');
 
-    confirm.mockReturnValueOnce(true);
     buttonIn('t-sat')!.click();
+    await answerConfirm(true);
     await page.settle();
     const request = http.expectOne('/api/bookings/t-sat');
     expect(request.request.method).toBe('DELETE');
@@ -332,9 +335,8 @@ describe('TraineeScheduleComponent', () => {
 
   it("shows the API's reason when cancelling fails, and the week as it is now", async () => {
     await open();
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
-
     buttonIn('t-sat')!.click();
+    await answerConfirm(true);
     await page.settle();
     const failed = apiError(
       'A booking can be cancelled only until 1 hour before the training',

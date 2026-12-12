@@ -226,6 +226,7 @@ export class ProfilePhotoComponent {
     }
     this.clearMessages();
     this.removing = true;
+    this.changeDetector.detectChanges();
     this.profiles.removePhoto().subscribe({
       next: () => {
         this.removing = false;

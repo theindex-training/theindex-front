@@ -8,6 +8,7 @@ import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { signInAs } from '../../../testing/jwt';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
 import {
@@ -680,24 +681,28 @@ describe('SettlementDetailsComponent', () => {
   });
 
   it('asks before finalizing, naming the period and the total paid out, and does nothing when cancelled', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await open('ADMIN');
     const format = TestBed.inject(LocaleFormatService);
 
     finalizeButton()!.click();
     await page.settle();
+    const asked = await answerConfirm(false);
+    await page.settle();
 
-    expect(confirm).toHaveBeenCalledWith(
-      `Finalize the report for ${format.date('2026-10-01')} to ${format.date('2026-10-31')}? ${format.money(9000)} is paid out of the cash register, and attendance on or before ${format.date('2026-10-31')} can no longer be added or deleted.`,
-    );
+    expect(asked).toEqual({
+      title: copy.confirmFinalizeTitle,
+      message: `Finalize the report for ${format.date('2026-10-01')} to ${format.date('2026-10-31')}? ${format.money(9000)} is paid out of the cash register, and attendance on or before ${format.date('2026-10-31')} can no longer be added or deleted.`,
+      confirm: copy.finalize,
+      cancel: en.common.cancel,
+    });
     http.expectNone('/api/settlements/s1/finalize');
   });
 
   it('lets an admin finalize a draft, then shows the report as the API stored it', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open('ADMIN');
 
     finalizeButton()!.click();
+    await answerConfirm(true);
     await page.settle();
     const req = http.expectOne('/api/settlements/s1/finalize');
     expect(req.request.method).toBe('POST');
@@ -723,10 +728,10 @@ describe('SettlementDetailsComponent', () => {
   });
 
   it("shows the API's reason when finalizing fails, and keeps the draft", async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open('ADMIN');
 
     finalizeButton()!.click();
+    await answerConfirm(true);
     await page.settle();
     const error = apiError(
       'Finalize the report for 2026-09-16 to 2026-09-30 first',
@@ -813,7 +818,8 @@ describe('SettlementDetailsComponent', () => {
     expect(page.text()).toContain(copy.draftNoticeTrainer);
     expect(finalizeButton()).toBeUndefined();
     expect(page.query('select')).toBeNull();
-    component.finalizeSettlement();
+    await component.finalizeSettlement();
+    expect(openConfirm()).toBeNull();
     http.expectNone('/api/settlements/s1/finalize');
   });
 
@@ -821,7 +827,8 @@ describe('SettlementDetailsComponent', () => {
     await open('ADMIN', { settlement: { ...SETTLEMENT, status: 'FINAL' } });
 
     expect(finalizeButton()).toBeUndefined();
-    component.finalizeSettlement();
+    await component.finalizeSettlement();
+    expect(openConfirm()).toBeNull();
     http.expectNone('/api/settlements/s1/finalize');
   });
 

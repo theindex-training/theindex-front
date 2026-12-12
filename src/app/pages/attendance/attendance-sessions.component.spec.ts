@@ -7,6 +7,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import en from '../../../../public/i18n/en.json';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { signInAs } from '../../../testing/jwt';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
 import {
@@ -345,21 +346,24 @@ describe('AttendanceSessionsComponent', () => {
     });
 
     it('asks before deleting and does nothing when cancelled', async () => {
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-
       deleteButtons('Georgi Dimitrov')[0].click();
       await page.settle();
+      const asked = await answerConfirm(false);
+      await page.settle();
 
-      expect(confirm).toHaveBeenCalledWith(
-        `Delete attendance for Georgi Dimitrov at ${format.date('2026-11-01T16:30:00Z')} · ${format.clock('2026-11-01T16:30:00Z')}?`,
-      );
+      expect(asked).toEqual({
+        title: 'Delete attendance',
+        message: `Delete attendance for Georgi Dimitrov at ${format.date('2026-11-01T16:30:00Z')} · ${format.clock('2026-11-01T16:30:00Z')}?`,
+        confirm: 'Delete',
+        cancel: 'Cancel',
+      });
+      expect(openConfirm()).toBeNull();
       http.expectNone((req) => req.method === 'DELETE');
     });
 
     it('deletes the attendance, removes the row and recounts the session', async () => {
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       deleteButtons('Georgi Dimitrov')[0].click();
+      await answerConfirm(true);
       await page.settle();
       const req = http.expectOne('/api/attendance/a2');
       expect(req.request.method).toBe('DELETE');
@@ -376,21 +380,20 @@ describe('AttendanceSessionsComponent', () => {
     });
 
     it('ignores another delete while one is in progress', async () => {
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       deleteButtons('Georgi Dimitrov')[0].click();
+      await answerConfirm(true);
       deleteButtons('Ivan Petrov')[0].click();
       await page.settle();
 
+      expect(openConfirm()).toBeNull();
       http.expectOne('/api/attendance/a2').flush(null);
       http.expectNone('/api/attendance/a1');
       await page.settle();
     });
 
     it('keeps the sessions and shows the error when a delete fails', async () => {
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       deleteButtons('Ivan Petrov')[0].click();
+      await answerConfirm(true);
       await page.settle();
       const error = apiError('Attendance is part of a final settlement', 409);
       http.expectOne('/api/attendance/a1').flush(error.body, error.options);

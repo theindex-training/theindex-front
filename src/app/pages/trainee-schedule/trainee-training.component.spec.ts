@@ -10,6 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import en from '../../../../public/i18n/en.json';
 import { LanguageService } from '../../i18n/language.service';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
+import { answerConfirm } from '../../../testing/confirm';
 import { signInAs } from '../../../testing/jwt';
 import { TraineeTrainingComponent } from './trainee-training.component';
 import { HOLIDAY_CLOCK } from '../../holidays/holiday-clock.token';
@@ -278,17 +279,19 @@ describe('TraineeTrainingComponent', () => {
       canBook: false,
       canCancel: true,
     });
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false);
-
     actionButton()!.click();
     await page.settle();
-    expect(confirm).toHaveBeenCalledWith(
-      'Cancel your booking for Friday, 13 November 18:00 – 19:00?',
-    );
+    expect(await answerConfirm(false)).toEqual({
+      title: schedule.confirmCancelTitle,
+      message: 'Cancel your booking for Friday, 13 November 18:00 – 19:00?',
+      confirm: schedule.cancel,
+      cancel: schedule.keepBooking,
+    });
+    await page.settle();
     http.expectNone('/api/bookings/t-fri');
 
-    confirm.mockReturnValueOnce(true);
     actionButton()!.click();
+    await answerConfirm(true);
     await page.settle();
     const request = http.expectOne('/api/bookings/t-fri');
     expect(request.request.method).toBe('DELETE');
@@ -536,9 +539,8 @@ describe('TraineeTrainingComponent', () => {
 
     it('cancelled there, it shows the training as not booked, and books it again in place', async () => {
       await open(BOOKED, '/schedule/t-fri/booked');
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       actionButton()!.click();
+      await answerConfirm(true);
       await page.settle();
       http.expectOne('/api/bookings/t-fri').flush(answer({ bookedCount: 3 }));
       await page.settle();

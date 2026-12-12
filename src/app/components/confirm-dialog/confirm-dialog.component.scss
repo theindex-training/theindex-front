@@ -43,3 +43,9 @@
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+
+.confirm-dialog__close:hover {
+  border-color: transparent;
+  background: var(--surface-2);
+  color: var(--text);
+}

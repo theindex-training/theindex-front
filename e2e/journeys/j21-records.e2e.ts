@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { mockTraineeHome } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -313,11 +314,6 @@ test.describe('J21 records', () => {
       );
 
       // Delete Fran, after the question.
-      let question = '';
-      page.once('dialog', (dialog) => {
-        question = dialog.message();
-        void dialog.accept();
-      });
       await list
         .getByRole('button', {
           name: t('records.mine.menu', { name: 'Fran', day: '18 Nov 2026' }),
@@ -326,6 +322,7 @@ test.describe('J21 records', () => {
       await list
         .getByRole('button', { name: t('records.mine.deleteAction') })
         .click();
+      const { message: question } = await answerConfirmation(page);
       await expect
         .poll(() => api.calls('DELETE', '/api/benchmark-results/mine-1'))
         .toHaveLength(1);

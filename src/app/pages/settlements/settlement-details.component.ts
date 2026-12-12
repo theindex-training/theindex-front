@@ -443,6 +443,7 @@ export class SettlementDetailsComponent implements OnInit {
     this.finalizing = true;
     this.errorMessage = null;
 
+    this.changeDetector.detectChanges();
     this.settlementsService.finalize(settlement.id).subscribe({
       next: (finalized) => {
         this.settlement = finalized;

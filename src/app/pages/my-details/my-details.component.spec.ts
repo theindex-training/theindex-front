@@ -6,6 +6,7 @@ import {
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import en from '../../../../public/i18n/en.json';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { MyProfile } from '../../services/my-profile.service';
 import { MyDetailsComponent } from './my-details.component';
@@ -233,15 +234,19 @@ describe('MyDetailsComponent', () => {
 
     it('removes the photo after asking, then shows the initials again', async () => {
       await open(trainee({ photo: PHOTO }));
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-
       button(texts.remove)!.click();
       await page.settle();
-      expect(confirm).toHaveBeenCalledWith(texts.removeConfirm);
+      expect(await answerConfirm(false)).toEqual({
+        title: texts.removeConfirmTitle,
+        message: texts.removeConfirm,
+        confirm: 'Remove',
+        cancel: 'Cancel',
+      });
+      await page.settle();
       http.expectNone('/api/my-profile/photo');
 
-      confirm.mockReturnValue(true);
       button(texts.remove)!.click();
+      await answerConfirm(true);
       await page.settle();
       http
         .expectOne({ method: 'DELETE', url: '/api/my-profile/photo' })
@@ -255,9 +260,8 @@ describe('MyDetailsComponent', () => {
 
     it("shows the API's message when removing fails, keeping the photo", async () => {
       await open(trainee({ photo: PHOTO }));
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       button(texts.remove)!.click();
+      await answerConfirm(true);
       await page.settle();
       const error = apiError('You have no profile photo', 404);
       http.expectOne('/api/my-profile/photo').flush(error.body, error.options);

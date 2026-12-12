@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { AccountView } from '../../services/accounts.service';
 import { AccountDetailsComponent } from './account-details.component';
@@ -415,7 +416,6 @@ describe('AccountDetailsComponent', () => {
 
   it('deletes an unconnected account after confirming, then goes back to the list', async () => {
     await open(waiting());
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const deleteButton = () =>
       page
         .queryAll<HTMLButtonElement>('button')
@@ -423,13 +423,20 @@ describe('AccountDetailsComponent', () => {
 
     deleteButton().click();
     await page.settle();
+    expect(await answerConfirm('close')).toEqual({
+      title: en.accountsAdmin.delete.title,
+      message: en.accountsAdmin.delete.confirm.replace(
+        '{email}',
+        'ivan@example.com',
+      ),
+      confirm: en.accountsAdmin.delete.submit,
+      cancel: en.common.cancel,
+    });
+    await page.settle();
     http.expectNone('/api/accounts/a1/permanent');
-    expect(confirm).toHaveBeenCalledWith(
-      en.accountsAdmin.delete.confirm.replace('{email}', 'ivan@example.com'),
-    );
 
-    confirm.mockReturnValue(true);
     deleteButton().click();
+    await answerConfirm(true);
     await page.settle();
     http
       .expectOne({ method: 'DELETE', url: '/api/accounts/a1/permanent' })

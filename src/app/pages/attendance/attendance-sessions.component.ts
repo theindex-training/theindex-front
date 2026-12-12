@@ -310,6 +310,7 @@ export class AttendanceSessionsComponent implements OnInit {
     this.errorMessage = null;
     this.deletingAttendanceId = item.id;
 
+    this.changeDetector.detectChanges();
     this.attendanceService.deleteById(item.id).subscribe({
       next: () => {
         session.attendance = session.attendance.filter(

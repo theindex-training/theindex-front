@@ -162,6 +162,7 @@ export class ExerciseEditComponent implements OnInit {
 
     this.deleting = true;
     this.errorMessage = null;
+    this.changeDetector.detectChanges();
     this.exercisesService.delete(this.exercise.id).subscribe({
       next: () => {
         this.deleting = false;

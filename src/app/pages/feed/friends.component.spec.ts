@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { member } from '../../../testing/feed';
 import { signInAs } from '../../../testing/jwt';
@@ -90,11 +91,12 @@ describe('FriendsComponent', () => {
 
   it('unfriends after confirming, and asks for the friends again', async () => {
     await open('/feed/friends');
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     // Unfriend is in the friend's "⋯" menu.
     buttonNamed('More for Maria')!.click();
     page.query<HTMLButtonElement>('[data-testid="friend-unfriend"]')!.click();
-    expect(confirm).toHaveBeenCalledWith('Unfriend Maria? They aren’t told.');
+    expect((await answerConfirm(true)).message).toBe(
+      'Unfriend Maria? They aren’t told.',
+    );
     const unfriend = http.expectOne('/api/friends/acc-maria');
     expect(unfriend.request.method).toBe('DELETE');
     unfriend.flush({ relation: 'NONE' });

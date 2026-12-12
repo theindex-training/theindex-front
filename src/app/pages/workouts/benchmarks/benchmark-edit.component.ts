@@ -279,6 +279,7 @@ export class BenchmarkEditComponent implements OnInit {
 
     this.deleting = true;
     this.errorMessage = null;
+    this.changeDetector.detectChanges();
     this.benchmarksService.delete(this.benchmark.id).subscribe({
       next: () => {
         this.deleting = false;

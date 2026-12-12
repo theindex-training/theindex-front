@@ -312,6 +312,7 @@ export class TraineeDashboardComponent implements OnInit {
     }
     this.busyId = training.id;
     this.actionError = null;
+    this.changeDetector.detectChanges();
     this.bookings.cancel(training.id).subscribe({
       next: (updated) => {
         this.busyId = null;

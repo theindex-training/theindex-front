@@ -334,6 +334,7 @@ export class AccountDetailsComponent implements OnInit {
     }
     this.errorMessage = null;
     this.deleting = true;
+    this.changeDetector.detectChanges();
     this.accountsService.deletePermanently(this.account.id).subscribe({
       next: () => {
         this.deleting = false;

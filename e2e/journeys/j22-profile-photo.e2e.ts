@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { myProfile } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -163,8 +164,8 @@ test.describe('J22 profile photo', () => {
       );
 
       // Remove, after confirming: the initials come back.
-      page.once('dialog', (dialog) => void dialog.accept());
       await button('myDetails.photo.remove').click();
+      await answerConfirmation(page);
       await expect(section.getByRole('status')).toHaveText(
         t('myDetails.photo.removed'),
       );

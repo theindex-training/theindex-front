@@ -199,6 +199,7 @@ export class ScheduleTemplateComponent implements OnInit {
     this.removingId = slot.id;
     this.actionError = null;
     this.editing = null;
+    this.changeDetector.detectChanges();
     this.schedules.deleteTemplateSlot(slot.id).subscribe({
       next: () => {
         this.removingId = null;

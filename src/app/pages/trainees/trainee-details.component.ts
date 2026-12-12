@@ -198,6 +198,7 @@ export class TraineeDetailsComponent implements OnInit {
     this.deletingSubscriptionId = subscription.id;
     this.subscriptionErrorMessage = null;
 
+    this.changeDetector.detectChanges();
     this.subscriptionsService.delete(subscription.id).subscribe({
       next: () => {
         this.subscriptions = this.subscriptions.filter(

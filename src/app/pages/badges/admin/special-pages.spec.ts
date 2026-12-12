@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { PageDriver, apiError, driver } from '../../../../testing/dom';
+import { answerConfirm } from '../../../../testing/confirm';
 import { signInAs } from '../../../../testing/jwt';
 import {
   AdminSpecialBadgeDetails,
@@ -191,7 +192,6 @@ describe('Special badge admin pages', () => {
   });
 
   it('lists who has the badge, and takes back only an unclaimed award, after asking', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open('/badges/catalogue/special/power', SpecialEditComponent);
     http.expectOne('/api/badges/special/power').flush(POWER);
     await page.settle();
@@ -210,9 +210,14 @@ describe('Special badge admin pages', () => {
     ).toBe('/badges/catalogue/special/power/award');
 
     await page.click('[data-testid="special-revoke-a-maria"]');
-    expect(confirm).toHaveBeenCalledWith(
-      'Take back Power for Two from Maria? Their notification goes too.',
-    );
+    expect(await answerConfirm(true)).toEqual({
+      title: 'Take back the award',
+      message:
+        'Take back Power for Two from Maria? Their notification goes too.',
+      confirm: 'Take back',
+      cancel: 'Cancel',
+    });
+    await page.settle();
     const req = http.expectOne('/api/badges/awards/a-maria');
     expect(req.request.method).toBe('DELETE');
     req.flush({ deleted: true });
@@ -223,17 +228,18 @@ describe('Special badge admin pages', () => {
   });
 
   it('keeps an award the admin chose not to take back, and shows a refusal', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await open('/badges/catalogue/special/power', SpecialEditComponent);
     http.expectOne('/api/badges/special/power').flush(POWER);
     await page.settle();
 
     await page.click('[data-testid="special-revoke-a-maria"]');
-    expect(confirm).toHaveBeenCalled();
+    await answerConfirm('close');
+    await page.settle();
     http.expectNone('/api/badges/awards/a-maria');
 
-    confirm.mockReturnValue(true);
     await page.click('[data-testid="special-revoke-a-maria"]');
+    await answerConfirm(true);
+    await page.settle();
     const failure = apiError('This award was claimed already', 409);
     http
       .expectOne('/api/badges/awards/a-maria')
@@ -244,7 +250,6 @@ describe('Special badge admin pages', () => {
   });
 
   it('deletes a badge nobody has, after asking', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open('/badges/catalogue/special/power', SpecialEditComponent);
     http
       .expectOne('/api/badges/special/power')
@@ -252,6 +257,13 @@ describe('Special badge admin pages', () => {
     await page.settle();
 
     await page.click('[data-testid="special-delete"]');
+    expect(await answerConfirm(true)).toEqual({
+      title: 'Delete special badge',
+      message: "Delete the special badge Power for Two? This can't be undone.",
+      confirm: 'Delete',
+      cancel: 'Cancel',
+    });
+    await page.settle();
     const req = http.expectOne('/api/badges/special/power');
     expect(req.request.method).toBe('DELETE');
     req.flush({ deleted: true });

@@ -430,6 +430,7 @@ export class SchedulesComponent implements OnInit {
     const { gym, weekStart } = schedule;
     this.publishing = true;
     this.draftError = null;
+    this.changeDetector.detectChanges();
     this.schedules.publishWeek(schedule.week.id).subscribe({
       next: (published) => {
         this.publishing = false;
@@ -467,6 +468,7 @@ export class SchedulesComponent implements OnInit {
     this.discarding = true;
     this.draftError = null;
     this.editing = null;
+    this.changeDetector.detectChanges();
     this.schedules.discardWeek(schedule.week.id).subscribe({
       next: () => {
         this.discarding = false;
@@ -558,6 +560,7 @@ export class SchedulesComponent implements OnInit {
     this.removingId = slot.id;
     this.actionError = null;
     this.editing = null;
+    this.changeDetector.detectChanges();
     this.schedules.deleteSlot(slot.id).subscribe({
       next: () => {
         this.removingId = null;
