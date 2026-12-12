@@ -199,6 +199,8 @@ export class MemberPageComponent implements OnInit {
   async act(action: FriendAction): Promise<void> {
     const page = this.page;
     if (!page) return;
+    // Read before the question: the page is reused for another member.
+    const id = this.accountId;
     if (
       action === 'unfriend' &&
       !(await this.confirmService.ask({
@@ -211,7 +213,7 @@ export class MemberPageComponent implements OnInit {
     ) {
       return;
     }
-    const id = this.accountId;
+    if (id !== this.accountId) return;
     const requests: Record<FriendAction, () => Observable<RelationChange>> = {
       request: () => this.friends.request(id),
       withdraw: () => this.friends.withdraw(id),
@@ -240,6 +242,8 @@ export class MemberPageComponent implements OnInit {
   async block(): Promise<void> {
     const page = this.page;
     if (!page) return;
+    // Read before the question: the page is reused for another member.
+    const id = this.accountId;
     const confirmed = await this.confirmService.ask({
       title: this.language.t('feed.member.blockConfirmTitle'),
       message: this.language.t('feed.member.blockConfirm', {
@@ -247,13 +251,13 @@ export class MemberPageComponent implements OnInit {
       }),
       confirm: this.language.t('feed.member.block'),
     });
-    if (!confirmed) {
+    if (!confirmed || id !== this.accountId) {
       return;
     }
     this.acting = true;
     this.actionError = null;
     this.cdr.detectChanges();
-    this.friends.block(this.accountId).subscribe({
+    this.friends.block(id).subscribe({
       next: () => {
         this.acting = false;
         void this.router.navigateByUrl('/feed');

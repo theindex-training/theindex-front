@@ -1,13 +1,20 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { Router, provideRouter } from '@angular/router';
 import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { ConfirmService } from './confirm.service';
+
+@Component({ template: '' })
+class StubComponent {}
 
 /** The app's confirmation (instead of `window.confirm`), through the real service and dialog. */
 describe('ConfirmService and its dialog', () => {
   let confirm: ConfirmService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideRouter([{ path: '**', component: StubComponent }])],
+    });
     confirm = TestBed.inject(ConfirmService);
   });
 
@@ -157,6 +164,15 @@ describe('ConfirmService and its dialog', () => {
     expect(
       document.querySelectorAll('dialog[data-testid="confirm-dialog"]'),
     ).toHaveLength(1);
+  });
+
+  it("a navigation (the browser's Back, a link) answers an open question no and closes it", async () => {
+    const answer = ask();
+
+    await TestBed.inject(Router).navigateByUrl('/members/someone-else');
+
+    expect(await answer).toBe(false);
+    expect(openConfirm()).toBeNull();
   });
 
   it('leaves the page, answering no, when the app is torn down', async () => {

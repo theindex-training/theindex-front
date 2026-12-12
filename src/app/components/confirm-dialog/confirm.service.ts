@@ -8,6 +8,9 @@ import {
   inject,
 } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationStart, Router } from '@angular/router';
+import { filter } from 'rxjs';
 import {
   ConfirmDialogComponent,
   ConfirmRequest,
@@ -17,7 +20,9 @@ import {
  * Asks the person to confirm an action, in the app's own dialog instead of `window.confirm`:
  * `if (!(await this.confirm.ask({ title, message, confirm }))) return;`. The dialog is added to
  * the page on the first question (so it works on every page, inside the shell or not) and only
- * its buttons answer it. Resolves true only when the action is confirmed.
+ * its buttons answer it. Resolves true only when the action is confirmed. A navigation (the
+ * browser's Back, a link) answers an open question no: the page that asked is gone or shows
+ * something else, so confirming it would act on the wrong thing.
  */
 @Injectable({ providedIn: 'root' })
 export class ConfirmService {
@@ -27,6 +32,12 @@ export class ConfirmService {
   private dialog: ComponentRef<ConfirmDialogComponent> | null = null;
 
   constructor() {
+    inject(Router, { optional: true })
+      ?.events.pipe(
+        filter((event) => event instanceof NavigationStart),
+        takeUntilDestroyed(),
+      )
+      .subscribe(() => this.dialog?.instance.answer(false));
     inject(DestroyRef).onDestroy(() => {
       const dialog = this.dialog;
       this.dialog = null;

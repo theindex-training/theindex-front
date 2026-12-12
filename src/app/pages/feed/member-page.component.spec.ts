@@ -7,7 +7,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
-import { answerConfirm } from '../../../testing/confirm';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { PageDriver, driver } from '../../../testing/dom';
 import { joinedPost, member, recordPost } from '../../../testing/feed';
 import { signInAs } from '../../../testing/jwt';
@@ -248,6 +248,25 @@ describe('MemberPageComponent', () => {
     block.flush({ relation: 'BLOCKED' });
     await page.settle();
     expect(TestBed.inject(Router).url).toBe('/feed');
+  });
+
+  it('going to another member while Block is asked blocks nobody', async () => {
+    await open(ana());
+    openMenu();
+    page.query<HTMLButtonElement>('[data-testid="member-block"]')!.click();
+    expect(openConfirm()?.message).toContain('Block Ana?');
+
+    // The browser's Back, say: the page is reused for Boris.
+    await harness.navigateByUrl('/members/account-boris', MemberPageComponent);
+    expect(openConfirm()).toBeNull();
+    http
+      .expectOne('/api/members/account-boris')
+      .flush(ana({ member: member('Boris') }));
+    http
+      .expectOne(`/api/feed?member=account-boris&limit=${FEED_PAGE_SIZE}`)
+      .flush({ posts: [], nextCursor: null });
+    await page.settle();
+    http.expectNone((req) => req.url.startsWith('/api/friends/blocks'));
   });
 
   it('a failed action says so and keeps the page', async () => {
