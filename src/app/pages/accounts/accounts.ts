@@ -2,6 +2,7 @@ import { ContactValues } from '../../components/contact-fields/contact-form';
 import {
   AccountView,
   LinkAccountPayload,
+  ProfileDetailsPayload,
   ProfileType,
 } from '../../services/accounts.service';
 import { optionalText } from '../../utils/contact.util';
@@ -48,11 +49,97 @@ function phoneKey(phone: string | null | undefined): string | null {
   return digits.length >= 6 ? digits.slice(-9) : null;
 }
 
-function words(text: string): string[] {
-  return text
+/** Bulgarian letters in Latin, as names are written in documents. */
+const LATIN: Record<string, string> = {
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ж: 'zh',
+  з: 'z',
+  и: 'i',
+  й: 'y',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'h',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'sht',
+  ъ: 'a',
+  ь: 'y',
+  ю: 'yu',
+  я: 'ya',
+};
+
+/**
+ * The words of a name, for comparing: people register in either alphabet ("Ivan Petrov" for
+ * „Иван Петров“), and write some sounds in several ways ("Yulia", "Julia"). A single letter is an
+ * initial.
+ */
+function nameParts(name: string): { text: string; initial: boolean }[] {
+  return name
     .toLowerCase()
     .split(/[\s.,'"-]+/)
-    .filter((word) => word.length >= 2);
+    .filter((word) => word.length > 0)
+    .map((word) => ({
+      text: word
+        .replace(/[а-я]/g, (letter) => LATIN[letter] ?? letter)
+        .replace(/[yj]/g, 'i')
+        .replace(/w/g, 'v')
+        .replace(/([a-z])\1+/g, '$1'),
+      initial: word.length === 1,
+    }));
+}
+
+function words(name: string): string[] {
+  return nameParts(name)
+    .filter((part) => !part.initial)
+    .map((part) => part.text);
+}
+
+/**
+ * Whether two names are most likely one person's: every part of the shorter one is in the other,
+ * an initial standing for a word that starts with it. A first name alone, or initials alone, say
+ * too little.
+ */
+function sameName(a: string, b: string): boolean {
+  const [shorter, longer] = [nameParts(a), nameParts(b)].sort(
+    (x, y) => x.length - y.length,
+  );
+  if (!shorter.length || (shorter.length === 1 && longer.length > 1)) {
+    return false;
+  }
+  const left = [...longer];
+  let fullWords = 0;
+  for (const part of shorter) {
+    let at = left.findIndex((other) => other.text === part.text);
+    if (at >= 0 && !part.initial) {
+      fullWords += 1;
+    } else if (at < 0) {
+      at = left.findIndex(
+        (other) =>
+          (part.initial && other.text.startsWith(part.text)) ||
+          (other.initial && part.text.startsWith(other.text)),
+      );
+    }
+    if (at < 0) {
+      return false;
+    }
+    left.splice(at, 1);
+  }
+  return fullWords > 0;
 }
 
 /**
@@ -97,6 +184,22 @@ export function suggestProfiles<T extends ProfileCandidate>(
       .filter((entry) => entry.score === 0)
       .map((entry) => entry.profile),
   };
+}
+
+/**
+ * Whether the profile is most likely the person who registered: the same phone number, or the same
+ * name (a middle name may be missing, a word may be an initial). Only a first name in common isn't enough: two
+ * people called Ivan are how a wrong profile gets picked.
+ */
+export function looksLike(
+  registration: NonNullable<AccountView['registration']>,
+  profile: ProfileCandidate,
+): boolean {
+  const phone = phoneKey(registration.phone);
+  return (
+    (!!phone && phoneKey(profile.phone) === phone) ||
+    sameName(registration.name, profile.name)
+  );
 }
 
 /** A trainee or trainer profile as the connect form reads it. */
@@ -210,7 +313,7 @@ function profileFields(
   };
 }
 
-function registeredFields(
+export function registeredFields(
   profileType: ProfileType,
   registration: AccountView['registration'],
 ): FieldValues {
@@ -228,7 +331,7 @@ function registeredFields(
   };
 }
 
-function hasValue(value: string | null | undefined): value is string {
+export function hasValue(value: string | null | undefined): value is string {
   return !!value?.trim();
 }
 
@@ -254,10 +357,20 @@ export function linkPayload(
   profileId: string | null,
   values: LinkFormValues,
 ): LinkAccountPayload {
-  const { contact } = values;
   return {
     profileType,
     ...(profileId ? { profileId } : {}),
+    ...detailsPayload(profileType, values),
+  };
+}
+
+/** Every field of a profile's form, as the API takes them. */
+export function detailsPayload(
+  profileType: ProfileType,
+  values: LinkFormValues,
+): ProfileDetailsPayload {
+  const { contact } = values;
+  return {
     name: values.name.trim(),
     nickname: optionalText(values.nickname),
     phone: contact.phone,

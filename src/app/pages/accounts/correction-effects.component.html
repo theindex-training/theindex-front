@@ -1,0 +1,63 @@
+<section class="panel-section" data-testid="account-previous">
+  <h2 class="panel__title">
+    {{ 'accountsAdmin.correct.previous.title' | transloco }}
+  </h2>
+  @if (correction.createdByLink) {
+    <p class="notice">
+      {{
+        'accountsAdmin.correct.previous.created'
+          | transloco: { name: correction.current.name }
+      }}
+    </p>
+  } @else {
+    @if (correction.before; as before) {
+      <p class="text-muted">
+        {{
+          'accountsAdmin.correct.previous.known'
+            | transloco: { name: before.name }
+        }}
+      </p>
+    } @else {
+      <p class="notice notice--warning">
+        {{ 'accountsAdmin.correct.previous.unknown' | transloco }}
+        @if (person) {
+          {{ 'accountsAdmin.correct.previous.emptied' | transloco: { person } }}
+        }
+      </p>
+    }
+    <div class="form-grid">
+      <app-profile-fields
+        idPrefix="account-previous"
+        [form]="form"
+        [profileType]="correction.profileType"
+        [gyms]="gyms"
+        [gymSubscriptions]="gymSubscriptions"
+        [differences]="differences"
+      />
+    </div>
+  }
+</section>
+
+<section class="panel-section">
+  <h2 class="panel__title">
+    {{ 'accountsAdmin.correct.effects' | transloco }}
+  </h2>
+  <ul data-testid="account-correction-effects">
+    @for (line of activity; track line.key) {
+      <li>
+        {{
+          'accountsAdmin.correct.activity.' + line.key
+            | transloco: { count: line.count }
+        }}
+      </li>
+    }
+    <li>
+      {{
+        (to
+          ? 'accountsAdmin.correct.signedOutChange'
+          : 'accountsAdmin.correct.signedOutDisconnect'
+        ) | transloco
+      }}
+    </li>
+  </ul>
+</section>

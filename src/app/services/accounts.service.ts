@@ -40,11 +40,8 @@ export interface AccountView {
   } | null;
 }
 
-/** What the connected profile stores, as the admin decided. */
-export interface LinkAccountPayload {
-  profileType: ProfileType;
-  /** An existing active profile without an account; left out to create a new one. */
-  profileId?: string;
+/** What a profile stores from now on, as the admin decided. */
+export interface ProfileDetailsPayload {
   name: string;
   nickname?: string | null;
   phone?: string | null;
@@ -56,6 +53,54 @@ export interface LinkAccountPayload {
   facebook?: string | null;
   tiktok?: string | null;
 }
+
+export interface LinkAccountPayload extends ProfileDetailsPayload {
+  profileType: ProfileType;
+  /** An existing active profile without an account; left out to create a new one. */
+  profileId?: string;
+}
+
+/** The details of a profile that connecting an account overwrites. */
+export interface ProfileDetails {
+  name: string;
+  nickname: string | null;
+  phone: string | null;
+  /** Always null for trainers. */
+  gymSubscriptionId: string | null;
+  homeGymId: string | null;
+  instagram: string | null;
+  facebook: string | null;
+  tiktok: string | null;
+}
+
+/** What correcting a wrong connection starts from (`GET /api/accounts/:id/correction`). */
+export interface AccountCorrection {
+  profileId: string;
+  profileType: ProfileType;
+  /** Null for accounts connected before the API kept it. */
+  linkedAt: string | null;
+  /** Connecting the account created the profile: it has no earlier details. */
+  createdByLink: boolean;
+  current: ProfileDetails;
+  /** The details before the account was connected; null when they weren't kept. */
+  before: ProfileDetails | null;
+  /** What the person did on the profile since. */
+  activity: {
+    results: number;
+    upcomingBookings: number;
+    photo: boolean;
+    claimedBadges: number;
+  };
+}
+
+export interface UnlinkAccountPayload {
+  /** The profile the page shows as connected: 409 when it changed meanwhile. */
+  currentProfileId: string;
+  /** What the profile the account leaves stores from now on; left out, it stays as it is. */
+  previous?: ProfileDetailsPayload;
+}
+
+export type RelinkAccountPayload = LinkAccountPayload & UnlinkAccountPayload;
 
 /** The admin's Accounts page (theindex-api `/api/accounts`, ADMIN only). */
 @Injectable({
@@ -78,6 +123,20 @@ export class AccountsService {
 
   link(id: string, payload: LinkAccountPayload): Observable<AccountView> {
     return this.http.post<AccountView>(`${this.baseUrl}/${id}/link`, payload);
+  }
+
+  correction(id: string): Observable<AccountCorrection> {
+    return this.http.get<AccountCorrection>(`${this.baseUrl}/${id}/correction`);
+  }
+
+  /** Connects a wrongly connected account to another profile instead. */
+  relink(id: string, payload: RelinkAccountPayload): Observable<AccountView> {
+    return this.http.post<AccountView>(`${this.baseUrl}/${id}/relink`, payload);
+  }
+
+  /** Disconnects the account, which then waits to be connected again. */
+  unlink(id: string, payload: UnlinkAccountPayload): Observable<AccountView> {
+    return this.http.post<AccountView>(`${this.baseUrl}/${id}/unlink`, payload);
   }
 
   /** Only for an account that isn't connected to a profile. */
