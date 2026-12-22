@@ -127,17 +127,99 @@
             </dd>
           </div>
         </dl>
-        <div class="form-actions">
-          <a class="btn btn--primary" [routerLink]="profileLink">{{
-            'accountsAdmin.details.openProfile' | transloco
-          }}</a>
-        </div>
+        @if (correctionError) {
+          <p class="notice notice--danger" role="alert">
+            {{ correctionError | uiMessage }}
+          </p>
+        }
+        @if (!correcting) {
+          <div class="form-actions">
+            @if (canCorrect) {
+              <button
+                class="btn btn--ghost"
+                type="button"
+                data-testid="account-disconnect"
+                (click)="startCorrection('disconnect')"
+              >
+                {{ 'accountsAdmin.correct.disconnect' | transloco }}
+              </button>
+              <button
+                class="btn btn--secondary"
+                type="button"
+                data-testid="account-change"
+                (click)="startCorrection('change')"
+              >
+                {{ 'accountsAdmin.correct.change' | transloco }}
+              </button>
+            }
+            <a class="btn btn--primary" [routerLink]="profileLink">{{
+              'accountsAdmin.details.openProfile' | transloco
+            }}</a>
+          </div>
+        } @else if (!correction) {
+          <p class="notice" role="status">
+            {{ 'accountsAdmin.correct.loading' | transloco }}
+          </p>
+        }
       </div>
     } @else if (account.role === 'ADMIN') {
       <p class="notice">{{ 'accountsAdmin.details.adminNote' | transloco }}</p>
     }
 
-    @if (canConnect) {
+    @if (correcting === 'disconnect' && correction) {
+      <form
+        class="panel"
+        [formGroup]="previousForm"
+        (ngSubmit)="disconnect()"
+        novalidate
+        data-testid="account-disconnect-form"
+      >
+        <h2 class="panel__title">
+          {{ 'accountsAdmin.correct.disconnectTitle' | transloco }}
+        </h2>
+        <p class="text-muted">
+          {{ 'accountsAdmin.correct.disconnectIntro' | transloco }}
+        </p>
+        <app-correction-effects
+          [correction]="correction"
+          [form]="previousForm"
+          [to]="null"
+          [person]="account.registration?.name ?? null"
+          [differences]="previousDifferences"
+          [gyms]="gyms"
+          [gymSubscriptions]="gymSubscriptions"
+        />
+        @if (errorMessage) {
+          <p class="notice notice--danger" role="alert">
+            {{ errorMessage | uiMessage }}
+          </p>
+        }
+        <div class="form-actions">
+          <button
+            class="btn btn--ghost"
+            type="button"
+            [disabled]="connecting"
+            (click)="cancelCorrection()"
+          >
+            {{ 'common.cancel' | transloco }}
+          </button>
+          <button
+            class="btn btn--danger-solid"
+            type="submit"
+            [disabled]="connecting"
+          >
+            {{
+              (connecting
+                ? 'accountsAdmin.correct.disconnecting'
+                : 'accountsAdmin.correct.disconnectSubmit'
+              ) | transloco
+            }}
+          </button>
+        </div>
+      </form>
+    }
+
+    @if (showConnect) {
       <form
         class="panel"
         [formGroup]="form"
@@ -146,10 +228,20 @@
         data-testid="account-connect"
       >
         <h2 class="panel__title">
-          {{ 'accountsAdmin.connect.title' | transloco }}
+          {{
+            (correction
+              ? 'accountsAdmin.correct.changeTitle'
+              : 'accountsAdmin.connect.title'
+            ) | transloco
+          }}
         </h2>
         <p class="text-muted">
-          {{ 'accountsAdmin.connect.intro' | transloco }}
+          {{
+            (correction
+              ? 'accountsAdmin.correct.changeIntro'
+              : 'accountsAdmin.connect.intro'
+            ) | transloco
+          }}
         </p>
 
         <div class="form-grid">
@@ -186,7 +278,7 @@
                     id="account-link-profile"
                     formControlName="profileId"
                     aria-describedby="account-link-profile-help"
-                    [attr.aria-invalid]="invalid('profileId')"
+                    [attr.aria-invalid]="profileIdInvalid"
                     (change)="pickProfile()"
                   >
                     <option value="">
@@ -226,7 +318,7 @@
                       id="account-link-profile-help"
                       >{{ candidatesError | uiMessage }}</span
                     >
-                  } @else if (invalid('profileId')) {
+                  } @else if (profileIdInvalid) {
                     <span
                       class="form-field__error"
                       id="account-link-profile-help"
@@ -265,86 +357,28 @@
 
           <!-- Existing profile: only the list until a profile is picked. -->
           @if (showFields) {
-            <div class="form-row">
-              <div class="form-field">
-                <label class="form-field__label" for="account-link-name">{{
-                  'accountsAdmin.fields.name' | transloco
-                }}</label>
-                <input
-                  id="account-link-name"
-                  type="text"
-                  formControlName="name"
-                  [attr.aria-describedby]="
-                    nameDifference
-                      ? 'account-link-name-help account-link-name-diff'
-                      : 'account-link-name-help'
-                  "
-                  [attr.aria-invalid]="invalid('name')"
-                />
-                @if (invalid('name')) {
-                  <span class="form-field__error" id="account-link-name-help">{{
-                    'accountsAdmin.connect.nameError' | transloco
-                  }}</span>
-                } @else {
-                  <span class="form-field__hint" id="account-link-name-help">{{
-                    'accountsAdmin.connect.nameHint' | transloco
-                  }}</span>
-                }
-                @if (nameDifference; as value) {
-                  <app-field-difference
-                    [value]="value"
-                    differenceId="account-link-name-diff"
-                    (use)="useProfileName()"
-                  />
-                }
-              </div>
-
-              <div class="form-field">
-                <label class="form-field__label" for="account-link-nickname"
-                  >{{ 'accountsAdmin.fields.nickname' | transloco }}
-                  <span class="form-field__optional">{{
-                    'common.optional' | transloco
-                  }}</span></label
-                >
-                <input
-                  id="account-link-nickname"
-                  type="text"
-                  formControlName="nickname"
-                  aria-describedby="account-link-nickname-help"
-                  [attr.aria-invalid]="invalid('nickname')"
-                />
-                @if (invalid('nickname')) {
-                  <span
-                    class="form-field__error"
-                    id="account-link-nickname-help"
-                    >{{
-                      'accountsAdmin.connect.nicknameError' | transloco
-                    }}</span
-                  >
-                } @else {
-                  <span
-                    class="form-field__hint"
-                    id="account-link-nickname-help"
-                    >{{
-                      'accountsAdmin.connect.nicknameHint' | transloco
-                    }}</span
-                  >
-                }
-              </div>
-            </div>
-
-            <app-contact-fields
+            <app-profile-fields
               idPrefix="account-link"
-              [form]="contact"
+              [form]="form.controls.details"
+              [profileType]="profileType"
               [gyms]="gyms"
               [gymSubscriptions]="gymSubscriptions"
-              [showGymSubscription]="profileType === 'trainee'"
-              [homeGym]="profileType === 'trainee' ? 'preferred' : 'primary'"
-              [phoneRequired]="false"
-              [differences]="contactDifferences"
+              [differences]="differences"
             />
           }
         </div>
+
+        @if (correction && showFields) {
+          <app-correction-effects
+            [correction]="correction"
+            [form]="previousForm"
+            [to]="profileType"
+            [person]="account.registration?.name ?? null"
+            [differences]="previousDifferences"
+            [gyms]="gyms"
+            [gymSubscriptions]="gymSubscriptions"
+          />
+        }
 
         @if (errorMessage) {
           <p class="notice notice--danger" role="alert">
@@ -352,24 +386,40 @@
           </p>
         }
 
-        @if (showFields) {
+        @if (showFields || correction) {
           <div class="form-actions">
-            <button
-              class="btn btn--primary"
-              type="submit"
-              [disabled]="connecting || deleting"
-            >
-              {{
-                (connecting
-                  ? 'accountsAdmin.connect.connecting'
-                  : 'accountsAdmin.connect.submit'
-                ) | transloco
-              }}
-            </button>
+            @if (correction) {
+              <button
+                class="btn btn--ghost"
+                type="button"
+                [disabled]="connecting"
+                (click)="cancelCorrection()"
+              >
+                {{ 'common.cancel' | transloco }}
+              </button>
+            }
+            @if (showFields) {
+              <button
+                class="btn btn--primary"
+                type="submit"
+                [disabled]="connecting || deleting"
+              >
+                {{
+                  (connecting
+                    ? 'accountsAdmin.connect.connecting'
+                    : correction
+                      ? 'accountsAdmin.correct.change'
+                      : 'accountsAdmin.connect.submit'
+                  ) | transloco
+                }}
+              </button>
+            }
           </div>
         }
       </form>
+    }
 
+    @if (canConnect) {
       <div class="panel">
         <h2 class="panel__title">
           {{ 'accountsAdmin.delete.title' | transloco }}

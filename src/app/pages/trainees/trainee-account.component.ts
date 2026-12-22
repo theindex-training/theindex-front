@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
+  inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
 import {
@@ -15,13 +16,14 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import {
   AccountProvisioningService,
   ProvisionAccountPayload,
   ProvisionedAccount,
   UpdateAccountPayload,
 } from '../../services/account-provisioning.service';
+import { AuthService } from '../../services/auth.service';
 import {
   TraineeProfile,
   TraineesService,
@@ -60,6 +62,7 @@ const accountPasswordValidator: ValidatorFn = (
     TranslocoPipe,
     CommonModule,
     ReactiveFormsModule,
+    RouterLink,
     PageHeaderComponent,
     IconComponent,
     StatusDotComponent,
@@ -68,6 +71,9 @@ const accountPasswordValidator: ValidatorFn = (
   templateUrl: './trainee-account.component.html',
 })
 export class TraineeAccountComponent implements OnInit {
+  /** Only admins can open the account's own page, where a wrong connection is corrected. */
+  readonly isAdmin = inject(AuthService).getUserRole() === 'ADMIN';
+
   readonly form: FormGroup<{
     email: FormControl<string>;
     password: FormControl<string>;

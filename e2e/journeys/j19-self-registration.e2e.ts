@@ -1,4 +1,5 @@
 import { apiError } from '../support/api-mock';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -256,6 +257,183 @@ test.describe('J19 self-registration', () => {
           .getByTestId('account-profile')
           .getByRole('link', { name: t('accountsAdmin.details.openProfile') }),
       ).toHaveAttribute('href', '/trainees/trainee-9');
+    },
+  );
+
+  test(
+    'an admin corrects an account connected to the wrong trainee',
+    { tag: ['@desktop', '@mobile'] },
+    async ({ page, api, signInAs }) => {
+      const wrong = {
+        ...WAITING,
+        profile: {
+          type: 'trainee',
+          id: 'trainee-3',
+          name: 'Ivan Petrov',
+          nickname: null,
+          isActive: true,
+          photoUrl: null,
+        },
+      };
+      api.on('GET', '/api/auth/register/options', { body: OPTIONS });
+      api.on('GET', '/api/accounts/acc-1/details', { body: wrong });
+      api.on('GET', '/api/accounts/acc-1/correction', {
+        body: {
+          profileId: 'trainee-3',
+          profileType: 'trainee',
+          linkedAt: null,
+          createdByLink: false,
+          current: {
+            name: 'Ivan Petrov',
+            nickname: null,
+            phone: WAITING.registration.phone,
+            gymSubscriptionId: null,
+            homeGymId: null,
+            instagram: '@ivan',
+            facebook: null,
+            tiktok: null,
+          },
+          before: null,
+          activity: {
+            results: 2,
+            upcomingBookings: 1,
+            photo: false,
+            claimedBadges: 0,
+          },
+        },
+      });
+      const ivan = {
+        id: 'trainee-9',
+        name: 'Ivan Petrov',
+        nickname: 'Vanko',
+        phone: WAITING.registration.phone,
+        accountId: null,
+        gymSubscriptionId: null,
+        preferredGymId: null,
+        isActive: true,
+      };
+      const maria = {
+        ...ivan,
+        id: 'trainee-3',
+        name: 'Maria Ilieva',
+        nickname: null,
+        phone: null,
+      };
+      api.on('GET', '/api/trainees', { body: [ivan] });
+      api.on('POST', '/api/accounts/acc-1/relink', {
+        body: { ...wrong, profile: { ...wrong.profile, id: 'trainee-9' } },
+      });
+      await signInAs('ADMIN');
+
+      await page.goto('/accounts/acc-1');
+      await page
+        .getByRole('button', { name: t('accountsAdmin.correct.change') })
+        .click();
+
+      const form = page.getByTestId('account-connect');
+      await form
+        .getByRole('combobox', {
+          name: t('accountsAdmin.connect.pickTrainee'),
+          exact: true,
+        })
+        .selectOption('trainee-9');
+      // What was the wrong trainee's own wasn't kept: the admin enters it.
+      const previous = page.getByTestId('account-previous');
+      await expect(previous).toContainText(
+        t('accountsAdmin.correct.previous.unknown'),
+      );
+      const name = previous.getByLabel(t('accountsAdmin.fields.name'), {
+        exact: true,
+      });
+      await expect(name).toHaveValue('');
+      await name.fill('Maria Ilieva');
+      await expect(
+        page.getByTestId('account-correction-effects'),
+      ).toContainText(
+        t('accountsAdmin.correct.activity.resultsMove', { count: 2 }),
+      );
+      await form
+        .getByRole('button', { name: t('accountsAdmin.correct.change') })
+        .click();
+
+      await expect(
+        page
+          .getByTestId('account-profile')
+          .getByRole('link', { name: t('accountsAdmin.details.openProfile') }),
+      ).toHaveAttribute('href', '/trainees/trainee-9');
+      expect(api.last('POST', '/api/accounts/acc-1/relink')?.body).toEqual({
+        currentProfileId: 'trainee-3',
+        previous: {
+          name: 'Maria Ilieva',
+          nickname: null,
+          phone: null,
+          gymSubscriptionId: null,
+          homeGymId: null,
+          instagram: null,
+          facebook: null,
+          tiktok: null,
+        },
+        profileType: 'trainee',
+        profileId: 'trainee-9',
+        name: 'Ivan Petrov',
+        nickname: 'Vanko',
+        phone: WAITING.registration.phone,
+        gymSubscriptionId: null,
+        homeGymId: 'gym-2',
+        instagram: '@ivan',
+        facebook: null,
+        tiktok: null,
+      });
+
+      // Two people's accounts swapped: disconnecting frees one of them.
+      api.on('GET', '/api/accounts/acc-1/correction', {
+        body: {
+          profileId: 'trainee-9',
+          profileType: 'trainee',
+          linkedAt: '2026-12-22T10:00:00.000Z',
+          createdByLink: true,
+          current: { ...ivan, homeGymId: null },
+          before: null,
+          activity: {
+            results: 0,
+            upcomingBookings: 1,
+            photo: false,
+            claimedBadges: 0,
+          },
+        },
+      });
+      api.on('GET', '/api/trainees', { body: [maria] });
+      api.on('POST', '/api/accounts/acc-1/unlink', { body: WAITING });
+      await page
+        .getByRole('button', {
+          name: t('accountsAdmin.correct.disconnect'),
+          exact: true,
+        })
+        .click();
+      await page
+        .getByTestId('account-disconnect-form')
+        .getByRole('button', {
+          name: t('accountsAdmin.correct.disconnectSubmit'),
+        })
+        .click();
+      await expect(form).toBeVisible();
+      expect(api.last('POST', '/api/accounts/acc-1/unlink')?.body).toEqual({
+        currentProfileId: 'trainee-9',
+      });
+
+      // Connecting to someone with another name and phone asks first.
+      await form
+        .getByRole('combobox', {
+          name: t('accountsAdmin.connect.pickTrainee'),
+          exact: true,
+        })
+        .selectOption('trainee-3');
+      await form
+        .getByRole('button', { name: t('accountsAdmin.connect.submit') })
+        .click();
+      const asked = await answerConfirmation(page, false);
+      expect(asked.message).toContain('Maria Ilieva');
+      expect(api.calls('POST', '/api/accounts/acc-1/link')).toHaveLength(0);
     },
   );
 });

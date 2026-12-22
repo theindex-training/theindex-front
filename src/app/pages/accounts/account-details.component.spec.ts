@@ -7,9 +7,12 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
-import { answerConfirm } from '../../../testing/confirm';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
-import { AccountView } from '../../services/accounts.service';
+import {
+  AccountCorrection,
+  AccountView,
+} from '../../services/accounts.service';
 import { AccountDetailsComponent } from './account-details.component';
 
 const OPTIONS = {
@@ -66,7 +69,6 @@ describe('AccountDetailsComponent', () => {
 
   afterEach(() => {
     http.verify();
-    vi.restoreAllMocks();
   });
 
   /**
@@ -282,7 +284,9 @@ describe('AccountDetailsComponent', () => {
       inProfile('Lozenets'),
     ]);
 
+    // Only the first name is the same, so it is asked about.
     await page.submit('[data-testid="account-connect"]');
+    await answerConfirm(true);
     const req = http.expectOne('/api/accounts/a1/link');
     expect(req.request.body).toEqual({
       profileType: 'trainee',
@@ -405,6 +409,7 @@ describe('AccountDetailsComponent', () => {
 
     await page.select('#account-link-profile', 't1');
     await page.submit('[data-testid="account-connect"]');
+    await answerConfirm(true);
     const { body, options } = apiError(
       'This trainee already has an account',
       409,
@@ -468,5 +473,305 @@ describe('AccountDetailsComponent', () => {
     expect(
       page.query('[data-testid="account-consent"]')!.textContent,
     ).toContain(en.accountsAdmin.details.consentNone);
+  });
+
+  it('asks before connecting to someone whose name and phone both differ', async () => {
+    await open(waiting(), [
+      {
+        id: 't1',
+        name: 'Georgi Dimov',
+        nickname: null,
+        accountId: null,
+        isActive: true,
+        phone: '0899 000 111',
+      },
+      {
+        id: 't2',
+        name: 'I. P.',
+        nickname: null,
+        accountId: null,
+        isActive: true,
+        phone: '0881234567',
+      },
+    ]);
+
+    await page.select('#account-link-profile', 't1');
+    await page.submit('[data-testid="account-connect"]');
+    const asked = await answerConfirm(false);
+    expect(asked).toEqual({
+      title: en.accountsAdmin.connect.confirmDifferentTitle,
+      message: expect.stringContaining(
+        'Ivan Petrov (+359 88 123 4567)',
+      ) as string,
+      confirm: en.accountsAdmin.connect.submit,
+      cancel: en.common.cancel,
+    });
+    expect(asked.message).toContain('Georgi Dimov (0899 000 111)');
+    await page.settle();
+    http.expectNone('/api/accounts/a1/link');
+
+    await page.submit('[data-testid="account-connect"]');
+    await answerConfirm(true);
+    const request = http.expectOne('/api/accounts/a1/link');
+    expect((request.request.body as { profileId: string }).profileId).toBe(
+      't1',
+    );
+    // While it is sent, the button says so and can't be pressed again.
+    const button = page.query<HTMLButtonElement>(
+      '[data-testid="account-connect"] button[type="submit"]',
+    )!;
+    expect(button.disabled).toBe(true);
+    expect(button.textContent.trim()).toBe(en.accountsAdmin.connect.connecting);
+    const { body, options } = apiError('Try again', 409);
+    request.flush(body, options);
+    await page.settle();
+
+    // The same phone is enough not to ask.
+    await page.select('#account-link-profile', 't2');
+    await page.submit('[data-testid="account-connect"]');
+    expect(openConfirm()).toBeNull();
+    http.expectOne('/api/accounts/a1/link');
+  });
+
+  describe('correcting a wrong connection', () => {
+    const GEORGI = {
+      type: 'trainee' as const,
+      id: 't1',
+      name: 'Ivan Petrov',
+      nickname: 'Gosho',
+      isActive: true,
+      photoUrl: null,
+    };
+    const NOW = {
+      name: 'Ivan Petrov',
+      nickname: 'Gosho',
+      phone: '+359 88 123 4567',
+      gymSubscriptionId: 'gs-1',
+      homeGymId: 'gym-1',
+      instagram: '@ivan',
+      facebook: null,
+      tiktok: null,
+    };
+    const BEFORE = {
+      ...NOW,
+      name: 'Georgi Dimov',
+      phone: '0899 000 111',
+      gymSubscriptionId: null,
+      instagram: null,
+    };
+    const IVAN = {
+      id: 't2',
+      name: 'Ivan P.',
+      nickname: null,
+      accountId: null,
+      isActive: true,
+      phone: '0881234567',
+    };
+
+    function correction(
+      extra: Partial<AccountCorrection> = {},
+    ): AccountCorrection {
+      return {
+        profileId: 't1',
+        profileType: 'trainee',
+        linkedAt: '2026-12-01T10:00:00.000Z',
+        createdByLink: false,
+        current: NOW,
+        before: BEFORE,
+        activity: {
+          results: 2,
+          upcomingBookings: 1,
+          photo: false,
+          claimedBadges: 0,
+        },
+        ...extra,
+      };
+    }
+
+    async function start(
+      kind: 'change' | 'disconnect',
+      answer: AccountCorrection,
+      candidates: object[] = [IVAN],
+    ) {
+      await open(waiting({ profile: GEORGI }));
+      page.query<HTMLButtonElement>(`[data-testid="account-${kind}"]`)!.click();
+      await page.settle();
+      http.expectOne('/api/accounts/a1/correction').flush(answer);
+      await page.settle();
+      if (kind === 'change') {
+        http.expectOne((r) => r.url === '/api/trainees').flush(candidates);
+        await page.settle();
+      }
+    }
+
+    const effects = () =>
+      page
+        .queryAll('[data-testid="account-correction-effects"] li')
+        .map((li) => li.textContent.trim());
+
+    it('changes the profile in one step, giving the wrong one its details back', async () => {
+      // Its own profile is never offered, even when only the account's side names it.
+      await start('change', correction(), [
+        IVAN,
+        { ...IVAN, id: 't1', name: 'Itself' },
+      ]);
+      expect(page.query('#account-link-profile')!.textContent).not.toContain(
+        'Itself',
+      );
+      // The rest shows once the right profile is picked.
+      expect(page.query('[data-testid="account-previous"]')).toBeNull();
+      await page.select('#account-link-profile', 't2');
+
+      expect(value('#account-link-name')).toBe('Ivan Petrov');
+      expect(value('#account-previous-name')).toBe('Georgi Dimov');
+      expect(value('#account-previous-phone')).toBe('0899 000 111');
+      expect(page.query('#account-previous-name-diff')!.textContent).toContain(
+        'Ivan Petrov',
+      );
+      expect(effects()).toEqual([
+        '2 results they logged move to the right profile.',
+        '1 upcoming booking moves to the right profile.',
+        en.accountsAdmin.correct.signedOutChange,
+      ]);
+
+      await page.type('#account-previous-tiktok', '@gosho');
+      await page.submit('[data-testid="account-connect"]');
+      const req = http.expectOne('/api/accounts/a1/relink');
+      expect(req.request.method).toBe('POST');
+      expect(req.request.body).toEqual({
+        currentProfileId: 't1',
+        previous: {
+          name: 'Georgi Dimov',
+          nickname: 'Gosho',
+          phone: '0899 000 111',
+          gymSubscriptionId: null,
+          homeGymId: 'gym-1',
+          instagram: null,
+          facebook: null,
+          tiktok: '@gosho',
+        },
+        profileType: 'trainee',
+        profileId: 't2',
+        name: 'Ivan Petrov',
+        nickname: null,
+        phone: '+359 88 123 4567',
+        gymSubscriptionId: 'gs-1',
+        homeGymId: 'gym-1',
+        instagram: '@ivan',
+        facebook: null,
+        tiktok: null,
+      });
+      req.flush(waiting({ profile: { ...GEORGI, id: 't2', nickname: null } }));
+      await page.settle();
+
+      expect(page.text()).toContain(
+        en.accountsAdmin.correct.changed.replace('{name}', 'Ivan Petrov'),
+      );
+      expect(page.query('[data-testid="account-connect"]')).toBeNull();
+      expect(
+        page
+          .query<HTMLAnchorElement>('[data-testid="account-profile"] a')!
+          .getAttribute('href'),
+      ).toBe('/trainees/t2');
+    });
+
+    it('an older connection: the wrong profile’s own details have to be entered', async () => {
+      await start('change', correction({ linkedAt: null, before: null }));
+      await page.select('#account-link-profile', 't2');
+
+      const previous = page.query('[data-testid="account-previous"]')!;
+      expect(previous.textContent).toContain(
+        en.accountsAdmin.correct.previous.unknown,
+      );
+      expect(value('#account-previous-name')).toBe('');
+      expect(value('#account-previous-phone')).toBe('');
+
+      await page.submit('[data-testid="account-connect"]');
+      http.expectNone('/api/accounts/a1/relink');
+      expect(
+        page.query('#account-previous-name')!.getAttribute('aria-invalid'),
+      ).toBe('true');
+
+      await page.type('#account-previous-name', 'Georgi Dimov');
+      await page.submit('[data-testid="account-connect"]');
+      expect(
+        http.expectOne('/api/accounts/a1/relink').request.body,
+      ).toMatchObject({ previous: { name: 'Georgi Dimov', phone: null } });
+    });
+
+    it('a profile the connection created has nothing to put back', async () => {
+      await start('change', correction({ createdByLink: true, before: null }));
+      await page.select('#account-link-profile', 't2');
+      expect(page.query('#account-previous-name')).toBeNull();
+
+      await page.submit('[data-testid="account-connect"]');
+      const { body } = http.expectOne('/api/accounts/a1/relink').request;
+      expect(body).toMatchObject({ currentProfileId: 't1', profileId: 't2' });
+      expect(body).not.toHaveProperty('previous');
+    });
+
+    it('disconnects: the account waits again, and can be connected', async () => {
+      await start('disconnect', correction());
+      expect(page.query('[data-testid="account-connect"]')).toBeNull();
+      expect(effects()).toEqual([
+        '2 results they logged stay on the profile, without a post in the feed.',
+        '1 upcoming booking is cancelled.',
+        en.accountsAdmin.correct.signedOutDisconnect,
+      ]);
+
+      await page.submit('[data-testid="account-disconnect-form"]');
+      const req = http.expectOne('/api/accounts/a1/unlink');
+      expect(req.request.body).toEqual({
+        currentProfileId: 't1',
+        previous: BEFORE,
+      });
+      req.flush(waiting());
+      await page.settle();
+      http.expectOne((r) => r.url === '/api/trainees').flush([IVAN]);
+      await page.settle();
+
+      expect(page.text()).toContain(
+        en.accountsAdmin.correct.disconnected.replace('{name}', 'Georgi Dimov'),
+      );
+      await page.select('#account-link-profile', 't2');
+      await page.submit('[data-testid="account-connect"]');
+      http.expectOne('/api/accounts/a1/link');
+    });
+
+    it('cancel leaves everything as it was; an API error keeps the form', async () => {
+      await start('disconnect', correction());
+      await page.type('#account-previous-name', 'Georgi D.');
+      await page.submit('[data-testid="account-disconnect-form"]');
+      const { body, options } = apiError('Reload it and try again.', 409);
+      http.expectOne('/api/accounts/a1/unlink').flush(body, options);
+      await page.settle();
+      expect(page.alert()).toBe('Reload it and try again.');
+      expect(value('#account-previous-name')).toBe('Georgi D.');
+
+      page
+        .queryAll<HTMLButtonElement>('button')
+        .find((b) => b.textContent?.trim() === en.common.cancel)!
+        .click();
+      await page.settle();
+      expect(page.query('[data-testid="account-disconnect-form"]')).toBeNull();
+      expect(page.query('[data-testid="account-change"]')).not.toBeNull();
+    });
+
+    it('says so when the connection can’t be loaded; an admin’s profile can’t be changed', async () => {
+      await open(waiting({ profile: GEORGI }));
+      page.query<HTMLButtonElement>('[data-testid="account-change"]')!.click();
+      await page.settle();
+      http
+        .expectOne('/api/accounts/a1/correction')
+        .flush(null, { status: 500, statusText: 'Error' });
+      await page.settle();
+      expect(page.alert()).toBe(en.accountsAdmin.correct.loadError);
+      expect(page.query('[data-testid="account-change"]')).not.toBeNull();
+
+      await harness.navigateByUrl('/');
+      await open(waiting({ role: 'ADMIN', profile: GEORGI }));
+      expect(page.query('[data-testid="account-change"]')).toBeNull();
+      expect(page.query('[data-testid="account-disconnect"]')).toBeNull();
+    });
   });
 });

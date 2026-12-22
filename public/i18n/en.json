@@ -338,7 +338,9 @@
     "passwordRequired": "Password is required.",
     "passwordLength": "Password must be at least 8 characters.",
     "repeatPassword": "Repeat the password.",
-    "passwordsMismatch": "Passwords do not match."
+    "passwordsMismatch": "Passwords do not match.",
+    "wrongPerson": "Is this someone else’s account? Don’t deactivate it:",
+    "wrongPersonLink": "change its profile on the account’s page"
   },
   "subscriptions": {
     "title": "Subscriptions",
@@ -2218,7 +2220,44 @@
       "connecting": "Connecting...",
       "success": "Connected to {name}. They can sign in now.",
       "error": "Couldn't connect the account.",
-      "differences": "{count, plural, one {# field differs} other {# fields differ}} from what the profile stores. The form shows what they registered; the profile’s value is under each field."
+      "differences": "{count, plural, one {# field differs} other {# fields differ}} from what the profile stores. The form shows what they registered; the profile’s value is under each field.",
+      "confirmDifferent": "{person} ({personPhone}) doesn’t look like {profile} ({profilePhone}): both the name and the phone differ. Connect the account to {profile} all the same?",
+      "confirmDifferentTitle": "Connect account"
+    },
+    "correct": {
+      "change": "Change profile",
+      "disconnect": "Disconnect",
+      "loading": "Loading the connection...",
+      "loadError": "Couldn't load the connection.",
+      "changeTitle": "Change the profile",
+      "changeIntro": "For an account connected to the wrong person. Pick who this person really is; the profile they leave gets its own details back in the same step.",
+      "disconnectTitle": "Disconnect the account",
+      "disconnectIntro": "The account goes back to “Not connected”, as after registering. Use it when you don’t know the right profile yet, or when two people’s accounts were swapped.",
+      "disconnectSubmit": "Disconnect account",
+      "disconnecting": "Disconnecting...",
+      "previous": {
+        "title": "Details of the profile they leave",
+        "known": "What {name}’s profile stored before the account was connected. Where the profile stores something else now, it is shown under the field.",
+        "unknown": "This account was connected before the app kept a profile’s earlier details, and connecting replaced them. Enter the profile’s own details.",
+        "emptied": "Fields that hold what {person} registered are left empty, with the present value under them.",
+        "created": "{name}’s profile was created when the account was connected, so there is nothing to put back. It stays as it is; deactivate it from its page if nobody needs it."
+      },
+      "effects": "What happens",
+      "activity": {
+        "resultsMove": "{count, plural, one {# result they logged moves} other {# results they logged move}} to the right profile.",
+        "resultsStay": "{count, plural, one {# result they logged stays} other {# results they logged stay}} on the profile, without a post in the feed.",
+        "bookingsMove": "{count, plural, one {# upcoming booking moves} other {# upcoming bookings move}} to the right profile.",
+        "bookingsCancelled": "{count, plural, one {# upcoming booking is cancelled} other {# upcoming bookings are cancelled}}.",
+        "photoMoves": "The photo they uploaded moves to the right profile.",
+        "photoRemoved": "The photo they uploaded is removed.",
+        "badgesUnclaimed": "{count, plural, one {# badge they claimed waits} other {# badges they claimed wait}} for the profile’s own person to claim."
+      },
+      "signedOutChange": "They are signed out, and see the right profile when they sign in again. Attendance and subscriptions stay where they are.",
+      "signedOutDisconnect": "They are signed out, and can’t sign in until you connect the account again. Attendance and subscriptions stay where they are.",
+      "changed": "Connected to {name} instead. They see this profile when they sign in again.",
+      "changeError": "Couldn't change the profile.",
+      "disconnected": "Disconnected from {name}. The account waits to be connected again.",
+      "disconnectError": "Couldn't disconnect the account."
     },
     "delete": {
       "title": "Delete account",
@@ -2320,7 +2359,7 @@
       "heading": "How long we keep it",
       "membership": "We keep your account and profile data while you train with us and for up to 2 years after your last training. After that we delete it or make it anonymous.",
       "accounting": "We keep subscriptions, payments and the attendance linked to them for as long as accounting and tax law requires, even if you asked us to delete your account.",
-      "yours": "We keep your photo, social profiles and results until you remove them or your profile is deleted.",
+      "yours": "We keep your photo, social profiles and results until you remove them or your profile is deleted. When we connect your account to your profile, we keep the details the profile had before with the account, so that a wrong connection can be corrected, until the account is disconnected or deleted.",
       "notifications": "We delete notifications 6 months after we send them.",
       "feed": "We delete Feed posts 12 months after they are posted. Friendships, requests and blocks are kept until you or the other member end them, or an account is deleted; a declined request is kept for 30 days.",
       "technical": "We keep technical server records briefly, as long as security needs them."
