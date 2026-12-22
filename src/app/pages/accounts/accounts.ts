@@ -85,17 +85,61 @@ const LATIN: Record<string, string> = {
 
 /**
  * The words of a name, for comparing: people register in either alphabet ("Ivan Petrov" for
- * „Иван Петров“), and write some sounds in several ways ("Yulia", "Julia").
+ * „Иван Петров“), and write some sounds in several ways ("Yulia", "Julia"). A single letter is an
+ * initial.
  */
-function words(text: string): string[] {
-  return text
+function nameParts(name: string): { text: string; initial: boolean }[] {
+  return name
     .toLowerCase()
-    .replace(/[а-я]/g, (letter) => LATIN[letter] ?? letter)
-    .replace(/[yj]/g, 'i')
-    .replace(/w/g, 'v')
-    .replace(/([a-z])\1+/g, '$1')
     .split(/[\s.,'"-]+/)
-    .filter((word) => word.length >= 2);
+    .filter((word) => word.length > 0)
+    .map((word) => ({
+      text: word
+        .replace(/[а-я]/g, (letter) => LATIN[letter] ?? letter)
+        .replace(/[yj]/g, 'i')
+        .replace(/w/g, 'v')
+        .replace(/([a-z])\1+/g, '$1'),
+      initial: word.length === 1,
+    }));
+}
+
+function words(name: string): string[] {
+  return nameParts(name)
+    .filter((part) => !part.initial)
+    .map((part) => part.text);
+}
+
+/**
+ * Whether two names are most likely one person's: every part of the shorter one is in the other,
+ * an initial standing for a word that starts with it. A first name alone, or initials alone, say
+ * too little.
+ */
+function sameName(a: string, b: string): boolean {
+  const [shorter, longer] = [nameParts(a), nameParts(b)].sort(
+    (x, y) => x.length - y.length,
+  );
+  if (!shorter.length || (shorter.length === 1 && longer.length > 1)) {
+    return false;
+  }
+  const left = [...longer];
+  let fullWords = 0;
+  for (const part of shorter) {
+    let at = left.findIndex((other) => other.text === part.text);
+    if (at >= 0 && !part.initial) {
+      fullWords += 1;
+    } else if (at < 0) {
+      at = left.findIndex(
+        (other) =>
+          (part.initial && other.text.startsWith(part.text)) ||
+          (other.initial && part.text.startsWith(other.text)),
+      );
+    }
+    if (at < 0) {
+      return false;
+    }
+    left.splice(at, 1);
+  }
+  return fullWords > 0;
 }
 
 /**
@@ -144,7 +188,7 @@ export function suggestProfiles<T extends ProfileCandidate>(
 
 /**
  * Whether the profile is most likely the person who registered: the same phone number, or the same
- * name (a middle name or an initial may be missing). Only a first name in common isn't enough: two
+ * name (a middle name may be missing, a word may be an initial). Only a first name in common isn't enough: two
  * people called Ivan are how a wrong profile gets picked.
  */
 export function looksLike(
@@ -152,14 +196,10 @@ export function looksLike(
   profile: ProfileCandidate,
 ): boolean {
   const phone = phoneKey(registration.phone);
-  if (phone && phoneKey(profile.phone) === phone) {
-    return true;
-  }
-  const [shorter, longer] = [
-    words(registration.name),
-    words(profile.name),
-  ].sort((a, b) => a.length - b.length);
-  return shorter.length > 0 && shorter.every((word) => longer.includes(word));
+  return (
+    (!!phone && phoneKey(profile.phone) === phone) ||
+    sameName(registration.name, profile.name)
+  );
 }
 
 /** A trainee or trainer profile as the connect form reads it. */

@@ -120,12 +120,18 @@ describe('accounts helpers', () => {
       expect(looks('Ivan Petrov', 'Petrov, Ivan')).toBe(true);
       expect(looks('Ivan Petrov', 'Иван Стоянов Петров')).toBe(true);
       expect(looks('Ivan Petrov', 'Ivan P.')).toBe(true);
+      expect(looks('Ivan Zhekov', 'Иван Ж.')).toBe(true);
+      expect(looks('Ivan', 'Иван')).toBe(true);
       expect(looks('Julia Zhekova', 'Юлия Жекова')).toBe(true);
       expect(looks('Ivan Petrov', 'Vanko', '0881234567')).toBe(true);
     });
 
     it('not the same person when only the first name is', () => {
       expect(looks('Ivan Petrov', 'Иван Георгиев')).toBe(false);
+      expect(looks('Ivan Petrov', 'Ivan')).toBe(false);
+      expect(looks('Ivan Petrov', 'Ivan G.')).toBe(false);
+      expect(looks('Ivan Petrov', 'Иван Г.')).toBe(false);
+      expect(looks('Ivan Petrov', 'I. P.')).toBe(false);
       expect(looks('Ivan Petrov', 'Maria')).toBe(false);
       expect(looks('Ivan Petrov', '-')).toBe(false);
     });
