@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
+  inject,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink, UrlTree } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -26,6 +27,7 @@ import { ExerciseVideoComponent } from '../trainee-schedule/exercise-video.compo
 import { LeaderboardListComponent } from './leaderboard-list.component';
 import { canLogResults } from './records-access';
 import { scoreText, scoringText } from './score-format';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * A benchmark's or heavy lift's page (`/records/:id`, everyone): what it is (description,
@@ -51,6 +53,7 @@ import { scoreText, scoringText } from './score-format';
   styleUrl: './benchmark-detail.component.scss',
 })
 export class BenchmarkDetailComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   readonly canLog: boolean;
   readonly isAdmin: boolean;
 
@@ -148,26 +151,35 @@ export class BenchmarkDetailComponent implements OnInit {
   }
 
   /** An admin removes someone's result from the leaderboard (their next best takes its place). */
-  deleteEntry(entry: LeaderboardEntry): void {
+  deleteEntry(entry: LeaderboardEntry): Promise<void> {
     const question = this.language.t('records.detail.deleteEntryConfirm', {
       name: entry.name,
     });
-    this.deleteResult(entry.resultId, question);
+    return this.deleteResult(entry.resultId, question);
   }
 
-  deleteMine(result: BenchmarkResult): void {
+  deleteMine(result: BenchmarkResult): Promise<void> {
     const question = this.language.t('records.detail.deleteMineConfirm', {
       day: this.day(result.performedOn),
     });
-    this.deleteResult(result.id, question);
+    return this.deleteResult(result.id, question);
   }
 
-  private deleteResult(id: string, question: string): void {
-    if (this.deletingId || !window.confirm(question)) {
+  private async deleteResult(id: string, question: string): Promise<void> {
+    if (this.deletingId) {
+      return;
+    }
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('records.detail.deleteConfirmTitle'),
+      message: question,
+      confirm: this.language.t('common.delete'),
+    });
+    if (!confirmed || this.deletingId) {
       return;
     }
     this.deletingId = id;
     this.actionError = null;
+    this.changeDetector.detectChanges();
     this.benchmarks.deleteResult(id).subscribe({
       next: () => {
         this.deletingId = null;

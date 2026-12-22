@@ -1,4 +1,5 @@
 import { apiError } from '../support/api-mock';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -427,15 +428,11 @@ test.describe('J19 self-registration', () => {
           exact: true,
         })
         .selectOption('trainee-3');
-      let asked = '';
-      page.once('dialog', (dialog) => {
-        asked = dialog.message();
-        void dialog.dismiss();
-      });
       await form
         .getByRole('button', { name: t('accountsAdmin.connect.submit') })
         .click();
-      expect(asked).toContain('Maria Ilieva');
+      const asked = await answerConfirmation(page, false);
+      expect(asked.message).toContain('Maria Ilieva');
       expect(api.calls('POST', '/api/accounts/acc-1/link')).toHaveLength(0);
     },
   );

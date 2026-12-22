@@ -35,6 +35,7 @@ import {
   newLevel,
 } from './badge-admin';
 import { BadgeImageFieldComponent } from './badge-image-field.component';
+import { ConfirmService } from '../../../components/confirm-dialog/confirm.service';
 
 const MEASURES: AchievementMeasure[] = [
   'TRAININGS',
@@ -46,7 +47,7 @@ const MEASURES: AchievementMeasure[] = [
 /**
  * An achievement (`/badges/catalogue/achievements/new` and `/:id`, ADMIN): name, what it counts
  * (fixed once created), active, and its levels in order (threshold and material), each with its
- * artwork once saved. Delete (behind `window.confirm`) while nobody has earned it.
+ * artwork once saved. Delete (after a confirmation) while nobody has earned it.
  */
 @Component({
   selector: 'app-achievement-edit',
@@ -64,6 +65,7 @@ const MEASURES: AchievementMeasure[] = [
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class AchievementEditComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly badges = inject(BadgesService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
@@ -203,21 +205,23 @@ export class AchievementEditComponent implements OnInit {
     });
   }
 
-  remove(): void {
-    if (!this.saved) return;
-    if (
-      !window.confirm(
-        this.language.t('badges.admin.confirmDelete', {
-          name: this.saved.name,
-        }),
-      )
-    ) {
+  async remove(): Promise<void> {
+    const saved = this.saved;
+    if (!saved) return;
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('badges.admin.confirmDeleteTitle'),
+      message: this.language.t('badges.admin.confirmDelete', {
+        name: saved.name,
+      }),
+      confirm: this.language.t('common.delete'),
+    });
+    if (!confirmed) {
       return;
     }
     this.saving = true;
     this.errorMessage = null;
     this.cdr.detectChanges();
-    this.badges.deleteAchievement(this.saved.id).subscribe({
+    this.badges.deleteAchievement(saved.id).subscribe({
       next: () => {
         this.saving = false;
         void this.router.navigate(['/badges/catalogue']);

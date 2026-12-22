@@ -8,6 +8,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
 import { FakePushBrowser, TEST_PUBLIC_KEY } from '../../../testing/push';
@@ -224,7 +225,6 @@ describe('NotificationSettingsComponent', () => {
 
   it('lists the devices and removes another one after asking', async () => {
     await create();
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     await open(settings({ devices: [phone] }));
 
     const row = page.query('[data-testid="push-device-device-phone"]')!;
@@ -234,9 +234,13 @@ describe('NotificationSettingsComponent', () => {
     expect(row.textContent).not.toContain(texts.devices.thisDevice);
 
     await page.click('[data-testid="push-device-remove-device-phone"]');
-    expect(confirm).toHaveBeenCalledWith(
-      'Stop notifications on Chrome on Android?',
-    );
+    expect(await answerConfirm(true)).toEqual({
+      title: texts.devices.removeConfirmTitle,
+      message: 'Stop notifications on Chrome on Android?',
+      confirm: 'Remove',
+      cancel: 'Cancel',
+    });
+    await page.settle();
     const remove = http.expectOne('/api/push/subscriptions/device-phone');
     expect(remove.request.method).toBe('DELETE');
     remove.flush(null);

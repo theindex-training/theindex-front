@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { mockStaffHome, sessionsResponse, trainer } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -158,15 +159,14 @@ test.describe('J4 attendance history', () => {
           trainerId: 'trainer-1',
         });
 
-      page.once('dialog', (dialog) => {
-        expect(dialog.message()).toContain('Georgi Dimitrov');
-        void dialog.dismiss();
-      });
       await deleteButtons(page, 'Georgi Dimitrov').click();
+      expect((await answerConfirmation(page, false)).message).toContain(
+        'Georgi Dimitrov',
+      );
       expect(api.calls('DELETE', /^\/api\/attendance\//)).toHaveLength(0);
 
-      page.once('dialog', (dialog) => void dialog.accept());
       await deleteButtons(page, 'Georgi Dimitrov').click();
+      await answerConfirmation(page);
       await expect(deleteButtons(page, 'Georgi Dimitrov')).toHaveCount(0);
       expect(api.calls('DELETE', '/api/attendance/a2')).toHaveLength(1);
       await expect
@@ -207,8 +207,8 @@ test.describe('J4 attendance history', () => {
       await page.goto('/attendance');
 
       await expect(deleteButtons(page, 'Ivan Petrov')).toHaveCount(2);
-      page.once('dialog', (dialog) => void dialog.accept());
       await deleteButtons(page, 'Ivan Petrov').first().click();
+      await answerConfirmation(page);
       await expect(deleteButtons(page, 'Ivan Petrov')).toHaveCount(1);
       expect(api.calls('DELETE', /^\/api\/attendance\//)).toHaveLength(1);
     },

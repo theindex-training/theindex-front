@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
+  inject,
 } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
@@ -36,6 +37,7 @@ import {
 } from './schedule-days.component';
 import { changedSlotFields } from './schedule-slot-form';
 import { timeRange } from './schedule-slot-form.component';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * A gym's usual week (ADMIN): its trainings, Monday to Sunday. Trainers and admins create real
@@ -56,6 +58,7 @@ import { timeRange } from './schedule-slot-form.component';
   templateUrl: './schedule-template.component.html',
 })
 export class ScheduleTemplateComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   gymId = '';
   template: ScheduleTemplate | null = null;
   trainingTimes: TrainingTime[] = [];
@@ -180,14 +183,23 @@ export class ScheduleTemplateComponent implements OnInit {
     });
   }
 
-  removeSlot(view: ScheduleSlotView): void {
+  async removeSlot(view: ScheduleSlotView): Promise<void> {
     const slot = this.template?.slots.find((s) => s.id === view.id);
-    if (!slot || !window.confirm(this.confirmText(slot))) {
+    if (!slot) {
+      return;
+    }
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('schedules.template.confirmRemoveTitle'),
+      message: this.confirmText(slot),
+      confirm: this.language.t('common.remove'),
+    });
+    if (!confirmed) {
       return;
     }
     this.removingId = slot.id;
     this.actionError = null;
     this.editing = null;
+    this.changeDetector.detectChanges();
     this.schedules.deleteTemplateSlot(slot.id).subscribe({
       next: () => {
         this.removingId = null;

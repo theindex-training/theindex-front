@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import {
   AccountCorrection,
@@ -68,7 +69,6 @@ describe('AccountDetailsComponent', () => {
 
   afterEach(() => {
     http.verify();
-    vi.restoreAllMocks();
   });
 
   /**
@@ -285,8 +285,8 @@ describe('AccountDetailsComponent', () => {
     ]);
 
     // Only the first name is the same, so it is asked about.
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await page.submit('[data-testid="account-connect"]');
+    await answerConfirm(true);
     const req = http.expectOne('/api/accounts/a1/link');
     expect(req.request.body).toEqual({
       profileType: 'trainee',
@@ -408,8 +408,8 @@ describe('AccountDetailsComponent', () => {
     ]);
 
     await page.select('#account-link-profile', 't1');
-    vi.spyOn(window, 'confirm').mockReturnValue(true);
     await page.submit('[data-testid="account-connect"]');
+    await answerConfirm(true);
     const { body, options } = apiError(
       'This trainee already has an account',
       409,
@@ -421,7 +421,6 @@ describe('AccountDetailsComponent', () => {
 
   it('deletes an unconnected account after confirming, then goes back to the list', async () => {
     await open(waiting());
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     const deleteButton = () =>
       page
         .queryAll<HTMLButtonElement>('button')
@@ -429,13 +428,20 @@ describe('AccountDetailsComponent', () => {
 
     deleteButton().click();
     await page.settle();
+    expect(await answerConfirm('close')).toEqual({
+      title: en.accountsAdmin.delete.title,
+      message: en.accountsAdmin.delete.confirm.replace(
+        '{email}',
+        'ivan@example.com',
+      ),
+      confirm: en.accountsAdmin.delete.submit,
+      cancel: en.common.cancel,
+    });
+    await page.settle();
     http.expectNone('/api/accounts/a1/permanent');
-    expect(confirm).toHaveBeenCalledWith(
-      en.accountsAdmin.delete.confirm.replace('{email}', 'ivan@example.com'),
-    );
 
-    confirm.mockReturnValue(true);
     deleteButton().click();
+    await answerConfirm(true);
     await page.settle();
     http
       .expectOne({ method: 'DELETE', url: '/api/accounts/a1/permanent' })
@@ -470,7 +476,6 @@ describe('AccountDetailsComponent', () => {
   });
 
   it('asks before connecting to someone whose name and phone both differ', async () => {
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     await open(waiting(), [
       {
         id: 't1',
@@ -492,27 +497,40 @@ describe('AccountDetailsComponent', () => {
 
     await page.select('#account-link-profile', 't1');
     await page.submit('[data-testid="account-connect"]');
+    const asked = await answerConfirm(false);
+    expect(asked).toEqual({
+      title: en.accountsAdmin.connect.confirmDifferentTitle,
+      message: expect.stringContaining(
+        'Ivan Petrov (+359 88 123 4567)',
+      ) as string,
+      confirm: en.accountsAdmin.connect.submit,
+      cancel: en.common.cancel,
+    });
+    expect(asked.message).toContain('Georgi Dimov (0899 000 111)');
+    await page.settle();
     http.expectNone('/api/accounts/a1/link');
-    const asked = confirm.mock.calls[0][0]!;
-    expect(asked).toContain('Ivan Petrov (+359 88 123 4567)');
-    expect(asked).toContain('Georgi Dimov (0899 000 111)');
 
-    confirm.mockReturnValue(true);
     await page.submit('[data-testid="account-connect"]');
-    expect(
-      (
-        http.expectOne('/api/accounts/a1/link').request.body as {
-          profileId: string;
-        }
-      ).profileId,
-    ).toBe('t1');
+    await answerConfirm(true);
+    const request = http.expectOne('/api/accounts/a1/link');
+    expect((request.request.body as { profileId: string }).profileId).toBe(
+      't1',
+    );
+    // While it is sent, the button says so and can't be pressed again.
+    const button = page.query<HTMLButtonElement>(
+      '[data-testid="account-connect"] button[type="submit"]',
+    )!;
+    expect(button.disabled).toBe(true);
+    expect(button.textContent.trim()).toBe(en.accountsAdmin.connect.connecting);
+    const { body, options } = apiError('Try again', 409);
+    request.flush(body, options);
+    await page.settle();
 
     // The same phone is enough not to ask.
-    confirm.mockClear();
     await page.select('#account-link-profile', 't2');
     await page.submit('[data-testid="account-connect"]');
+    expect(openConfirm()).toBeNull();
     http.expectOne('/api/accounts/a1/link');
-    expect(confirm).not.toHaveBeenCalled();
   });
 
   describe('correcting a wrong connection', () => {

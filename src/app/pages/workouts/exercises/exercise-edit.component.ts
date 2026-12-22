@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   OnInit,
+  inject,
 } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,6 +23,7 @@ import {
   exercisePayload,
   fillExerciseForm,
 } from './exercise-form';
+import { ConfirmService } from '../../../components/confirm-dialog/confirm.service';
 
 /** Creates an exercise (`/workouts/exercises/new`) or edits and deletes one (`/:id/edit`). */
 @Component({
@@ -46,6 +48,7 @@ import {
   `,
 })
 export class ExerciseEditComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   readonly form: ExerciseForm;
 
   /** Null on the create page. */
@@ -141,19 +144,25 @@ export class ExerciseEditComponent implements OnInit {
   }
 
   /** Asks first. The API refuses an exercise that workouts use; its message says so. */
-  deleteExercise(): void {
+  async deleteExercise(): Promise<void> {
     if (!this.exercise || this.submitting || this.deleting) {
       return;
     }
     const question = this.language.t('workouts.exercises.edit.deleteConfirm', {
       name: this.exercise.name,
     });
-    if (!window.confirm(question)) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('workouts.exercises.edit.deleteConfirmTitle'),
+      message: question,
+      confirm: this.language.t('common.delete'),
+    });
+    if (!confirmed || !this.exercise || this.deleting) {
       return;
     }
 
     this.deleting = true;
     this.errorMessage = null;
+    this.changeDetector.detectChanges();
     this.exercisesService.delete(this.exercise.id).subscribe({
       next: () => {
         this.deleting = false;

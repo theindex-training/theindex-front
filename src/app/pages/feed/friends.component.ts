@@ -43,6 +43,7 @@ import {
   parseFriendsTab,
   withRelation,
 } from './friends-view';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * Friends in the feed (`/feed/friends`, members): three tabs (`?tab=`, the entry replaced). Friends
@@ -72,6 +73,7 @@ import {
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class FriendsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   private readonly friends = inject(FriendsService);
   private readonly language = inject(LanguageService);
   private readonly format = inject(LocaleFormatService);
@@ -248,14 +250,18 @@ export class FriendsComponent implements OnInit {
   }
 
   /** An action from a row's friend button or a friend's menu. */
-  act(person: FeedMember, action: FriendAction): void {
+  async act(person: FeedMember, action: FriendAction): Promise<void> {
     const id = person.accountId;
     if (!id) return;
     if (
       action === 'unfriend' &&
-      !window.confirm(
-        this.language.t('feed.friends.unfriendConfirm', { name: person.name }),
-      )
+      !(await this.confirmService.ask({
+        title: this.language.t('feed.friends.unfriendConfirmTitle'),
+        message: this.language.t('feed.friends.unfriendConfirm', {
+          name: person.name,
+        }),
+        confirm: this.language.t('feed.friends.unfriend'),
+      }))
     ) {
       return;
     }

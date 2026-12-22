@@ -35,6 +35,7 @@ import {
   photoFileProblem,
   turned,
 } from './profile-photo';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * The profile photo section of My details: the photo (or initials), then Upload / Choose another,
@@ -57,6 +58,7 @@ import {
   styleUrl: './profile-photo.component.scss',
 })
 export class ProfilePhotoComponent {
+  private readonly confirmService = inject(ConfirmService);
   @Input({ required: true }) name = '';
   @Input() photo: ProfilePhoto | null = null;
   @Output() readonly photoChange = new EventEmitter<ProfilePhoto | null>();
@@ -213,12 +215,18 @@ export class ProfilePhotoComponent {
     });
   }
 
-  remove(): void {
-    if (!window.confirm(this.language.t('myDetails.photo.removeConfirm'))) {
+  async remove(): Promise<void> {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('myDetails.photo.removeConfirmTitle'),
+      message: this.language.t('myDetails.photo.removeConfirm'),
+      confirm: this.language.t('common.remove'),
+    });
+    if (!confirmed) {
       return;
     }
     this.clearMessages();
     this.removing = true;
+    this.changeDetector.detectChanges();
     this.profiles.removePhoto().subscribe({
       next: () => {
         this.removing = false;

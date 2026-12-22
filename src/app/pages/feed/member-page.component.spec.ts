@@ -7,6 +7,7 @@ import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
+import { answerConfirm, openConfirm } from '../../../testing/confirm';
 import { PageDriver, driver } from '../../../testing/dom';
 import { joinedPost, member, recordPost } from '../../../testing/feed';
 import { signInAs } from '../../../testing/jwt';
@@ -209,9 +210,14 @@ describe('MemberPageComponent', () => {
     // Friends need no button: "Friends since" says it.
     expect(page.query('[data-testid="member-actions"]')).toBeNull();
     expect(openMenu()).toEqual(['Unfriend', 'Block']);
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
     page.query<HTMLButtonElement>('[data-testid="member-unfriend"]')!.click();
-    expect(confirm).toHaveBeenCalledWith('Unfriend Ana? They aren’t told.');
+    expect(await answerConfirm(false)).toEqual({
+      title: 'Unfriend',
+      message: 'Unfriend Ana? They aren’t told.',
+      confirm: 'Unfriend',
+      cancel: 'Cancel',
+    });
+    await page.settle();
     http.expectNone('/api/friends/account-ana');
   });
 
@@ -231,15 +237,36 @@ describe('MemberPageComponent', () => {
 
   it('blocks after confirming and goes back to the feed', async () => {
     await open(ana());
-    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
     expect(openMenu()).toEqual(['Block']);
     page.query<HTMLButtonElement>('[data-testid="member-block"]')!.click();
-    expect(confirm.mock.calls[0][0]).toContain('Block Ana?');
+    const asked = await answerConfirm(true);
+    expect(asked.title).toBe('Block member');
+    expect(asked.message).toContain('Block Ana?');
+    expect(asked.confirm).toBe('Block');
     const block = http.expectOne('/api/friends/blocks/account-ana');
     expect(block.request.method).toBe('PUT');
     block.flush({ relation: 'BLOCKED' });
     await page.settle();
     expect(TestBed.inject(Router).url).toBe('/feed');
+  });
+
+  it('going to another member while Block is asked blocks nobody', async () => {
+    await open(ana());
+    openMenu();
+    page.query<HTMLButtonElement>('[data-testid="member-block"]')!.click();
+    expect(openConfirm()?.message).toContain('Block Ana?');
+
+    // The browser's Back, say: the page is reused for Boris.
+    await harness.navigateByUrl('/members/account-boris', MemberPageComponent);
+    expect(openConfirm()).toBeNull();
+    http
+      .expectOne('/api/members/account-boris')
+      .flush(ana({ member: member('Boris') }));
+    http
+      .expectOne(`/api/feed?member=account-boris&limit=${FEED_PAGE_SIZE}`)
+      .flush({ posts: [], nextCursor: null });
+    await page.settle();
+    http.expectNone((req) => req.url.startsWith('/api/friends/blocks'));
   });
 
   it('a failed action says so and keeps the page', async () => {

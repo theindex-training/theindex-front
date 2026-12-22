@@ -18,7 +18,7 @@ test.describe('J13 content publishing', () => {
       name: t('content.articles.settings.title'),
     });
   const confirmDialog = (page: Page, key: string) =>
-    page.getByRole('dialog', {
+    page.getByRole('alertdialog', {
       name: t(`content.articles.confirm.${key}.title`),
     });
   const status = (page: Page) => page.getByTestId('article-status');
@@ -117,7 +117,8 @@ test.describe('J13 content publishing', () => {
       expect(current().published).toMatchObject({ excerpt: 'Първи стъпки.' });
       await expect(publishButton(page)).toBeDisabled();
 
-      // Unpublish asks first; Cancel changes nothing.
+      // Unpublish asks first. Escape and a click outside don't answer; Cancel and the close
+      // button (×) change nothing.
       const unpublish = settings(page).getByRole('button', {
         name: t('content.articles.actions.unpublish'),
       });
@@ -126,8 +127,17 @@ test.describe('J13 content publishing', () => {
       await expect(askUnpublish).toContainText(
         t('content.articles.confirm.unpublish.message'),
       );
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await page.mouse.click(5, 5);
+      await expect(askUnpublish).toBeVisible();
       await askUnpublish
         .getByRole('button', { name: t('common.cancel') })
+        .click();
+      await expect(askUnpublish).toBeHidden();
+      await unpublish.click();
+      await askUnpublish
+        .getByRole('button', { name: t('common.close') })
         .click();
       await expect(askUnpublish).toBeHidden();
       expect(api.calls('POST', '/api/articles/a-1/unpublish')).toHaveLength(0);

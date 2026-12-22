@@ -9,6 +9,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import {
   SegmentedControlComponent,
@@ -86,6 +87,7 @@ type Correcting = 'change' | 'disconnect';
   templateUrl: './account-details.component.html',
 })
 export class AccountDetailsComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   readonly typeOptions: SegmentedOption<ProfileType>[] = [
     { value: 'trainee', label: 'accountsAdmin.connect.trainee' },
     { value: 'trainer', label: 'accountsAdmin.connect.trainer' },
@@ -262,7 +264,7 @@ export class AccountDetailsComponent implements OnInit {
     this.fillForm();
   }
 
-  connect(): void {
+  async connect(): Promise<void> {
     this.errorMessage = null;
     this.successMessage = null;
     const profileId = this.form.controls.profileId.value;
@@ -278,7 +280,7 @@ export class AccountDetailsComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    if (!this.confirmPerson(profileId)) {
+    if (!(await this.confirmPerson(profileId)) || this.connecting) {
       return;
     }
 
@@ -366,20 +368,23 @@ export class AccountDetailsComponent implements OnInit {
     );
   }
 
-  deletePermanently(): void {
+  async deletePermanently(): Promise<void> {
     if (!this.account) {
       return;
     }
-    const confirmed = window.confirm(
-      this.i18n.t('accountsAdmin.delete.confirm', {
+    const confirmed = await this.confirmService.ask({
+      title: this.i18n.t('accountsAdmin.delete.title'),
+      message: this.i18n.t('accountsAdmin.delete.confirm', {
         email: this.account.email ?? '',
       }),
-    );
-    if (!confirmed) {
+      confirm: this.i18n.t('accountsAdmin.delete.submit'),
+    });
+    if (!confirmed || !this.account) {
       return;
     }
     this.errorMessage = null;
     this.deleting = true;
+    this.changeDetector.detectChanges();
     this.accountsService.deletePermanently(this.account.id).subscribe({
       next: () => {
         this.deleting = false;
@@ -402,6 +407,7 @@ export class AccountDetailsComponent implements OnInit {
     fallback: string,
   ): void {
     this.connecting = true;
+    this.changeDetector.detectChanges();
     request.subscribe({
       next: (account) => {
         this.connecting = false;
@@ -428,7 +434,7 @@ export class AccountDetailsComponent implements OnInit {
    * Connecting to someone whose name and phone both differ from what the person registered is
    * most likely a wrong pick, so it is asked about; false when the admin says no.
    */
-  private confirmPerson(profileId: string): boolean {
+  private async confirmPerson(profileId: string): Promise<boolean> {
     const registration = this.account?.registration;
     const profile =
       this.mode === 'existing'
@@ -437,8 +443,9 @@ export class AccountDetailsComponent implements OnInit {
     if (!registration || !profile || looksLike(registration, profile)) {
       return true;
     }
-    return window.confirm(
-      this.i18n.t('accountsAdmin.connect.confirmDifferent', {
+    return this.confirmService.ask({
+      title: this.i18n.t('accountsAdmin.connect.confirmDifferentTitle'),
+      message: this.i18n.t('accountsAdmin.connect.confirmDifferent', {
         person: registration.name,
         personPhone: registration.phone,
         profile: profile.name,
@@ -446,7 +453,13 @@ export class AccountDetailsComponent implements OnInit {
           ? profile.phone
           : this.i18n.t('common.dash'),
       }),
-    );
+      confirm: this.i18n.t(
+        this.correction
+          ? 'accountsAdmin.correct.change'
+          : 'accountsAdmin.connect.submit',
+      ),
+      tone: 'primary',
+    });
   }
 
   /** Whether the wrong profile's details can be sent (there are none for one just created). */

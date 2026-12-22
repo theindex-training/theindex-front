@@ -1,5 +1,6 @@
 import { Page } from '@playwright/test';
 import { gym, mockStaffHome, trainer } from '../support/data';
+import { answerConfirmation } from '../support/confirm';
 import { expect, test } from '../support/fixtures';
 import { t } from '../support/i18n';
 
@@ -270,10 +271,12 @@ test.describe('J16 schedules', () => {
       await expect(thursdayDay.getByText('Helen')).toBeVisible();
 
       // Reviewed: publish it for trainees.
-      page.once('dialog', (dialog) => void dialog.accept());
       await page
         .getByRole('button', { name: t('schedules.week.publish') })
         .click();
+      expect((await answerConfirmation(page)).title).toBe(
+        t('schedules.week.confirmPublishTitle'),
+      );
       await expect
         .poll(() => api.calls('POST', '/api/schedules/week-1/publish').length)
         .toBe(1);

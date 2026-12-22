@@ -25,6 +25,7 @@ import {
 } from '../../services/feed.service';
 import { FeedPostComponent } from './feed-post.component';
 import { REACTION_EMOJI, withMyReaction } from './feed-view';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 /**
  * A list of feed posts and everything one can do with them: react (shown at once, set back if the
@@ -49,6 +50,7 @@ import { REACTION_EMOJI, withMyReaction } from './feed-view';
   changeDetection: ChangeDetectionStrategy.Eager,
 })
 export class FeedListComponent {
+  private readonly confirmService = inject(ConfirmService);
   private readonly feed = inject(FeedService);
   private readonly language = inject(LanguageService);
   private readonly cdr = inject(ChangeDetectorRef);
@@ -94,8 +96,14 @@ export class FeedListComponent {
     });
   }
 
-  report(post: FeedPost): void {
-    if (!window.confirm(this.language.t('feed.reports.confirmPost'))) return;
+  async report(post: FeedPost): Promise<void> {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('feed.reports.confirmPostTitle'),
+      message: this.language.t('feed.reports.confirmPost'),
+      confirm: this.language.t('feed.reports.report'),
+      tone: 'primary',
+    });
+    if (!confirmed) return;
     this.run(post, this.feed.reportPost(post.id), () => {
       this.actionNotice = i18nMessage('feed.reports.thanks');
     });
@@ -115,8 +123,13 @@ export class FeedListComponent {
     this.run(post, this.feed.show(post.id), (updated) => this.replace(updated));
   }
 
-  remove(post: FeedPost): void {
-    if (!window.confirm(this.language.t('feed.actions.removeConfirm'))) return;
+  async remove(post: FeedPost): Promise<void> {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('feed.actions.removeConfirmTitle'),
+      message: this.language.t('feed.actions.removeConfirm'),
+      confirm: this.language.t('common.remove'),
+    });
+    if (!confirmed) return;
     this.run(post, this.feed.remove(post.id), () => {
       this.posts = this.posts.filter((p) => p.id !== post.id);
       this.postsChange.emit(this.posts);

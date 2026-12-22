@@ -14,6 +14,7 @@ import {
   LeaderboardEntry,
 } from '../../services/benchmarks.service';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
+import { answerConfirm } from '../../../testing/confirm';
 import { signInAs } from '../../../testing/jwt';
 import { BenchmarkDetailComponent } from './benchmark-detail.component';
 import { RecordsComponent } from './records.component';
@@ -389,12 +390,15 @@ describe('records pages', () => {
         myResult(),
         myResult({ id: 'mine-2', personalBest: false, timeSeconds: 300 }),
       ]);
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       await choose('mine-1', 'delete');
-      expect(confirm).toHaveBeenCalledWith(
-        "Delete your Fran result of 20 Jun 2026? This can't be undone.",
-      );
+      expect(await answerConfirm(true)).toEqual({
+        title: texts.mine.deleteConfirmTitle,
+        message:
+          "Delete your Fran result of 20 Jun 2026? This can't be undone.",
+        confirm: 'Delete',
+        cancel: 'Cancel',
+      });
+      await page.settle();
       const del = http.expectOne('/api/benchmark-results/mine-1');
       expect(del.request.method).toBe('DELETE');
       del.flush({ deleted: true });
@@ -416,18 +420,18 @@ describe('records pages', () => {
 
     it('deletes nothing when the question is answered no', async () => {
       await openMine([myResult()]);
-      vi.spyOn(window, 'confirm').mockReturnValue(false);
-
       await choose('mine-1', 'delete');
+      await answerConfirm(false);
+      await page.settle();
       http.expectNone('/api/benchmark-results/mine-1');
       expect(page.query(row('mine-1'))).not.toBeNull();
     });
 
     it('shows a failed delete above the list and keeps the result', async () => {
       await openMine([myResult()]);
-      vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       await choose('mine-1', 'delete');
+      await answerConfirm(true);
+      await page.settle();
       refuse(
         http.expectOne('/api/benchmark-results/mine-1'),
         'Result not found',
@@ -516,12 +520,14 @@ describe('records pages', () => {
     it('deletes one of my results after asking, then reloads', async () => {
       await setUp('TRAINEE');
       await openFran();
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
-
       await page.click('[data-testid="my-result-mine-1"] button');
-      expect(confirm).toHaveBeenCalledWith(
-        "Delete your result of 20 Jun 2026? This can't be undone.",
-      );
+      expect(await answerConfirm(true)).toEqual({
+        title: texts.detail.deleteConfirmTitle,
+        message: "Delete your result of 20 Jun 2026? This can't be undone.",
+        confirm: 'Delete',
+        cancel: 'Cancel',
+      });
+      await page.settle();
       const del = http.expectOne('/api/benchmark-results/mine-1');
       expect(del.request.method).toBe('DELETE');
       del.flush({ deleted: true });
@@ -553,14 +559,16 @@ describe('records pages', () => {
       // No profile: no log button and no "My results".
       expect(page.query('[data-testid="log-result"]')).toBeNull();
       expect(page.text()).not.toContain(texts.detail.mine);
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
-
       await page.click('[aria-label="Delete the result of Mia"]');
-      expect(confirm).toHaveBeenCalled();
+      expect((await answerConfirm(false)).message).toBe(
+        'Delete the result of Mia? Their next best result takes its place.',
+      );
+      await page.settle();
       http.expectNone('/api/benchmark-results/r-Mia');
 
-      confirm.mockReturnValue(true);
       await page.click('[aria-label="Delete the result of Mia"]');
+      await answerConfirm(true);
+      await page.settle();
       refuse(
         http.expectOne('/api/benchmark-results/r-Mia'),
         'Result not found',

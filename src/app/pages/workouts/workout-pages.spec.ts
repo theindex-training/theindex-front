@@ -7,6 +7,7 @@ import { TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
+import { answerConfirm } from '../../../testing/confirm';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
 import { ExerciseEditComponent } from './exercises/exercise-edit.component';
@@ -393,7 +394,6 @@ describe('workouts area pages', () => {
     });
 
     it('edits an exercise, and deletes it only after a yes', async () => {
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       await open('/workouts/exercises/e-pull/edit');
       http.expectOne('/api/exercises/e-pull').flush(PULL_UP);
       await page.settle();
@@ -403,12 +403,19 @@ describe('workouts area pages', () => {
       );
 
       await page.click('[data-testid="exercise-delete"]');
-      expect(confirm).toHaveBeenCalledWith(
-        "Delete “Pull-up”? An exercise used in workouts can't be deleted, only made inactive.",
-      );
+      expect(await answerConfirm(false)).toEqual({
+        title: texts.exercises.edit.deleteConfirmTitle,
+        message:
+          "Delete “Pull-up”? An exercise used in workouts can't be deleted, only made inactive.",
+        confirm: 'Delete',
+        cancel: 'Cancel',
+      });
+      await page.settle();
+      http.expectNone('/api/exercises/e-pull');
 
-      confirm.mockReturnValue(true);
       await page.click('[data-testid="exercise-delete"]');
+      await answerConfirm(true);
+      await page.settle();
       const refusal = apiError('"Pull-up" is used in workouts', 409);
       const del = http.expectOne('/api/exercises/e-pull');
       expect(del.request.method).toBe('DELETE');
@@ -681,14 +688,21 @@ describe('workouts area pages', () => {
     });
 
     it('deletes the workout only after a yes', async () => {
-      const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
       await openForm('/workouts/w1/edit', HELEN);
 
       await page.click('[data-testid="workout-delete"]');
-      expect(confirm).toHaveBeenCalledWith(texts.form.deleteConfirm);
+      expect(await answerConfirm(false)).toEqual({
+        title: texts.form.deleteConfirmTitle,
+        message: texts.form.deleteConfirm,
+        confirm: 'Delete',
+        cancel: 'Cancel',
+      });
+      await page.settle();
+      http.expectNone('/api/workouts/w1');
 
-      confirm.mockReturnValue(true);
       await page.click('[data-testid="workout-delete"]');
+      await answerConfirm(true);
+      await page.settle();
       const del = http.expectOne('/api/workouts/w1');
       expect(del.request.method).toBe('DELETE');
       del.flush({ deleted: true });

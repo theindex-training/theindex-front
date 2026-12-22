@@ -33,6 +33,7 @@ import { initialGymId, rememberGym } from '../schedules/schedule-gym';
 import { timeRange } from '../schedules/schedule-slot-form.component';
 import { mondayOf } from '../workouts/workouts.component';
 import { HolidayService } from '../../holidays/holiday.service';
+import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -73,6 +74,7 @@ interface TraineeDay {
   ],
 })
 export class TraineeScheduleComponent implements OnInit {
+  private readonly confirmService = inject(ConfirmService);
   gyms: BookingGym[] = [];
   ready = false;
   setupError: UiMessage | null = null;
@@ -277,15 +279,22 @@ export class TraineeScheduleComponent implements OnInit {
     });
   }
 
-  cancel(training: BookableTraining): void {
+  async cancel(training: BookableTraining): Promise<void> {
     const question = this.language.t('traineeSchedule.confirmCancel', {
       training: this.describe(training),
     });
-    if (!window.confirm(question)) {
+    const confirmed = await this.confirmService.ask({
+      title: this.language.t('traineeSchedule.confirmCancelTitle'),
+      message: question,
+      confirm: this.language.t('traineeSchedule.cancel'),
+      cancel: this.language.t('traineeSchedule.keepBooking'),
+    });
+    if (!confirmed) {
       return;
     }
     this.busyId = training.id;
     this.actionError = null;
+    this.changeDetector.detectChanges();
     this.bookings.cancel(training.id).subscribe({
       next: (updated) => {
         this.busyId = null;
