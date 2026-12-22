@@ -2,6 +2,7 @@ import { ContactValues } from '../../components/contact-fields/contact-form';
 import {
   AccountView,
   LinkAccountPayload,
+  ProfileDetailsPayload,
   ProfileType,
 } from '../../services/accounts.service';
 import { optionalText } from '../../utils/contact.util';
@@ -48,9 +49,51 @@ function phoneKey(phone: string | null | undefined): string | null {
   return digits.length >= 6 ? digits.slice(-9) : null;
 }
 
+/** Bulgarian letters in Latin, as names are written in documents. */
+const LATIN: Record<string, string> = {
+  а: 'a',
+  б: 'b',
+  в: 'v',
+  г: 'g',
+  д: 'd',
+  е: 'e',
+  ж: 'zh',
+  з: 'z',
+  и: 'i',
+  й: 'y',
+  к: 'k',
+  л: 'l',
+  м: 'm',
+  н: 'n',
+  о: 'o',
+  п: 'p',
+  р: 'r',
+  с: 's',
+  т: 't',
+  у: 'u',
+  ф: 'f',
+  х: 'h',
+  ц: 'ts',
+  ч: 'ch',
+  ш: 'sh',
+  щ: 'sht',
+  ъ: 'a',
+  ь: 'y',
+  ю: 'yu',
+  я: 'ya',
+};
+
+/**
+ * The words of a name, for comparing: people register in either alphabet ("Ivan Petrov" for
+ * „Иван Петров“), and write some sounds in several ways ("Yulia", "Julia").
+ */
 function words(text: string): string[] {
   return text
     .toLowerCase()
+    .replace(/[а-я]/g, (letter) => LATIN[letter] ?? letter)
+    .replace(/[yj]/g, 'i')
+    .replace(/w/g, 'v')
+    .replace(/([a-z])\1+/g, '$1')
     .split(/[\s.,'"-]+/)
     .filter((word) => word.length >= 2);
 }
@@ -97,6 +140,26 @@ export function suggestProfiles<T extends ProfileCandidate>(
       .filter((entry) => entry.score === 0)
       .map((entry) => entry.profile),
   };
+}
+
+/**
+ * Whether the profile is most likely the person who registered: the same phone number, or the same
+ * name (a middle name or an initial may be missing). Only a first name in common isn't enough: two
+ * people called Ivan are how a wrong profile gets picked.
+ */
+export function looksLike(
+  registration: NonNullable<AccountView['registration']>,
+  profile: ProfileCandidate,
+): boolean {
+  const phone = phoneKey(registration.phone);
+  if (phone && phoneKey(profile.phone) === phone) {
+    return true;
+  }
+  const [shorter, longer] = [
+    words(registration.name),
+    words(profile.name),
+  ].sort((a, b) => a.length - b.length);
+  return shorter.length > 0 && shorter.every((word) => longer.includes(word));
 }
 
 /** A trainee or trainer profile as the connect form reads it. */
@@ -210,7 +273,7 @@ function profileFields(
   };
 }
 
-function registeredFields(
+export function registeredFields(
   profileType: ProfileType,
   registration: AccountView['registration'],
 ): FieldValues {
@@ -228,7 +291,7 @@ function registeredFields(
   };
 }
 
-function hasValue(value: string | null | undefined): value is string {
+export function hasValue(value: string | null | undefined): value is string {
   return !!value?.trim();
 }
 
@@ -254,10 +317,20 @@ export function linkPayload(
   profileId: string | null,
   values: LinkFormValues,
 ): LinkAccountPayload {
-  const { contact } = values;
   return {
     profileType,
     ...(profileId ? { profileId } : {}),
+    ...detailsPayload(profileType, values),
+  };
+}
+
+/** Every field of a profile's form, as the API takes them. */
+export function detailsPayload(
+  profileType: ProfileType,
+  values: LinkFormValues,
+): ProfileDetailsPayload {
+  const { contact } = values;
+  return {
     name: values.name.trim(),
     nickname: optionalText(values.nickname),
     phone: contact.phone,

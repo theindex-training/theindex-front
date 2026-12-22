@@ -43,6 +43,16 @@
           </dd>
         </div>
       </dl>
+      @if (isAdmin && account) {
+        <p class="text-muted">
+          {{ 'accounts.wrongPerson' | transloco }}
+          <a
+            [routerLink]="['/accounts', account.id]"
+            data-testid="account-correct-link"
+            >{{ 'accounts.wrongPersonLink' | transloco }}</a
+          >
+        </p>
+      }
 
       <form
         class="form-stack panel-section"

@@ -140,6 +140,22 @@ describe.each(CASES)('%s account page', (_, testCase) => {
     expect(router.url).toBe(url);
   }
 
+  it('admins get a link to the account’s own page, where a wrong connection is corrected', async () => {
+    const link = () =>
+      page.query<HTMLAnchorElement>('[data-testid="account-correct-link"]');
+    await open('none');
+    expect(link()).toBeNull();
+
+    await harness.navigateByUrl('/');
+    await open('linked');
+    expect(link()!.getAttribute('href')).toBe('/accounts/acc1');
+
+    signInAs('TRAINER');
+    await harness.navigateByUrl('/');
+    await open('linked');
+    expect(link()).toBeNull();
+  });
+
   describe('without an account (create)', () => {
     beforeEach(() => open('none'));
 

@@ -907,9 +907,10 @@ Since the trainings calendar, the phone test fixes the clock to 31 Oct 2026 so i
 2. Desktop, trainee: `/workouts/schedule/:id` is out of reach and loads nothing.
 
 ### J19. Self-registration (P1) [desktop, mobile]
-✅ `e2e/journeys/j19-self-registration.e2e.ts`, 2 tests (4 runs).
+✅ `e2e/journeys/j19-self-registration.e2e.ts`, 3 tests (6 runs). Unit specs: `pages/accounts/account-correction.spec.ts`, the correction block of `account-details.component.spec.ts`, `looksLike` in `accounts.spec.ts`, the link in `account-pages.spec.ts`.
 1. Desktop and phone, visitor: Sign in → Create one → the form; without the consent nothing is sent; with it, the exact body is posted and the card says what happens next; signing in before an admin connects the account shows the translated "not connected yet" message and stays on Sign in.
 2. Desktop and phone, admin: Accounts asks for `link=unlinked`; the waiting account opens on Existing profile with only the list (no fields or Connect); picking the trainee who already exists keeps what they registered, shows the profile's nickname, counts two differences and shows the profile's phone under the field; Use it takes it, and Connect posts every field with the `profileId`; the page links to the trainee.
+3. Desktop and phone, admin: an account connected to the wrong trainee before the app kept earlier details: Change profile, the right trainee, the wrong one's own name typed (its field starts empty), what happens listed; one `relink` with every field of both and the `currentProfileId`. Then Disconnect (`unlink`) brings the connect form back, and connecting to someone with another name and phone asks first; answered no, nothing is sent.
 
 ### J20. First-login account setup (P0) [desktop, mobile]
 ✅ `e2e/journeys/j20-account-setup.e2e.ts`, 2 tests (4 runs). Unit specs: `account-setup.component.spec.ts`, `setup.guard.spec.ts`, `account-setup.service.spec.ts`, the interceptor's 403, the login redirects and the route table. Two deliberate breaks (the guard letting everyone through, the password left out of the body) were each caught.

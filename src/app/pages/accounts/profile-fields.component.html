@@ -1,0 +1,70 @@
+<div class="form-row">
+  <div class="form-field">
+    <label class="form-field__label" [for]="idPrefix + '-name'">{{
+      'accountsAdmin.fields.name' | transloco
+    }}</label>
+    <input
+      [id]="idPrefix + '-name'"
+      type="text"
+      [formControl]="form.controls.name"
+      [attr.aria-describedby]="
+        nameDifference
+          ? idPrefix + '-name-help ' + idPrefix + '-name-diff'
+          : idPrefix + '-name-help'
+      "
+      [attr.aria-invalid]="invalid('name')"
+    />
+    @if (invalid('name')) {
+      <span class="form-field__error" [id]="idPrefix + '-name-help'">{{
+        'accountsAdmin.connect.nameError' | transloco
+      }}</span>
+    } @else {
+      <span class="form-field__hint" [id]="idPrefix + '-name-help'">{{
+        'accountsAdmin.connect.nameHint' | transloco
+      }}</span>
+    }
+    @if (nameDifference; as value) {
+      <app-field-difference
+        [value]="value"
+        [differenceId]="idPrefix + '-name-diff'"
+        (use)="useProfileName()"
+      />
+    }
+  </div>
+
+  <div class="form-field">
+    <label class="form-field__label" [for]="idPrefix + '-nickname'"
+      >{{ 'accountsAdmin.fields.nickname' | transloco }}
+      <span class="form-field__optional">{{
+        'common.optional' | transloco
+      }}</span></label
+    >
+    <input
+      [id]="idPrefix + '-nickname'"
+      type="text"
+      [formControl]="form.controls.nickname"
+      [attr.aria-describedby]="idPrefix + '-nickname-help'"
+      [attr.aria-invalid]="invalid('nickname')"
+    />
+    @if (invalid('nickname')) {
+      <span class="form-field__error" [id]="idPrefix + '-nickname-help'">{{
+        'accountsAdmin.connect.nicknameError' | transloco
+      }}</span>
+    } @else {
+      <span class="form-field__hint" [id]="idPrefix + '-nickname-help'">{{
+        'accountsAdmin.connect.nicknameHint' | transloco
+      }}</span>
+    }
+  </div>
+</div>
+
+<app-contact-fields
+  [idPrefix]="idPrefix"
+  [form]="form.controls.contact"
+  [gyms]="gyms"
+  [gymSubscriptions]="gymSubscriptions"
+  [showGymSubscription]="profileType === 'trainee'"
+  [homeGym]="profileType === 'trainee' ? 'preferred' : 'primary'"
+  [phoneRequired]="false"
+  [differences]="differences"
+/>

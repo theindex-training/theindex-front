@@ -5,22 +5,10 @@ import {
   OnInit,
   inject,
 } from '@angular/core';
-import {
-  FormControl,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
-import { ContactFieldsComponent } from '../../components/contact-fields/contact-fields.component';
-import { FieldDifferenceComponent } from '../../components/field-difference/field-difference.component';
-import {
-  contactForm,
-  contactValues,
-  fillContactForm,
-} from '../../components/contact-fields/contact-form';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import {
   SegmentedControlComponent,
@@ -33,6 +21,7 @@ import { LocaleFormatService } from '../../i18n/locale-format.service';
 import { apiErrorMessage, i18nMessage, UiMessage } from '../../i18n/ui-message';
 import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import {
+  AccountCorrection,
   AccountsService,
   AccountView,
   ProfileType,
@@ -49,23 +38,34 @@ import {
   socialProfileUrl,
 } from '../../utils/contact.util';
 import { displayValue } from '../../utils/display.util';
-import { trimmedLength } from '../../utils/form-validators.util';
+import { previousDifferences, previousFormValues } from './account-correction';
 import {
   accountName,
+  detailsPayload,
   LinkableProfile,
   LinkDifferences,
   linkFormValues,
   linkPayload,
+  looksLike,
   profileDifferences,
   suggestProfiles,
 } from './accounts';
+import { CorrectionEffectsComponent } from './correction-effects.component';
+import {
+  fillProfileForm,
+  profileForm,
+  profileFormValues,
+  ProfileFieldsComponent,
+} from './profile-fields.component';
 
 type ProfileMode = 'new' | 'existing';
+type Correcting = 'change' | 'disconnect';
 
 /**
  * One account (ADMIN): what the person registered and, while it isn't connected, connecting it to
  * a trainee or trainer profile (a new one or an existing one) with the values the admin decides,
- * or deleting it for good.
+ * or deleting it for good. A wrong connection is corrected here too: the account is connected to
+ * another profile in one step, or disconnected, and the wrong profile gets its details back.
  */
 @Component({
   selector: 'app-account-details',
@@ -76,9 +76,9 @@ type ProfileMode = 'new' | 'existing';
     TranslocoPipe,
     UiMessagePipe,
     EnumLabelPipe,
-    ContactFieldsComponent,
-    FieldDifferenceComponent,
+    CorrectionEffectsComponent,
     PageHeaderComponent,
+    ProfileFieldsComponent,
     SegmentedControlComponent,
     StatusDotComponent,
   ],
@@ -97,19 +97,12 @@ export class AccountDetailsComponent implements OnInit {
   ];
   readonly networks = SOCIAL_NETWORKS;
 
-  readonly contact = contactForm({ phoneRequired: false });
   readonly form = new FormGroup({
     profileId: new FormControl('', { nonNullable: true }),
-    name: new FormControl('', {
-      nonNullable: true,
-      validators: [Validators.required, trimmedLength(2, 100)],
-    }),
-    nickname: new FormControl('', {
-      nonNullable: true,
-      validators: [trimmedLength(1, 50)],
-    }),
-    contact: this.contact,
+    details: profileForm(),
   });
+  /** The details the wrong profile gets back, while its connection is corrected. */
+  readonly previousForm = profileForm();
 
   account: AccountView | null = null;
   loading = true;
@@ -127,6 +120,12 @@ export class AccountDetailsComponent implements OnInit {
 
   gyms: NamedOption[] = [];
   gymSubscriptions: NamedOption[] = [];
+
+  /** Which correction of the connection is open; its data once loaded. */
+  correcting: Correcting | null = null;
+  correction: AccountCorrection | null = null;
+  correctionError: UiMessage | null = null;
+  previousDifferences: LinkDifferences = {};
 
   connecting = false;
   deleting = false;
@@ -191,6 +190,18 @@ export class AccountDetailsComponent implements OnInit {
     );
   }
 
+  /** The connect form: for an account that waits, and for changing a wrong profile. */
+  get showConnect(): boolean {
+    return (
+      this.canConnect || (this.correcting === 'change' && !!this.correction)
+    );
+  }
+
+  /** Only a trainee's or trainer's connection can be corrected. */
+  get canCorrect(): boolean {
+    return !!this.account?.profile && this.account.role !== 'ADMIN';
+  }
+
   get title(): string {
     return this.account ? accountName(this.account) : '';
   }
@@ -210,8 +221,8 @@ export class AccountDetailsComponent implements OnInit {
     return socialProfileUrl(network, value);
   }
 
-  invalid(name: 'name' | 'nickname' | 'profileId'): boolean {
-    const control = this.form.controls[name];
+  get profileIdInvalid(): boolean {
+    const control = this.form.controls.profileId;
     return control.touched && control.invalid;
   }
 
@@ -246,26 +257,6 @@ export class AccountDetailsComponent implements OnInit {
     return Object.keys(this.differences).length;
   }
 
-  /** The differences shown under the contact fields (the name has its own). */
-  get contactDifferences(): LinkDifferences {
-    const contact = { ...this.differences };
-    delete contact.name;
-    return contact;
-  }
-
-  /** The profile's name, while the name field holds something else; '' otherwise. */
-  get nameDifference(): string {
-    const name = this.differences.name;
-    return name && name.trim() !== this.form.controls.name.value.trim()
-      ? name
-      : '';
-  }
-
-  useProfileName(): void {
-    this.form.controls.name.setValue(this.differences.name ?? '');
-    this.form.controls.name.markAsDirty();
-  }
-
   /** A profile was picked: the form starts from its values (and the registration's). */
   pickProfile(): void {
     this.fillForm();
@@ -278,42 +269,101 @@ export class AccountDetailsComponent implements OnInit {
     if (this.mode === 'existing' && !profileId) {
       this.form.controls.profileId.setErrors({ required: true });
     }
-    if (this.form.invalid || (this.mode === 'existing' && !profileId)) {
+    const previousOk = this.previousValid();
+    if (
+      !previousOk ||
+      this.form.invalid ||
+      (this.mode === 'existing' && !profileId)
+    ) {
       this.form.markAllAsTouched();
       return;
     }
+    if (!this.confirmPerson(profileId)) {
+      return;
+    }
 
-    const raw = this.form.getRawValue();
     const payload = linkPayload(
       this.profileType,
       this.mode === 'existing' ? profileId : null,
-      {
-        name: raw.name,
-        nickname: raw.nickname,
-        contact: contactValues(this.contact),
-      },
+      profileFormValues(this.form.controls.details),
     );
+    const { id } = this.account!;
+    if (this.correction) {
+      this.save(
+        this.accountsService.relink(id, {
+          ...payload,
+          ...this.previousPayload(this.correction),
+        }),
+        (account) =>
+          i18nMessage('accountsAdmin.correct.changed', {
+            name: account.profile?.name ?? '',
+          }),
+        'accountsAdmin.correct.changeError',
+      );
+    } else {
+      this.save(
+        this.accountsService.link(id, payload),
+        (account) =>
+          i18nMessage('accountsAdmin.connect.success', {
+            name: account.profile?.name ?? '',
+          }),
+        'accountsAdmin.connect.error',
+      );
+    }
+  }
 
-    this.connecting = true;
-    this.accountsService.link(this.account!.id, payload).subscribe({
-      next: (account) => {
-        this.connecting = false;
-        this.account = account;
-        this.candidateCache.clear();
-        this.successMessage = i18nMessage('accountsAdmin.connect.success', {
-          name: account.profile?.name ?? '',
-        });
+  /** Opens "Change profile" or "Disconnect": both start from what the profile stored before. */
+  startCorrection(kind: Correcting): void {
+    this.correcting = kind;
+    this.correction = null;
+    this.correctionError = null;
+    this.errorMessage = null;
+    this.successMessage = null;
+    this.accountsService.correction(this.account!.id).subscribe({
+      next: (correction) => {
+        this.correction = correction;
+        const values = previousFormValues(
+          correction,
+          this.account!.registration,
+        );
+        fillProfileForm(this.previousForm, values);
+        this.previousDifferences = previousDifferences(correction, values);
+        if (kind === 'change') {
+          this.resetConnect();
+        }
         this.changeDetector.detectChanges();
       },
       error: (error: unknown) => {
-        this.connecting = false;
-        this.errorMessage = apiErrorMessage(
+        this.correcting = null;
+        this.correctionError = apiErrorMessage(
           error,
-          'accountsAdmin.connect.error',
+          'accountsAdmin.correct.loadError',
         );
         this.changeDetector.detectChanges();
       },
     });
+  }
+
+  cancelCorrection(): void {
+    this.correcting = null;
+    this.correction = null;
+    this.errorMessage = null;
+  }
+
+  disconnect(): void {
+    this.errorMessage = null;
+    if (!this.correction || !this.previousValid()) {
+      return;
+    }
+    const name = this.correction.before?.name ?? this.account!.profile!.name;
+    this.save(
+      this.accountsService.unlink(
+        this.account!.id,
+        this.previousPayload(this.correction),
+      ),
+      () => i18nMessage('accountsAdmin.correct.disconnected', { name }),
+      'accountsAdmin.correct.disconnectError',
+    );
   }
 
   deletePermanently(): void {
@@ -346,6 +396,88 @@ export class AccountDetailsComponent implements OnInit {
     });
   }
 
+  private save(
+    request: Observable<AccountView>,
+    success: (account: AccountView) => UiMessage,
+    fallback: string,
+  ): void {
+    this.connecting = true;
+    request.subscribe({
+      next: (account) => {
+        this.connecting = false;
+        this.account = account;
+        const disconnected = this.correcting === 'disconnect';
+        this.correcting = null;
+        this.correction = null;
+        this.candidateCache.clear();
+        this.successMessage = success(account);
+        if (disconnected) {
+          this.resetConnect();
+        }
+        this.changeDetector.detectChanges();
+      },
+      error: (error: unknown) => {
+        this.connecting = false;
+        this.errorMessage = apiErrorMessage(error, fallback);
+        this.changeDetector.detectChanges();
+      },
+    });
+  }
+
+  /**
+   * Connecting to someone whose name and phone both differ from what the person registered is
+   * most likely a wrong pick, so it is asked about; false when the admin says no.
+   */
+  private confirmPerson(profileId: string): boolean {
+    const registration = this.account?.registration;
+    const profile =
+      this.mode === 'existing'
+        ? this.candidates?.find((c) => c.id === profileId)
+        : undefined;
+    if (!registration || !profile || looksLike(registration, profile)) {
+      return true;
+    }
+    return window.confirm(
+      this.i18n.t('accountsAdmin.connect.confirmDifferent', {
+        person: registration.name,
+        personPhone: registration.phone,
+        profile: profile.name,
+        profilePhone: profile.phone
+          ? profile.phone
+          : this.i18n.t('common.dash'),
+      }),
+    );
+  }
+
+  /** Whether the wrong profile's details can be sent (there are none for one just created). */
+  private previousValid(): boolean {
+    if (!this.correction || this.correction.createdByLink) {
+      return true;
+    }
+    this.previousForm.markAllAsTouched();
+    return this.previousForm.valid;
+  }
+
+  private previousPayload(correction: AccountCorrection) {
+    return {
+      currentProfileId: correction.profileId,
+      ...(correction.createdByLink
+        ? {}
+        : {
+            previous: detailsPayload(
+              correction.profileType,
+              profileFormValues(this.previousForm),
+            ),
+          }),
+    };
+  }
+
+  /** The connect form from the start: an existing trainee, none picked. */
+  private resetConnect(): void {
+    this.mode = 'existing';
+    this.setType('trainee');
+  }
+
   private prepareMode(): void {
     this.fillForm();
     if (this.mode === 'existing') {
@@ -372,10 +504,7 @@ export class AccountDetailsComponent implements OnInit {
       this.profileType,
       profile,
     );
-    this.form.controls.name.setValue(values.name);
-    this.form.controls.nickname.setValue(values.nickname);
-    fillContactForm(this.contact, values.contact);
-    this.form.controls.name.markAsUntouched();
+    fillProfileForm(this.form.controls.details, values);
   }
 
   private loadCandidates(): void {
@@ -393,7 +522,10 @@ export class AccountDetailsComponent implements OnInit {
       type === 'trainee' ? this.trainees.list(true) : this.trainers.list(true);
     request.subscribe({
       next: (profiles) => {
-        const free = profiles.filter((p) => p.isActive && !p.accountId);
+        const free = profiles.filter(
+          (p) =>
+            p.isActive && !p.accountId && p.id !== this.account?.profile?.id,
+        );
         this.candidateCache.set(type, free);
         if (this.profileType === type) {
           this.setCandidates(free);
