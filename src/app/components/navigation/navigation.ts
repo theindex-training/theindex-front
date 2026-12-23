@@ -141,6 +141,12 @@ const STAFF_GROUPS: NavGroup[] = [
         icon: 'award',
         roles: ['ADMIN'],
       },
+      {
+        label: 'nav.feedback',
+        route: '/feedback/inbox',
+        icon: 'message-circle',
+        roles: ['ADMIN'],
+      },
     ],
   },
 ];

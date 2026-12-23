@@ -50,6 +50,12 @@
   .segmented--fit {
     grid-auto-columns: auto;
   }
+
+  // Four Bulgarian labels still fit at 320px.
+  .segmented--fit .segmented__option {
+    padding: 0 clamp(0.375rem, 2vw, var(--space-2));
+    font-size: clamp(var(--text-sm), 4.2vw, var(--text-base));
+  }
 }
 
 .segmented__option:hover {

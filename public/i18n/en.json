@@ -52,7 +52,8 @@
       "page": "Page {page}",
       "pageOf": "Page {page} of {count}",
       "perPage": "Per page"
-    }
+    },
+    "sendFeedback": "Send feedback"
   },
   "nav": {
     "mainLabel": "Main",
@@ -92,7 +93,8 @@
     },
     "badges": "Badges",
     "badgeCatalogue": "Badges",
-    "feed": "Feed"
+    "feed": "Feed",
+    "feedback": "Feedback"
   },
   "enums": {
     "role": {
@@ -168,6 +170,17 @@
       "SILVER": "Silver",
       "GOLD": "Gold",
       "DIAMOND": "Diamond"
+    },
+    "feedbackCategory": {
+      "DEFECT": "Problem",
+      "QUESTION": "Question",
+      "FEATURE_REQUEST": "Feature request",
+      "OTHER": "Other"
+    },
+    "feedbackStatus": {
+      "NEW": "New",
+      "ADDRESSED": "Addressed",
+      "DECLINED": "Declined"
     }
   },
   "trainees": {
@@ -2331,7 +2344,8 @@
       "consent": "When you agreed to the processing of your data.",
       "technical": "Technical data: when you open the app, our servers receive your IP address and browser details needed for the connection and for security.",
       "app": "The app on your phone: if you add The Index to your home screen, we record when you first and last opened it from there and on which kind of device (Android, iPhone or a computer), to see how many members use it.",
-      "google": "If you sign in with Google: Google sends us your name and email. We use the email only to find your account and keep nothing else from your Google account."
+      "google": "If you sign in with Google: Google sends us your name and email. We use the email only to find your account and keep nothing else from your Google account.",
+      "feedback": "Feedback: what you send to the administrators, when, and their reply. Only you and the administrators see it."
     },
     "purposes": {
       "heading": "Why we use it, and on what basis",
@@ -2362,7 +2376,8 @@
       "yours": "We keep your photo, social profiles and results until you remove them or your profile is deleted. When we connect your account to your profile, we keep the details the profile had before with the account, so that a wrong connection can be corrected, until the account is disconnected or deleted.",
       "notifications": "We delete notifications 6 months after we send them.",
       "feed": "We delete Feed posts 12 months after they are posted. Friendships, requests and blocks are kept until you or the other member end them, or an account is deleted; a declined request is kept for 30 days.",
-      "technical": "We keep technical server records briefly, as long as security needs them."
+      "technical": "We keep technical server records briefly, as long as security needs them.",
+      "feedback": "We keep the feedback you send, with your name, so we can improve the app. It stays after your account is deleted; you can ask us to delete it."
     },
     "storage": {
       "heading": "Cookies and data in your browser",
@@ -2712,6 +2727,16 @@
       "friendAccepted": {
         "title": "{name} accepted your friend request",
         "text": "You now see what you share with friends."
+      },
+      "feedbackSubmitted": {
+        "title": "New feedback: {category}",
+        "titlePlain": "New feedback",
+        "from": "From {name}"
+      },
+      "feedbackClosed": {
+        "addressed": "Your feedback was addressed",
+        "declined": "Your feedback was declined",
+        "reply": "Reply: {text}"
       }
     },
     "settingsLink": "Notification settings",
@@ -2803,6 +2828,10 @@
         "REPORTS": {
           "label": "Reports in the feed",
           "description": "Posts and comments members report."
+        },
+        "FEEDBACK": {
+          "label": "Feedback",
+          "description": "What happens to the feedback you send and, for administrators, new feedback."
         }
       },
       "quiet": {
@@ -3569,6 +3598,70 @@
       "text": "Add The Index to your home screen, so it's one tap away.",
       "done": "You're already using it from your home screen.",
       "unsupported": "This browser can't add apps to your home screen. Open the page in Chrome, Edge or Safari to add it."
+    }
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "subtitle": "Report a problem, ask a question or suggest something to the administrators of The Index.",
+    "form": {
+      "label": "New feedback",
+      "category": "What is it about?",
+      "choose": "Choose…",
+      "categoryError": "Choose what it is about.",
+      "message": "Your message",
+      "messageHint": "{count} of {max} characters.",
+      "messageError": "Write between 1 and {max} characters ({count} now).",
+      "send": "Send feedback",
+      "sending": "Sending...",
+      "sent": "Thank you! The administrators have your feedback. You will get a notification when they review it.",
+      "error": "Your feedback can’t be sent right now."
+    },
+    "mine": {
+      "title": "What you sent",
+      "loading": "Loading your feedback",
+      "loadErrorTitle": "Couldn’t load your feedback",
+      "loadError": "Your feedback can’t be loaded right now.",
+      "emptyTitle": "Nothing sent yet",
+      "emptyMessage": "The feedback you send shows here, with its status and the reply.",
+      "reply": "Reply"
+    },
+    "fields": {
+      "from": "From",
+      "message": "Message",
+      "sent": "Sent",
+      "closed": "Reviewed",
+      "reply": "Reply"
+    },
+    "inbox": {
+      "subtitle": "Problems, questions and ideas sent by everyone who uses the app.",
+      "filter": {
+        "new": "New",
+        "addressed": "Addressed",
+        "declined": "Declined"
+      },
+      "range": "{from}–{to} of {total}",
+      "loading": "Loading feedback",
+      "loadErrorTitle": "Couldn’t load the feedback",
+      "loadError": "The feedback can’t be loaded right now.",
+      "emptyNewTitle": "No new feedback",
+      "emptyTitle": "No feedback here",
+      "emptyMessage": "Feedback people send shows here, and you get a notification.",
+      "tableLabel": "Feedback table",
+      "detailsColumn": "Details",
+      "pages": "Feedback pages"
+    },
+    "item": {
+      "back": "Back to feedback",
+      "loading": "Loading the feedback...",
+      "loadError": "This feedback can’t be loaded right now.",
+      "saveError": "The change can’t be saved right now.",
+      "accountDeleted": "account deleted",
+      "replyHint": "The sender gets it in a notification. {count} of {max} characters.",
+      "replyError": "Write at most {max} characters ({count} now).",
+      "noReply": "No reply was sent.",
+      "address": "Mark as addressed",
+      "decline": "Decline",
+      "reopen": "Open again"
     }
   }
 }
