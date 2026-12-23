@@ -2,11 +2,15 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  DestroyRef,
   OnInit,
   inject,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NavigationSkipped, Router } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { Subscription, filter } from 'rxjs';
 import { ChipComponent } from '../../components/chip/chip.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
@@ -49,6 +53,8 @@ export class FeedbackComponent implements OnInit {
   private readonly feedback = inject(FeedbackService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly formBuilder = inject(FormBuilder);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   readonly format = inject(LocaleFormatService);
 
   readonly categories = ENUM_VALUES.feedbackCategory;
@@ -70,14 +76,26 @@ export class FeedbackComponent implements OnInit {
   sent = false;
   sendError: UiMessage | null = null;
 
+  private request?: Subscription;
+
   ngOnInit(): void {
     this.load();
+    // The bell's notification about an outcome leads here; already here, nothing navigates.
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationSkipped),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => this.load());
+    this.destroyRef.onDestroy(() => this.request?.unsubscribe());
   }
 
+  /** Asks for the list; the rows already shown stay meanwhile. Only the latest answer counts. */
   load(): void {
-    this.loading = true;
+    this.request?.unsubscribe();
+    this.loading = !this.items.length;
     this.loadError = null;
-    this.feedback.mine().subscribe({
+    this.request = this.feedback.mine().subscribe({
       next: (items) => {
         this.items = items;
         this.loading = false;
@@ -116,12 +134,10 @@ export class FeedbackComponent implements OnInit {
         this.sending = false;
         this.sent = true;
         this.form.reset();
-        if (this.loading || this.loadError) {
-          // The list isn't here yet, so it may come without the new item: ask again.
-          this.load();
-        } else {
-          this.items = [item, ...this.items];
-        }
+        // A list still on its way (or that failed) may lack the new item: ask again.
+        const askAgain = !!this.loadError || !this.request?.closed;
+        this.items = [item, ...this.items];
+        if (askAgain) this.load();
         this.changeDetector.detectChanges();
       },
       error: (error: unknown) => {

@@ -639,7 +639,7 @@ One spec per service, each method asserting method, URL, query and body. These p
 ### 24. Feedback
 
 **`pages/feedback/feedback.component.spec.ts`, `pages/feedback/feedback-admin.spec.ts`, `components/notifications/notification-view-feed.spec.ts`, `components/navigation/navigation.spec.ts`, `components/user-block/user-block.component.spec.ts`, `app.routes.spec.ts`** (P1)
-- [x] Sending: the category and the trimmed text once, the form cleared and the item first in the list; nothing sent without a category, with blank text or over 2000 characters; a failure keeps the text. The own list with statuses and replies, empty and failed.
+- [x] Sending: the category and the trimmed text once, the form cleared and the item first in the list; nothing sent without a category, with blank text or over 2000 characters; a failure keeps the text. The own list with statuses and replies, empty and failed. From the Codex review on PR #144 (each failed before its fix): a list asked for before the send and answered late doesn't hide the new item, and a notification leading to the page it is on asks for the list again.
 - [x] The inbox: new feedback first (`status=NEW`), who, what and when, each row leading to the item; the filter and page in the address, another filter on page 1; a failed page keeps the rows; a page past the end shows the last one.
 - [x] An item: the sender with a link to their page, or "account deleted"; addressed with the trimmed reply, declined without one, opened again with the reply kept; the bell asked again after a change; a 409 shows the message and the item as it is now; no reply over 1000 characters.
 - [x] The two notifications' texts and links; the page only for admins, "Send feedback" for every role.

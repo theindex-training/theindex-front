@@ -4,7 +4,8 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
 import en from '../../../../public/i18n/en.json';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { feedbackItem } from '../../../testing/feedback';
@@ -22,7 +23,7 @@ describe('FeedbackComponent', () => {
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
-        provideRouter([]),
+        provideRouter([{ path: 'feedback', component: FeedbackComponent }]),
       ],
     });
     http = TestBed.inject(HttpTestingController);
@@ -146,5 +147,44 @@ describe('FeedbackComponent', () => {
     http.expectOne('/api/feedback/mine').flush([]);
     await page.settle();
     expect(page.text()).toContain(copy.mine.emptyTitle);
+  });
+
+  it('keeps what was just sent when the list asked for before it comes late', async () => {
+    await open();
+    const late = http.expectOne('/api/feedback/mine');
+    await fill('OTHER', 'Hello');
+    await page.submit();
+    http.expectOne('/api/feedback').flush(feedbackItem({ id: 'new' }));
+    await page.settle();
+    http.expectOne('/api/feedback/mine').flush([feedbackItem({ id: 'new' })]);
+    if (!late.cancelled) late.flush([]);
+    await page.settle();
+    expect(rows().map((row) => row.dataset['testid'])).toEqual([
+      'feedback-mine-new',
+    ]);
+  });
+
+  it('asks for the list again when a notification leads to the page it is on, keeping what is being written', async () => {
+    const harness = await RouterTestingHarness.create();
+    page = driver(
+      () => harness.routeNativeElement!,
+      () => harness.fixture.whenStable(),
+    );
+    await harness.navigateByUrl('/feedback');
+    http.expectOne('/api/feedback/mine').flush([feedbackItem()]);
+    await page.settle();
+    await page.type('#feedback-message', 'One more thing');
+
+    await TestBed.inject(Router).navigateByUrl('/feedback');
+    // The rows stay while it is asked for.
+    expect(rows()).toHaveLength(1);
+    http
+      .expectOne('/api/feedback/mine')
+      .flush([feedbackItem({ status: 'ADDRESSED', reply: 'Fixed today' })]);
+    await page.settle();
+    expect(rows()[0].textContent).toContain('Fixed today');
+    expect(page.query<HTMLTextAreaElement>('#feedback-message')!.value).toBe(
+      'One more thing',
+    );
   });
 });
