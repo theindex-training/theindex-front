@@ -1,0 +1,177 @@
+<section class="page-stack page-narrow">
+  <app-page-header
+    [title]="
+      item
+        ? (item.category | enumLabel: 'feedbackCategory')
+        : ('nav.feedback' | transloco)
+    "
+    [back]="{
+      label: ('feedback.item.back' | transloco),
+      link: '/feedback/inbox',
+    }"
+  />
+
+  @if (loading) {
+    <p class="notice" role="status">
+      {{ 'feedback.item.loading' | transloco }}
+    </p>
+  } @else if (loadError && !item) {
+    <p class="notice notice--danger" role="alert">
+      {{ loadError | uiMessage }}
+    </p>
+  } @else if (item) {
+    <div class="panel">
+      <dl class="detail-list">
+        <div>
+          <dt>{{ 'feedback.fields.from' | transloco }}</dt>
+          <dd class="person-cell" data-testid="feedback-author">
+            <app-avatar
+              [name]="item.author.name"
+              [photoUrl]="item.author.photoUrl"
+            />
+            <span class="person-cell__text">
+              @if (authorLink; as link) {
+                <a [routerLink]="link">{{ item.author.name }}</a>
+              } @else {
+                <span>{{ item.author.name }}</span>
+              }
+              <span class="person-cell__sub">
+                {{ item.author.role | enumLabel: 'role' }}
+                @if (!item.author.accountId) {
+                  · {{ 'feedback.item.accountDeleted' | transloco }}
+                }
+              </span>
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'feedback.fields.sent' | transloco }}</dt>
+          <dd class="num">{{ format.dateTime(item.createdAt) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'common.status' | transloco }}</dt>
+          <dd data-testid="feedback-status">
+            <app-chip [tone]="tone(item.status)">{{
+              item.status | enumLabel: 'feedbackStatus'
+            }}</app-chip>
+          </dd>
+        </div>
+        @if (item.closedAt) {
+          <div>
+            <dt>{{ 'feedback.fields.closed' | transloco }}</dt>
+            <dd class="num">{{ format.dateTime(item.closedAt) }}</dd>
+          </div>
+        }
+      </dl>
+
+      <section class="panel-section">
+        <h2 class="panel__title">
+          {{ 'feedback.fields.message' | transloco }}
+        </h2>
+        <p
+          class="feedback-text"
+          data-testid="feedback-message"
+          [textContent]="item.message"
+        ></p>
+      </section>
+
+      <section class="panel-section">
+        @if (item.status === 'NEW') {
+          <div class="form-field">
+            <label class="form-field__label" for="feedback-reply"
+              >{{ 'feedback.fields.reply' | transloco }}
+              <span class="form-field__optional">{{
+                'common.optional' | transloco
+              }}</span></label
+            >
+            <textarea
+              id="feedback-reply"
+              rows="4"
+              aria-describedby="feedback-reply-help"
+              [formControl]="reply"
+              [attr.aria-invalid]="reply.invalid"
+            ></textarea>
+            @if (reply.invalid) {
+              <span class="form-field__error" id="feedback-reply-help">{{
+                'feedback.item.replyError'
+                  | transloco: { count: replyLength, max: maxLength }
+              }}</span>
+            } @else {
+              <span class="form-field__hint" id="feedback-reply-help">{{
+                'feedback.item.replyHint'
+                  | transloco: { count: replyLength, max: maxLength }
+              }}</span>
+            }
+          </div>
+        } @else {
+          <h2 class="panel__title">
+            {{ 'feedback.fields.reply' | transloco }}
+          </h2>
+          @if (item.reply) {
+            <p
+              class="feedback-text"
+              data-testid="feedback-reply"
+              [textContent]="item.reply"
+            ></p>
+          } @else {
+            <p class="text-muted">
+              {{ 'feedback.item.noReply' | transloco }}
+            </p>
+          }
+        }
+      </section>
+
+      @if (saveError) {
+        <p class="notice notice--danger" role="alert">
+          {{ saveError | uiMessage }}
+        </p>
+      }
+
+      <div class="form-actions">
+        @if (item.status === 'NEW') {
+          <button
+            class="btn btn--secondary"
+            type="button"
+            data-testid="feedback-decline"
+            [disabled]="saving !== null || reply.invalid"
+            (click)="setStatus('DECLINED')"
+          >
+            {{
+              (saving === 'DECLINED'
+                ? 'common.saving'
+                : 'feedback.item.decline'
+              ) | transloco
+            }}
+          </button>
+          <button
+            class="btn btn--primary"
+            type="button"
+            data-testid="feedback-address"
+            [disabled]="saving !== null || reply.invalid"
+            (click)="setStatus('ADDRESSED')"
+          >
+            {{
+              (saving === 'ADDRESSED'
+                ? 'common.saving'
+                : 'feedback.item.address'
+              ) | transloco
+            }}
+          </button>
+        } @else {
+          <button
+            class="btn btn--ghost"
+            type="button"
+            data-testid="feedback-reopen"
+            [disabled]="saving !== null"
+            (click)="setStatus('NEW')"
+          >
+            {{
+              (saving === 'NEW' ? 'common.saving' : 'feedback.item.reopen')
+                | transloco
+            }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+</section>

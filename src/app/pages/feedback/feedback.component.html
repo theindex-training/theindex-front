@@ -1,0 +1,154 @@
+<section class="page-stack">
+  <app-page-header
+    [title]="'feedback.title' | transloco"
+    [subtitle]="'feedback.subtitle' | transloco"
+  />
+
+  <form
+    class="panel"
+    [formGroup]="form"
+    (ngSubmit)="send()"
+    [attr.aria-label]="'feedback.form.label' | transloco"
+  >
+    <div class="form-grid">
+      <div class="form-row">
+        <div class="form-field">
+          <label class="form-field__label" for="feedback-category">{{
+            'feedback.form.category' | transloco
+          }}</label>
+          <select
+            id="feedback-category"
+            formControlName="category"
+            [attr.aria-describedby]="
+              invalid('category') ? 'feedback-category-help' : null
+            "
+            [attr.aria-invalid]="invalid('category')"
+          >
+            <option value="" disabled>
+              {{ 'feedback.form.choose' | transloco }}
+            </option>
+            @for (category of categories; track category) {
+              <option [value]="category">
+                {{ category | enumLabel: 'feedbackCategory' }}
+              </option>
+            }
+          </select>
+          @if (invalid('category')) {
+            <span class="form-field__error" id="feedback-category-help">{{
+              'feedback.form.categoryError' | transloco
+            }}</span>
+          }
+        </div>
+      </div>
+      <div class="form-field">
+        <label class="form-field__label" for="feedback-message">{{
+          'feedback.form.message' | transloco
+        }}</label>
+        <textarea
+          id="feedback-message"
+          formControlName="message"
+          rows="6"
+          aria-describedby="feedback-message-help"
+          [attr.aria-invalid]="invalid('message')"
+        ></textarea>
+        @if (invalid('message')) {
+          <span class="form-field__error" id="feedback-message-help">{{
+            'feedback.form.messageError'
+              | transloco: { count: length, max: maxLength }
+          }}</span>
+        } @else {
+          <span class="form-field__hint" id="feedback-message-help">{{
+            'feedback.form.messageHint'
+              | transloco: { count: length, max: maxLength }
+          }}</span>
+        }
+      </div>
+    </div>
+
+    @if (sendError) {
+      <p class="notice notice--danger" role="alert">
+        {{ sendError | uiMessage }}
+      </p>
+    }
+    @if (sent) {
+      <p
+        class="notice notice--success"
+        role="status"
+        data-testid="feedback-sent"
+      >
+        {{ 'feedback.form.sent' | transloco }}
+      </p>
+    }
+
+    <div class="form-actions">
+      <button class="btn btn--primary" type="submit" [disabled]="sending">
+        {{
+          (sending ? 'feedback.form.sending' : 'feedback.form.send') | transloco
+        }}
+      </button>
+    </div>
+  </form>
+
+  <section class="page-stack" aria-labelledby="feedback-mine-title">
+    <div class="section-header">
+      <h2 class="panel__title" id="feedback-mine-title">
+        {{ 'feedback.mine.title' | transloco }}
+      </h2>
+    </div>
+
+    @if (loading) {
+      <app-skeleton-list
+        [label]="'feedback.mine.loading' | transloco"
+        [rows]="3"
+      />
+    } @else if (loadError) {
+      <app-empty-state
+        tone="danger"
+        [title]="'feedback.mine.loadErrorTitle' | transloco"
+        [message]="loadError | uiMessage"
+      >
+        <button class="btn btn--secondary" type="button" (click)="load()">
+          {{ 'common.tryAgain' | transloco }}
+        </button>
+      </app-empty-state>
+    } @else if (!items.length) {
+      <app-empty-state
+        icon="message-circle"
+        [title]="'feedback.mine.emptyTitle' | transloco"
+        [message]="'feedback.mine.emptyMessage' | transloco"
+      />
+    } @else {
+      <ul
+        class="list-card"
+        aria-labelledby="feedback-mine-title"
+        data-testid="feedback-mine"
+      >
+        @for (item of items; track item.id) {
+          <li
+            class="feedback-item"
+            [attr.data-testid]="'feedback-mine-' + item.id"
+          >
+            <div class="feedback-item__head">
+              <span class="record__meta">
+                {{ item.category | enumLabel: 'feedbackCategory' }} ·
+                <span class="num">{{ format.dateTime(item.createdAt) }}</span>
+              </span>
+              <app-chip [tone]="tone(item.status)">{{
+                item.status | enumLabel: 'feedbackStatus'
+              }}</app-chip>
+            </div>
+            <p class="feedback-item__text" [textContent]="item.message"></p>
+            @if (item.reply) {
+              <div class="feedback-item__reply">
+                <span class="form-field__label">{{
+                  'feedback.mine.reply' | transloco
+                }}</span>
+                <p class="feedback-item__text" [textContent]="item.reply"></p>
+              </div>
+            }
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</section>

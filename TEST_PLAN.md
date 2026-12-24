@@ -636,6 +636,14 @@ One spec per service, each method asserting method, URL, query and body. These p
 **`push/push-device.spec.ts`, `push/push-invite.component.spec.ts`, `services/push.service.spec.ts`, `pages/notifications/notification-settings.component.spec.ts`, `pages/notifications/notification-open.component.spec.ts`, `components/user-block/user-block.component.spec.ts`, `components/account-menu/account-menu.component.spec.ts`, `app.routes.spec.ts`**
 - [x] The device's state: inside another app's browser, an iPhone outside the home-screen app, no push support, the API without keys, blocked, off, on; the key's bytes and a changed key; the stored device and only the app's own paths. Turning on asks the permission, subscribes with the API's key and sends the platform, browser and language, remembering the device; refused, dismissed or without a worker it says why and sends nothing; turning off deletes the device and unsubscribes. A deliberate sign-out removes the device with the still-valid token; an expired session keeps it (a deliberate break of the listener's condition failed). Another account on the device ends the subscription (a break of the account check failed). The badge follows the unread count; the worker's message navigates. The page: the groups as switches, saved at once and set back on an error, the quiet hours (the same start and end refused), a test push, the devices with This device and Remove after a confirm. The open route marks read and replaces itself with the notification's page, or goes to `/notifications` on an error. The dashboards' invitation (`push/push-invite.component.spec.ts`, `pushInviteWanted` in `push-device.spec.ts`): shown on a device never asked once the API sends push; Turn on asks the browser and adds the device, then links the settings; Not now ends it for good (nothing is asked next time); a closed prompt keeps Turn on, a refusal says so; nothing is asked without push, without the service worker, once the browser was asked, or while the install invitation shows (deliberate breaks of the last two failed).
 
+### 24. Feedback
+
+**`pages/feedback/feedback.component.spec.ts`, `pages/feedback/feedback-admin.spec.ts`, `components/notifications/notification-view-feed.spec.ts`, `components/navigation/navigation.spec.ts`, `components/user-block/user-block.component.spec.ts`, `app.routes.spec.ts`** (P1)
+- [x] Sending: the category and the trimmed text once, the form cleared and the item first in the list; nothing sent without a category, with blank text or over 2000 characters; a failure keeps the text. The own list with statuses and replies, empty and failed. From the Codex review on PR #144 (each failed before its fix): a list asked for before the send and answered late doesn't hide the new item, and a notification leading to the page it is on asks for the list again.
+- [x] The inbox: new feedback first (`status=NEW`), who, what and when, each row leading to the item; the filter and page in the address, another filter on page 1; a failed page keeps the rows; a page past the end shows the last one.
+- [x] An item: the sender with a link to their page, or "account deleted"; addressed with the trimmed reply, declined without one, opened again with the reply kept; the bell asked again after a change; a 409 shows the message and the item as it is now; no reply over 1000 characters.
+- [x] The two notifications' texts and links; the page only for admins, "Send feedback" for every role.
+
 ## Part B — E2E user journeys (Playwright)
 
 ### B0. Setup ✅ (PR 5, together with J1 and J2)
@@ -1005,6 +1013,12 @@ Unit specs also: the Friends tab of the feed (its own requests and new-posts cou
 ✅ `e2e/journeys/j34-push-notifications.e2e.ts`. Unit specs: section 23. Playwright's Chromium has no push service, so no real push is sent.
 1. Desktop, trainee: the account menu links the settings; Reactions start off and switching them on sends `PUT /api/push/settings` with that group alone; quiet hours from 23:00 are saved; removing the phone asks and sends `DELETE /api/push/subscriptions/:id`, leaving no device.
 2. Desktop and phone: `/notifications/:id/open` (where a push leads) sends `POST /:id/read` once and lands on the badge's page; Back returns to the page before.
+
+### J35. Feedback (P1) [desktop, mobile]
+✅ `e2e/journeys/j35-feedback.e2e.ts`. Unit specs: section 24.
+1. Trainee: "Send feedback" in the account menu; a feature request is sent (`POST /api/feedback`) and listed as New.
+2. Admin: the notification opens the item; "Mark as addressed" with a reply sends `PATCH /api/feedback/:id` and shows it addressed; Back asks the inbox for the new ones.
+3. Trainee: the notification leads to `/feedback`, where the item is addressed with the reply.
 
 ---
 

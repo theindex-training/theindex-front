@@ -1,0 +1,187 @@
+<section class="page-stack" [attr.aria-busy]="updating || null">
+  <app-page-header
+    [title]="'nav.feedback' | transloco"
+    [subtitle]="'feedback.inbox.subtitle' | transloco"
+  />
+
+  <div class="list-toolbar" #listTop>
+    <app-segmented-control
+      [label]="'common.status' | transloco"
+      [options]="filterOptions"
+      [fit]="true"
+      [value]="filter"
+      (valueChange)="changeFilter($event)"
+    />
+    @if (shownRange; as range) {
+      <p
+        class="list-toolbar__count"
+        data-testid="list-count"
+        aria-live="polite"
+      >
+        {{ range }}
+      </p>
+    }
+  </div>
+
+  @if (pageErrorMessage) {
+    <div class="notice notice--danger notice--retry">
+      <span role="alert">{{ pageErrorMessage | uiMessage }}</span>
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </div>
+  }
+
+  @if (loading) {
+    <app-skeleton-list
+      [label]="'feedback.inbox.loading' | transloco"
+      [rows]="5"
+    />
+  } @else if (errorMessage) {
+    <app-empty-state
+      tone="danger"
+      [title]="'feedback.inbox.loadErrorTitle' | transloco"
+      [message]="errorMessage | uiMessage"
+    >
+      <button class="btn btn--secondary" type="button" (click)="load()">
+        {{ 'common.tryAgain' | transloco }}
+      </button>
+    </app-empty-state>
+  } @else if (!rows.length) {
+    <app-empty-state
+      icon="message-circle"
+      [title]="
+        (filter === 'new'
+          ? 'feedback.inbox.emptyNewTitle'
+          : 'feedback.inbox.emptyTitle'
+        ) | transloco
+      "
+      [message]="'feedback.inbox.emptyMessage' | transloco"
+    >
+      @if (filter !== 'all') {
+        <button
+          class="btn btn--secondary"
+          type="button"
+          (click)="changeFilter('all')"
+        >
+          {{ 'common.showAll' | transloco }}
+        </button>
+      }
+    </app-empty-state>
+  } @else {
+    <div
+      class="data-table-wrap responsive-table"
+      tabindex="0"
+      role="region"
+      [attr.aria-label]="'feedback.inbox.tableLabel' | transloco"
+    >
+      <table class="data-table">
+        <caption class="visually-hidden">
+          {{
+            'nav.feedback' | transloco
+          }}
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">{{ 'feedback.fields.from' | transloco }}</th>
+            <th scope="col">{{ 'feedback.fields.message' | transloco }}</th>
+            <th scope="col">{{ 'feedback.fields.sent' | transloco }}</th>
+            <th scope="col">{{ 'common.status' | transloco }}</th>
+            <th scope="col" class="cell-fit">
+              <span class="visually-hidden">{{
+                'feedback.inbox.detailsColumn' | transloco
+              }}</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of rows; track item.id) {
+            <tr>
+              <td>
+                <div class="person-cell">
+                  <app-avatar
+                    [name]="item.author.name"
+                    [photoUrl]="item.author.photoUrl"
+                  />
+                  <div class="person-cell__text">
+                    <a
+                      class="cell-link"
+                      [routerLink]="['/feedback/inbox', item.id]"
+                      >{{ item.author.name }}</a
+                    >
+                    <span class="person-cell__sub">{{
+                      item.author.role | enumLabel: 'role'
+                    }}</span>
+                  </div>
+                </div>
+              </td>
+              <td class="message-cell">
+                <span class="message-cell__category">{{
+                  item.category | enumLabel: 'feedbackCategory'
+                }}</span>
+                <span class="message-cell__text">{{ item.message }}</span>
+              </td>
+              <td class="num">{{ format.dateTime(item.createdAt) }}</td>
+              <td>
+                <app-chip [tone]="tone(item.status)">{{
+                  item.status | enumLabel: 'feedbackStatus'
+                }}</app-chip>
+              </td>
+              <td class="cell-fit">
+                <!-- Mouse shortcut only; the name link is the accessible link for the row. -->
+                <a
+                  class="row-chevron"
+                  [routerLink]="['/feedback/inbox', item.id]"
+                  tabindex="-1"
+                  aria-hidden="true"
+                >
+                  <app-icon name="chevron-right" />
+                </a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <ul
+      class="list-card responsive-list"
+      [attr.aria-label]="'nav.feedback' | transloco"
+    >
+      @for (item of rows; track item.id) {
+        <li>
+          <app-list-row
+            [link]="['/feedback/inbox', item.id]"
+            [title]="item.author.name"
+            [avatarName]="item.author.name"
+            [avatarPhotoUrl]="item.author.photoUrl"
+          >
+            <span listRowMeta class="row-meta">
+              <span class="message-cell__text">{{ item.message }}</span>
+              <span
+                >{{ item.category | enumLabel: 'feedbackCategory' }} ·
+                <span class="num">{{
+                  format.dateTime(item.createdAt)
+                }}</span></span
+              >
+              @if (filter === 'all') {
+                <app-chip [tone]="tone(item.status)">{{
+                  item.status | enumLabel: 'feedbackStatus'
+                }}</app-chip>
+              }
+            </span>
+          </app-list-row>
+        </li>
+      }
+    </ul>
+
+    <app-pagination
+      [label]="'feedback.inbox.pages' | transloco"
+      [total]="total"
+      [page]="pagerPage"
+      [pageSize]="pagerPageSize"
+      (pageChange)="changePage($event)"
+      (pageSizeChange)="changePageSize($event)"
+    />
+  }
+</section>

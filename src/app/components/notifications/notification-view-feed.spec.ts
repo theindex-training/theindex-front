@@ -130,4 +130,36 @@ describe('notificationView: the feed', () => {
       link: '/members/acc-2',
     });
   });
+
+  it('feedback: an admin is led to the item, its sender to their own feedback', () => {
+    const sent = notification(
+      'FEEDBACK_SUBMITTED',
+      { category: 'QUESTION', name: 'Ana', excerpt: 'Is there parking?' },
+      'fb-1',
+    );
+    expect(notificationView(sent, texts)).toMatchObject({
+      title: 'New feedback: Question',
+      lines: ['From Ana', '“Is there parking?”'],
+      link: '/feedback/inbox/fb-1',
+    });
+    const closed = (params: Record<string, unknown>) =>
+      notificationView(notification('FEEDBACK_CLOSED', params, 'fb-1'), texts);
+    expect(
+      closed({
+        status: 'ADDRESSED',
+        excerpt: 'Is there parking?',
+        reply: 'Behind the gym',
+      }),
+    ).toMatchObject({
+      title: 'Your feedback was addressed',
+      lines: ['“Is there parking?”', 'Reply: Behind the gym'],
+      link: '/feedback',
+    });
+    expect(
+      closed({ status: 'DECLINED', excerpt: 'A pool', reply: null }),
+    ).toMatchObject({
+      title: 'Your feedback was declined',
+      lines: ['“A pool”'],
+    });
+  });
 });

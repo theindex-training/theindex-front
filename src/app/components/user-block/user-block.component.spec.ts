@@ -141,6 +141,7 @@ describe('UserBlockComponent', () => {
         en.common.myProfile,
         en.common.myDetails,
         en.notifications.settingsLink,
+        en.common.sendFeedback,
         en.common.changePassword,
         // jsdom passes for a computer's browser that can install the app.
         en.install.menuItem,
@@ -156,6 +157,7 @@ describe('UserBlockComponent', () => {
     expect(myProfile(admin)).toBeUndefined();
     expect(actions(admin)).toEqual([
       en.notifications.settingsLink,
+      en.common.sendFeedback,
       en.common.changePassword,
       en.install.menuItem,
       en.common.logOut,

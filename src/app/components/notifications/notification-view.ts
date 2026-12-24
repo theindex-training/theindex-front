@@ -1,3 +1,4 @@
+import { enumLabelKey, isKnownEnum } from '../../i18n/enum-labels';
 import { TranslationParams } from '../../i18n/ui-message';
 import { AppNotification } from '../../services/notifications.service';
 import { timePassLastDay } from '../../utils/time-pass.util';
@@ -62,6 +63,10 @@ export function notificationLink(notification: AppNotification): string {
       return '/feed/friends';
     case 'FRIEND_ACCEPTED':
       return `/members/${notification.subjectId}`;
+    case 'FEEDBACK_SUBMITTED':
+      return `/feedback/inbox/${notification.subjectId}`;
+    case 'FEEDBACK_CLOSED':
+      return '/feedback';
     case 'ATTENDANCE_REGISTERED':
     case 'SUBSCRIPTION_SOLD':
     case 'SUBSCRIPTION_ENDING':
@@ -461,6 +466,48 @@ export function notificationView(
         lines: [t('notifications.types.friendAccepted.text')],
         link,
       };
+    case 'FEEDBACK_SUBMITTED': {
+      const category = str(p['category']);
+      const name = str(p['name']);
+      const excerpt = str(p['excerpt']);
+      return {
+        icon: 'message-circle',
+        tone: 'accent',
+        title: isKnownEnum('feedbackCategory', category)
+          ? t('notifications.types.feedbackSubmitted.title', {
+              category: t(enumLabelKey('feedbackCategory', category)),
+            })
+          : t('notifications.types.feedbackSubmitted.titlePlain'),
+        lines: [
+          ...(name
+            ? [t('notifications.types.feedbackSubmitted.from', { name })]
+            : []),
+          ...(excerpt ? [t('common.quoted', { text: excerpt })] : []),
+        ],
+        link,
+      };
+    }
+    case 'FEEDBACK_CLOSED': {
+      const declined = p['status'] === 'DECLINED';
+      const excerpt = str(p['excerpt']);
+      const reply = str(p['reply']);
+      return {
+        icon: 'message-circle',
+        tone: declined ? 'warning' : 'success',
+        title: t(
+          declined
+            ? 'notifications.types.feedbackClosed.declined'
+            : 'notifications.types.feedbackClosed.addressed',
+        ),
+        lines: [
+          ...(excerpt ? [t('common.quoted', { text: excerpt })] : []),
+          ...(reply
+            ? [t('notifications.types.feedbackClosed.reply', { text: reply })]
+            : []),
+        ],
+        link,
+      };
+    }
     default:
       return {
         icon: 'bell',

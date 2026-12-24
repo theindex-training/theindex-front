@@ -62,6 +62,7 @@ describe('AccountMenuComponent', () => {
       en.common.myProfile,
       en.common.myDetails,
       en.notifications.settingsLink,
+      en.common.sendFeedback,
       en.common.changePassword,
       // jsdom passes for a computer's browser that can install the app.
       en.install.menuItem,
@@ -111,7 +112,7 @@ describe('AccountMenuComponent', () => {
     expect(panel()).toBeNull();
   });
 
-  it('gives an admin without a profile Change password and Log out', async () => {
+  it('gives an admin without a profile Send feedback, Change password and Log out', async () => {
     signInAs('ADMIN');
     const { trigger, actions } = await render();
     http.expectNone('/api/my-profile');
@@ -119,6 +120,7 @@ describe('AccountMenuComponent', () => {
     trigger.click();
     expect(actions()).toEqual([
       en.notifications.settingsLink,
+      en.common.sendFeedback,
       en.common.changePassword,
       en.install.menuItem,
       en.common.logOut,

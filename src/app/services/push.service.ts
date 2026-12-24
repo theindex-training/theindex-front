@@ -27,7 +27,8 @@ export type PushGroup =
   | 'REACTIONS'
   | 'ACCOUNTS'
   | 'SETTLEMENTS'
-  | 'REPORTS';
+  | 'REPORTS'
+  | 'FEEDBACK';
 
 /** One of the account's devices that gets push. */
 export interface PushDevice {

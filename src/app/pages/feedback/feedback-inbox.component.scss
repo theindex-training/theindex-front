@@ -1,0 +1,24 @@
+.message-cell {
+  min-width: 14rem;
+}
+
+.message-cell__category {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+// The start of the text; the item's page has all of it.
+.message-cell__text {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow-wrap: anywhere;
+}
+
+.row-meta {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+}

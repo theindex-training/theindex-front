@@ -1,0 +1,27 @@
+.feedback-item {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+}
+
+.feedback-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+// Plain text as it was written, line breaks included.
+.feedback-item__text {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.feedback-item__reply {
+  display: grid;
+  gap: var(--space-1);
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--border-strong);
+}

@@ -352,6 +352,34 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'feedback',
+        title: 'feedback.title',
+        loadComponent: () =>
+          import('./pages/feedback/feedback.component').then(
+            (m) => m.FeedbackComponent,
+          ),
+      },
+      {
+        path: 'feedback/inbox',
+        title: 'nav.feedback',
+        loadComponent: () =>
+          import('./pages/feedback/feedback-inbox.component').then(
+            (m) => m.FeedbackInboxComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
+        path: 'feedback/inbox/:id',
+        title: 'nav.feedback',
+        loadComponent: () =>
+          import('./pages/feedback/feedback-item.component').then(
+            (m) => m.FeedbackItemComponent,
+          ),
+        canActivate: [roleGuard],
+        data: { roles: ['ADMIN'] },
+      },
+      {
         path: 'my-details',
         title: 'myDetails.title',
         loadComponent: () =>

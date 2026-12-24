@@ -33,6 +33,8 @@ export const ENUM_VALUES = {
     'GOLD',
     'DIAMOND',
   ],
+  feedbackCategory: ['DEFECT', 'QUESTION', 'FEATURE_REQUEST', 'OTHER'],
+  feedbackStatus: ['NEW', 'ADDRESSED', 'DECLINED'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type EnumGroup = keyof typeof ENUM_VALUES;

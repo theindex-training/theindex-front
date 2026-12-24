@@ -22,7 +22,9 @@ export type NotificationType =
   | 'FEED_COMMENTS'
   | 'FEED_REPORTED'
   | 'FRIEND_REQUEST'
-  | 'FRIEND_ACCEPTED';
+  | 'FRIEND_ACCEPTED'
+  | 'FEEDBACK_SUBMITTED'
+  | 'FEEDBACK_CLOSED';
 
 /**
  * One notification of the signed-in account (theindex-api `GET /api/notifications`). `params`

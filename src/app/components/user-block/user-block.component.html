@@ -39,6 +39,14 @@
       <app-icon name="bell" />
       {{ 'notifications.settingsLink' | transloco }}
     </a>
+    <a
+      class="user__action"
+      routerLink="/feedback"
+      data-testid="feedback-menu-item"
+    >
+      <app-icon name="message-circle" />
+      {{ 'common.sendFeedback' | transloco }}
+    </a>
     <a class="user__action" routerLink="/change-password">
       <app-icon name="key" />
       {{ 'common.changePassword' | transloco }}
