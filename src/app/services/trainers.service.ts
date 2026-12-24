@@ -70,4 +70,9 @@ export class TrainersService {
   deactivate(id: string): Observable<TrainerProfile> {
     return this.http.delete<TrainerProfile>(`${this.baseUrl}/${id}`);
   }
+
+  /** Makes an inactive profile active again. The API's PATCH refuses a body without the name. */
+  activate(trainer: TrainerProfile): Observable<TrainerProfile> {
+    return this.update(trainer.id, { name: trainer.name, isActive: true });
+  }
 }

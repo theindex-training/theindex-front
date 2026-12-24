@@ -81,15 +81,44 @@
               <dd>{{ account.status | enumLabel: 'accountStatus' }}</dd>
             </div>
           </dl>
+          <app-account-reactivate
+            [account]="account"
+            (activated)="accountActivated()"
+          />
         </section>
       }
 
+      @if (activateError) {
+        <p class="notice notice--danger" role="alert">
+          {{ activateError | uiMessage }}
+        </p>
+      } @else if (activated) {
+        <p class="notice notice--success" role="status">
+          {{ 'trainees.details.activated' | transloco }}
+        </p>
+      }
+
       <div class="form-actions">
-        <a
-          class="btn btn--ghost"
-          [routerLink]="['/trainees', trainee.id, 'delete']"
-          >{{ 'trainees.details.deactivate' | transloco }}</a
-        >
+        @if (trainee.isActive) {
+          <a
+            class="btn btn--ghost"
+            [routerLink]="['/trainees', trainee.id, 'delete']"
+            >{{ 'trainees.details.deactivate' | transloco }}</a
+          >
+        } @else {
+          <button
+            class="btn btn--secondary"
+            type="button"
+            data-testid="trainee-activate"
+            [disabled]="activating"
+            (click)="activate()"
+          >
+            {{
+              (activating ? 'common.activating' : 'trainees.details.activate')
+                | transloco
+            }}
+          </button>
+        }
         <a
           class="btn btn--secondary"
           [routerLink]="['/trainees', trainee.id, 'edit']"

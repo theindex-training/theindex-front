@@ -1,3 +1,4 @@
+import { AccountReactivateComponent } from '../../components/account-reactivate/account-reactivate.component';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -58,6 +59,7 @@ const accountPasswordValidator: ValidatorFn = (
   selector: 'app-trainee-account',
   standalone: true,
   imports: [
+    AccountReactivateComponent,
     UiMessagePipe,
     TranslocoPipe,
     CommonModule,
@@ -230,6 +232,11 @@ export class TraineeAccountComponent implements OnInit {
         this.changeDetector.detectChanges();
       },
     });
+  }
+
+  accountActivated(): void {
+    this.account = { ...this.account!, status: 'ACTIVE' };
+    this.changeDetector.detectChanges();
   }
 
   /** Translation key of the password error, or '' when there is none. */

@@ -61,6 +61,10 @@
           </dd>
         </div>
       </dl>
+      <app-account-reactivate
+        [account]="account"
+        (activated)="accountActivated()"
+      />
 
       @if (account.registration; as reg) {
         <section class="panel-section">

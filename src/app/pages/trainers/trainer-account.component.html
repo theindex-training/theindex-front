@@ -43,6 +43,12 @@
           </dd>
         </div>
       </dl>
+      @if (account) {
+        <app-account-reactivate
+          [account]="account"
+          (activated)="accountActivated()"
+        />
+      }
       @if (isAdmin && account) {
         <p class="text-muted">
           {{ 'accounts.wrongPerson' | transloco }}
@@ -223,7 +229,7 @@
         }
 
         <div class="form-actions">
-          @if (isEditMode) {
+          @if (account?.status === 'ACTIVE') {
             <button
               class="btn btn--danger"
               type="button"

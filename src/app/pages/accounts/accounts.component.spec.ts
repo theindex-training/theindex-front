@@ -162,6 +162,21 @@ describe('AccountsComponent', () => {
     expect(tableRows()[0]).toContain('Person a3');
   });
 
+  it('marks a deactivated account, whether it is connected or not', async () => {
+    expectList('unlinked').flush([
+      account('a1', { status: 'DISABLED' }),
+      account('a2'),
+    ]);
+    await page.settle();
+
+    const disabled = en.enums.accountStatus.DISABLED;
+    expect(tableRows()[0]).toContain(disabled);
+    expect(tableRows()[1]).not.toContain(disabled);
+    const phoneRows = page.queryAll('app-list-row');
+    expect(phoneRows[0].textContent).toContain(disabled);
+    expect(phoneRows[1].textContent).not.toContain(disabled);
+  });
+
   it('searches the loaded accounts by name, email or phone', async () => {
     expectList('unlinked').flush([
       account('a1'),

@@ -9,6 +9,7 @@ import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { Observable } from 'rxjs';
+import { AccountReactivateComponent } from '../../components/account-reactivate/account-reactivate.component';
 import { ConfirmService } from '../../components/confirm-dialog/confirm.service';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import {
@@ -72,6 +73,7 @@ type Correcting = 'change' | 'disconnect';
   selector: 'app-account-details',
   standalone: true,
   imports: [
+    AccountReactivateComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslocoPipe,
@@ -366,6 +368,11 @@ export class AccountDetailsComponent implements OnInit {
       () => i18nMessage('accountsAdmin.correct.disconnected', { name }),
       'accountsAdmin.correct.disconnectError',
     );
+  }
+
+  accountActivated(): void {
+    this.account = { ...this.account!, status: 'ACTIVE' };
+    this.changeDetector.detectChanges();
   }
 
   async deletePermanently(): Promise<void> {

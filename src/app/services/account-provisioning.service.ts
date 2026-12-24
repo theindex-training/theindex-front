@@ -18,6 +18,7 @@ export interface UpdateAccountPayload {
   email?: string;
   password?: string;
   confirmPassword?: string;
+  status?: AccountStatus;
 }
 
 export interface ProvisionedAccount {

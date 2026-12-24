@@ -1,3 +1,4 @@
+import { AccountReactivateComponent } from '../../components/account-reactivate/account-reactivate.component';
 import { SocialLinksComponent } from '../../components/social-links/social-links.component';
 import { CommonModule } from '@angular/common';
 import {
@@ -29,6 +30,7 @@ import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
   selector: 'app-trainer-details',
   standalone: true,
   imports: [
+    AccountReactivateComponent,
     SocialLinksComponent,
     AvatarComponent,
     EnumLabelPipe,
@@ -48,6 +50,10 @@ export class TrainerDetailsComponent implements OnInit {
   account: ProvisionedAccount | null = null;
   loading = true;
   errorMessage: UiMessage | null = null;
+  activating = false;
+  /** Activated on this page just now. */
+  activated = false;
+  activateError: UiMessage | null = null;
 
   constructor(
     private readonly trainersService: TrainersService,
@@ -81,6 +87,36 @@ export class TrainerDetailsComponent implements OnInit {
         this.changeDetector.detectChanges();
       },
     });
+  }
+
+  /** Makes the inactive trainer active again: the way back from the Deactivate page. */
+  activate(): void {
+    if (!this.trainer || this.activating) {
+      return;
+    }
+    this.activating = true;
+    this.activateError = null;
+    this.trainersService.activate(this.trainer).subscribe({
+      next: () => {
+        this.trainer = { ...this.trainer!, isActive: true };
+        this.activating = false;
+        this.activated = true;
+        this.changeDetector.detectChanges();
+      },
+      error: (error) => {
+        this.activateError = apiErrorMessage(
+          error,
+          'trainers.details.activateError',
+        );
+        this.activating = false;
+        this.changeDetector.detectChanges();
+      },
+    });
+  }
+
+  accountActivated(): void {
+    this.account = { ...this.account!, status: 'ACTIVE' };
+    this.changeDetector.detectChanges();
   }
 
   formatNickname(): string {

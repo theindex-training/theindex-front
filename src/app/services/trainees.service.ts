@@ -133,6 +133,11 @@ export class TraineesService {
     return this.http.delete<TraineeProfile>(`${this.baseUrl}/${id}`);
   }
 
+  /** Makes an inactive profile active again. The API's PATCH refuses a body without the name. */
+  activate(trainee: TraineeProfile): Observable<TraineeProfile> {
+    return this.update(trainee.id, { name: trainee.name, isActive: true });
+  }
+
   getMyTrainingInsights(): Observable<TraineeTrainingInsights> {
     return this.http.get<TraineeTrainingInsights>(
       `${this.baseUrl}/me/training-insights`,

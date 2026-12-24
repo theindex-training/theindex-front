@@ -1,3 +1,4 @@
+import { AccountReactivateComponent } from '../../components/account-reactivate/account-reactivate.component';
 import { SocialLinksComponent } from '../../components/social-links/social-links.component';
 import { CommonModule } from '@angular/common';
 import {
@@ -53,6 +54,7 @@ import { ConfirmService } from '../../components/confirm-dialog/confirm.service'
   selector: 'app-trainee-details',
   standalone: true,
   imports: [
+    AccountReactivateComponent,
     SocialLinksComponent,
     UiMessagePipe,
     TranslocoPipe,
@@ -90,6 +92,10 @@ export class TraineeDetailsComponent implements OnInit {
   plansLoading = true;
   subscriptionsLoading = true;
   errorMessage: UiMessage | null = null;
+  activating = false;
+  /** Activated on this page just now. */
+  activated = false;
+  activateError: UiMessage | null = null;
   subscriptionErrorMessage: UiMessage | null = null;
   trainingErrorMessage: UiMessage | null = null;
   private readonly i18n = inject(LanguageService);
@@ -124,6 +130,36 @@ export class TraineeDetailsComponent implements OnInit {
     this.loadSubscriptions(id);
     this.loadTrainings(id);
     this.loadPlans();
+  }
+
+  /** Makes the inactive trainee active again: the way back from the Deactivate page. */
+  activate(): void {
+    if (!this.trainee || this.activating) {
+      return;
+    }
+    this.activating = true;
+    this.activateError = null;
+    this.traineesService.activate(this.trainee).subscribe({
+      next: () => {
+        this.trainee = { ...this.trainee!, isActive: true };
+        this.activating = false;
+        this.activated = true;
+        this.changeDetector.detectChanges();
+      },
+      error: (error) => {
+        this.activateError = apiErrorMessage(
+          error,
+          'trainees.details.activateError',
+        );
+        this.activating = false;
+        this.changeDetector.detectChanges();
+      },
+    });
+  }
+
+  accountActivated(): void {
+    this.account = { ...this.account!, status: 'ACTIVE' };
+    this.changeDetector.detectChanges();
   }
 
   formatNickname(): string {
