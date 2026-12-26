@@ -177,6 +177,31 @@ describe('AccountsComponent', () => {
     expect(phoneRows[1].textContent).not.toContain(disabled);
   });
 
+  it('says when the account of a deleted profile is blocked with it', async () => {
+    expectList('unlinked').flush([
+      account('a1', {
+        status: 'DISABLED',
+        profile: {
+          type: 'trainee',
+          id: 't1',
+          name: 'Ivan Petrov',
+          nickname: null,
+          isActive: false,
+          photoUrl: null,
+        },
+      }),
+    ]);
+    await page.settle();
+
+    for (const row of [
+      tableRows()[0],
+      page.query('app-list-row')!.textContent,
+    ]) {
+      expect(row).toContain(en.accountsAdmin.list.profileDeleted);
+      expect(row).not.toContain(en.enums.accountStatus.DISABLED);
+    }
+  });
+
   it('searches the loaded accounts by name, email or phone', async () => {
     expectList('unlinked').flush([
       account('a1'),

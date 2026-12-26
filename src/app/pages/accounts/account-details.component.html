@@ -61,10 +61,23 @@
           </dd>
         </div>
       </dl>
-      <app-account-reactivate
-        [account]="account"
-        (activated)="accountActivated()"
-      />
+      @if (blockedWithProfile) {
+        <p
+          class="notice notice--warning"
+          role="status"
+          data-testid="account-profile-deleted"
+        >
+          {{ 'accountsAdmin.details.profileDeleted' | transloco }}
+          <a [routerLink]="profileLink">{{
+            'accountsAdmin.details.openProfile' | transloco
+          }}</a>
+        </p>
+      } @else {
+        <app-account-reactivate
+          [account]="account"
+          (activated)="accountActivated()"
+        />
+      }
 
       @if (account.registration; as reg) {
         <section class="panel-section">

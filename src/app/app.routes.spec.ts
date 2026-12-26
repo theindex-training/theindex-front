@@ -125,7 +125,7 @@ const SHELL_ACCESS: Record<string, string[] | null> = {
   'cash-register': ADMIN,
   'trainees/new': STAFF,
   'trainees/:id/edit': STAFF,
-  'trainees/:id/delete': STAFF,
+  'trainees/:id/delete': ADMIN,
   'trainees/:id/subscriptions/new': STAFF,
   'trainees/:id/account': STAFF,
   'trainees/:id': STAFF,

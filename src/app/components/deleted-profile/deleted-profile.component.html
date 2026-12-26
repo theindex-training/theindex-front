@@ -1,0 +1,38 @@
+@if (!profile.isActive) {
+  <div
+    class="notice notice--warning notice--retry"
+    data-testid="profile-deleted"
+  >
+    <span role="status">{{
+      (kind === 'trainee'
+        ? 'trainees.deleted.notice'
+        : 'trainers.deleted.notice'
+      ) | transloco
+    }}</span>
+    @if (canRestore) {
+      <button
+        class="btn btn--secondary"
+        type="button"
+        data-testid="profile-restore"
+        [disabled]="submitting"
+        (click)="restore()"
+      >
+        {{ (submitting ? 'common.restoring' : 'common.restore') | transloco }}
+      </button>
+    }
+  </div>
+  @if (errorMessage) {
+    <p class="notice notice--danger" role="alert">
+      {{ errorMessage | uiMessage }}
+    </p>
+  }
+} @else if (done) {
+  <p class="notice notice--success" role="status">
+    {{
+      (kind === 'trainee'
+        ? 'trainees.deleted.restored'
+        : 'trainers.deleted.restored'
+      ) | transloco
+    }}
+  </p>
+}

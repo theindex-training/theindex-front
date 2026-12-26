@@ -29,13 +29,13 @@ describe('TrainersService', () => {
     ).toEqual(['/api/trainers', '/api/trainers?active=true']);
   });
 
-  it('gets, creates, updates and deactivates by id', () => {
+  it('gets, creates, updates, deletes and restores by id', () => {
     service.getById('tr1').subscribe();
-    service
-      .create({ name: 'Petar', nickname: null, isActive: true })
-      .subscribe();
+    service.create({ name: 'Petar', nickname: null }).subscribe();
     service.update('tr1', { nickname: 'Pepi' }).subscribe();
-    service.deactivate('tr1').subscribe();
+    service.delete('tr1').subscribe();
+    service.restore('tr1').subscribe();
+    service.assignments('tr1').subscribe();
 
     expect(
       http
@@ -43,13 +43,11 @@ describe('TrainersService', () => {
         .map((req) => [req.request.method, req.request.url, req.request.body]),
     ).toEqual([
       ['GET', '/api/trainers/tr1', null],
-      [
-        'POST',
-        '/api/trainers',
-        { name: 'Petar', nickname: null, isActive: true },
-      ],
+      ['POST', '/api/trainers', { name: 'Petar', nickname: null }],
       ['PATCH', '/api/trainers/tr1', { nickname: 'Pepi' }],
       ['DELETE', '/api/trainers/tr1', null],
+      ['POST', '/api/trainers/tr1/restore', {}],
+      ['GET', '/api/trainers/tr1/assignments', null],
     ]);
   });
 });

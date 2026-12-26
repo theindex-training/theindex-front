@@ -28,30 +28,90 @@
         </div>
       </dl>
 
-      <p class="notice notice--warning">
-        {{ 'trainers.delete.warning' | transloco }}
-      </p>
-
-      @if (errorMessage) {
-        <p class="notice notice--danger" role="alert">
-          {{ errorMessage | uiMessage }}
+      @if (mustHandOver) {
+        <p class="notice notice--warning" role="status">
+          {{ 'trainers.delete.handOver' | transloco: { name: trainer.name } }}
         </p>
-      }
+        @if (assignments.trainings.length) {
+          <section class="panel-section" aria-labelledby="hand-over-trainings">
+            <h2 class="panel__title" id="hand-over-trainings">
+              {{ 'trainers.delete.upcoming' | transloco }}
+            </h2>
+            @if (hasTodaysTrainings) {
+              <p class="text-muted">
+                {{ 'trainers.delete.todayHint' | transloco }}
+              </p>
+            }
+            <ul class="list-card" data-testid="hand-over-trainings">
+              @for (training of assignments.trainings; track training.id) {
+                <li class="record">
+                  <div class="record__main">
+                    <a
+                      class="record__title"
+                      [routerLink]="['/workouts/schedule']"
+                      [queryParams]="{
+                        gym: training.gym.id,
+                        week: training.weekStart,
+                      }"
+                      >{{ dayLabel(training.date) }}, {{ range(training) }}</a
+                    >
+                    <span class="record__meta">{{ training.gym.name }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+        @if (assignments.template.length) {
+          <section class="panel-section" aria-labelledby="hand-over-template">
+            <h2 class="panel__title" id="hand-over-template">
+              {{ 'trainers.delete.template' | transloco }}
+            </h2>
+            <ul class="list-card" data-testid="hand-over-template">
+              @for (slot of assignments.template; track slot.id) {
+                <li class="record">
+                  <div class="record__main">
+                    <a
+                      class="record__title"
+                      [routerLink]="['/gyms', slot.gym.id, 'schedule']"
+                      >{{ weekday(slot.weekday) }}, {{ range(slot) }}</a
+                    >
+                    <span class="record__meta">{{ slot.gym.name }}</span>
+                  </div>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      } @else {
+        <p class="notice notice--warning">
+          {{ 'trainers.delete.warning' | transloco }}
+        </p>
 
-      <div class="form-actions">
-        <button
-          class="btn btn--danger-solid"
-          type="button"
-          (click)="confirmDeactivate()"
-          [disabled]="submitting"
-        >
-          {{
-            submitting
-              ? ('common.deactivating' | transloco)
-              : ('trainers.delete.submit' | transloco)
-          }}
-        </button>
-      </div>
+        @if (errorMessage) {
+          <p class="notice notice--danger" role="alert">
+            {{ errorMessage | uiMessage }}
+          </p>
+        }
+
+        <div class="form-actions">
+          <button
+            class="btn btn--danger-solid"
+            type="button"
+            (click)="confirmDelete()"
+            [disabled]="submitting || !trainer.isActive"
+          >
+            {{
+              (submitting
+                ? 'common.deleting'
+                : trainer.isActive
+                  ? 'trainers.delete.submit'
+                  : 'common.deleted'
+              ) | transloco
+            }}
+          </button>
+        </div>
+      }
     </div>
   }
 </section>

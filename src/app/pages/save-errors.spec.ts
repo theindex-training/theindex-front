@@ -207,13 +207,16 @@ const cases: Case[] = [
     busyLabel: en.common.saving,
   },
   {
-    page: 'trainer deactivate',
+    page: 'trainer delete',
     component: TrainerDeleteComponent,
     url: '/trainers/tr1/delete',
-    loads: { '/api/trainers/tr1': TRAINER },
+    loads: {
+      '/api/trainers/tr1': TRAINER,
+      '/api/trainers/tr1/assignments': { trainings: [], template: [] },
+    },
     confirmLabel: en.trainers.delete.submit,
     request: { method: 'DELETE', url: '/api/trainers/tr1' },
-    busyLabel: en.common.deactivating,
+    busyLabel: en.common.deleting,
   },
   {
     page: 'trainee create',
@@ -236,13 +239,13 @@ const cases: Case[] = [
     busyLabel: en.common.saving,
   },
   {
-    page: 'trainee deactivate',
+    page: 'trainee delete',
     component: TraineeDeleteComponent,
     url: '/trainees/t1/delete',
     loads: { '/api/trainees/t1': TRAINEE },
     confirmLabel: en.trainees.delete.submit,
     request: { method: 'DELETE', url: '/api/trainees/t1' },
-    busyLabel: en.common.deactivating,
+    busyLabel: en.common.deleting,
   },
 ];
 

@@ -16,6 +16,11 @@
     </p>
   } @else if (trainee) {
     <div class="panel">
+      <app-deleted-profile
+        kind="trainee"
+        [profile]="trainee"
+        (restored)="profileRestored()"
+      />
       <div class="profile">
         <app-avatar
           class="profile__avatar"
@@ -47,18 +52,6 @@
               }
             </dd>
           </div>
-          <div>
-            <dt>{{ 'common.status' | transloco }}</dt>
-            <dd>
-              <app-status-dot [tone]="trainee.isActive ? 'success' : 'neutral'">
-                {{
-                  trainee.isActive
-                    ? ('trainees.status.active' | transloco)
-                    : ('trainees.status.inactive' | transloco)
-                }}
-              </app-status-dot>
-            </dd>
-          </div>
         </dl>
       </div>
 
@@ -81,60 +74,43 @@
               <dd>{{ account.status | enumLabel: 'accountStatus' }}</dd>
             </div>
           </dl>
-          <app-account-reactivate
-            [account]="account"
-            (activated)="accountActivated()"
-          />
+          <!-- A deleted trainee's account comes back with them: Restore, not Activate. -->
+          @if (trainee.isActive) {
+            <app-account-reactivate
+              [account]="account"
+              (activated)="accountActivated()"
+            />
+          }
         </section>
       }
 
-      @if (activateError) {
-        <p class="notice notice--danger" role="alert">
-          {{ activateError | uiMessage }}
-        </p>
-      } @else if (activated) {
-        <p class="notice notice--success" role="status">
-          {{ 'trainees.details.activated' | transloco }}
-        </p>
-      }
-
-      <div class="form-actions">
-        @if (trainee.isActive) {
+      @if (trainee.isActive) {
+        <div class="form-actions">
+          @if (canDelete) {
+            <a
+              class="btn btn--ghost"
+              data-testid="trainee-delete"
+              [routerLink]="['/trainees', trainee.id, 'delete']"
+              >{{ 'trainees.details.delete' | transloco }}</a
+            >
+          }
           <a
-            class="btn btn--ghost"
-            [routerLink]="['/trainees', trainee.id, 'delete']"
-            >{{ 'trainees.details.deactivate' | transloco }}</a
-          >
-        } @else {
-          <button
             class="btn btn--secondary"
-            type="button"
-            data-testid="trainee-activate"
-            [disabled]="activating"
-            (click)="activate()"
+            [routerLink]="['/trainees', trainee.id, 'edit']"
+            >{{ 'trainees.details.edit' | transloco }}</a
+          >
+          <a
+            class="btn btn--primary"
+            [routerLink]="['/trainees', trainee.id, 'account']"
           >
             {{
-              (activating ? 'common.activating' : 'trainees.details.activate')
-                | transloco
+              trainee.accountId
+                ? ('trainees.details.manageAccount' | transloco)
+                : ('trainees.details.createAccount' | transloco)
             }}
-          </button>
-        }
-        <a
-          class="btn btn--secondary"
-          [routerLink]="['/trainees', trainee.id, 'edit']"
-          >{{ 'trainees.details.edit' | transloco }}</a
-        >
-        <a
-          class="btn btn--primary"
-          [routerLink]="['/trainees', trainee.id, 'account']"
-        >
-          {{
-            trainee.accountId
-              ? ('trainees.details.manageAccount' | transloco)
-              : ('trainees.details.createAccount' | transloco)
-          }}
-        </a>
-      </div>
+          </a>
+        </div>
+      }
     </div>
 
     <section class="page-stack" aria-labelledby="subscriptions-title">
@@ -155,14 +131,16 @@
         />
       </div>
 
-      <div class="form-actions">
-        <a
-          class="btn btn--primary"
-          data-testid="trainee-sell-subscription"
-          [routerLink]="['/trainees', trainee.id, 'subscriptions', 'new']"
-          >{{ 'trainees.details.sellAction' | transloco }}</a
-        >
-      </div>
+      @if (trainee.isActive) {
+        <div class="form-actions">
+          <a
+            class="btn btn--primary"
+            data-testid="trainee-sell-subscription"
+            [routerLink]="['/trainees', trainee.id, 'subscriptions', 'new']"
+            >{{ 'trainees.details.sellAction' | transloco }}</a
+          >
+        </div>
+      }
 
       <app-trainee-subscriptions-table
         [subscriptions]="filteredSubscriptions"

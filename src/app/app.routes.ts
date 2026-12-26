@@ -939,7 +939,7 @@ export const routes: Routes = [
             (m) => m.TraineeDeleteComponent,
           ),
         canActivate: [roleGuard],
-        data: { roles: ['ADMIN', 'TRAINER'] },
+        data: { roles: ['ADMIN'] },
       },
       {
         path: 'trainees/:id/subscriptions/new',

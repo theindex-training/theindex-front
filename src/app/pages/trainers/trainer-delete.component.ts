@@ -6,8 +6,10 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import {
+  TrainerAssignments,
   TrainerProfile,
   TrainersService,
 } from '../../services/trainers.service';
@@ -18,17 +20,30 @@ import { TranslocoPipe } from '@jsverse/transloco';
 import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import { apiErrorMessage, i18nMessage, UiMessage } from '../../i18n/ui-message';
 import { LanguageService } from '../../i18n/language.service';
+import { LocaleFormatService } from '../../i18n/locale-format.service';
+import { dayKeyToDate } from '../../utils/calendar.util';
+import { timeRange } from '../schedules/schedule-slot-form.component';
 
 @Component({
   selector: 'app-trainer-delete',
   standalone: true,
-  imports: [UiMessagePipe, TranslocoPipe, CommonModule, PageHeaderComponent],
+  imports: [
+    UiMessagePipe,
+    TranslocoPipe,
+    CommonModule,
+    PageHeaderComponent,
+    RouterLink,
+  ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trainer-delete.component.html',
 })
 export class TrainerDeleteComponent implements OnInit {
   private readonly i18n = inject(LanguageService);
+  private readonly format = inject(LocaleFormatService);
+  readonly range = timeRange;
   trainer: TrainerProfile | null = null;
+  /** What someone else must take over first; the trainer can't be deleted while there is any. */
+  assignments: TrainerAssignments = { trainings: [], template: [] };
   loading = true;
   submitting = false;
   errorMessage: UiMessage | null = null;
@@ -48,9 +63,13 @@ export class TrainerDeleteComponent implements OnInit {
       return;
     }
 
-    this.trainersService.getById(id).subscribe({
-      next: (trainer) => {
+    forkJoin({
+      trainer: this.trainersService.getById(id),
+      assignments: this.trainersService.assignments(id),
+    }).subscribe({
+      next: ({ trainer, assignments }) => {
         this.trainer = trainer;
+        this.assignments = assignments;
         this.loading = false;
         this.changeDetector.detectChanges();
       },
@@ -62,7 +81,7 @@ export class TrainerDeleteComponent implements OnInit {
     });
   }
 
-  confirmDeactivate(): void {
+  confirmDelete(): void {
     if (!this.trainer) {
       return;
     }
@@ -70,7 +89,7 @@ export class TrainerDeleteComponent implements OnInit {
     this.submitting = true;
     this.errorMessage = null;
 
-    this.trainersService.deactivate(this.trainer.id).subscribe({
+    this.trainersService.delete(this.trainer.id).subscribe({
       next: () => {
         this.submitting = false;
         this.router.navigate(['/trainers']);
@@ -81,6 +100,26 @@ export class TrainerDeleteComponent implements OnInit {
         this.changeDetector.detectChanges();
       },
     });
+  }
+
+  get mustHandOver(): boolean {
+    return (
+      this.assignments.trainings.length > 0 ||
+      this.assignments.template.length > 0
+    );
+  }
+
+  /** Trainings that start today can't be given to anyone else any more. */
+  get hasTodaysTrainings(): boolean {
+    return this.assignments.trainings.some((training) => !training.editable);
+  }
+
+  dayLabel(day: string): string {
+    return this.format.custom(dayKeyToDate(day), 'EEEE, d MMMM');
+  }
+
+  weekday(day: number): string {
+    return this.format.weekday(day);
   }
 
   formatNickname(): string {

@@ -62,7 +62,7 @@ export class TraineeDeleteComponent implements OnInit {
     });
   }
 
-  confirmDeactivate(): void {
+  confirmDelete(): void {
     if (!this.trainee) {
       return;
     }
@@ -70,7 +70,7 @@ export class TraineeDeleteComponent implements OnInit {
     this.submitting = true;
     this.errorMessage = null;
 
-    this.traineesService.deactivate(this.trainee.id).subscribe({
+    this.traineesService.delete(this.trainee.id).subscribe({
       next: () => {
         this.submitting = false;
         this.router.navigate(['/trainees']);

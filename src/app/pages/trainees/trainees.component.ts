@@ -5,21 +5,18 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
-import { ChipComponent, ChipTone } from '../../components/chip/chip.component';
+import { ChipComponent } from '../../components/chip/chip.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { ListRowComponent } from '../../components/list-row/list-row.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { SearchFieldComponent } from '../../components/search-field/search-field.component';
-import {
-  SegmentedControlComponent,
-  SegmentedOption,
-} from '../../components/segmented-control/segmented-control.component';
 import { SkeletonListComponent } from '../../components/skeleton-list/skeleton-list.component';
-import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
 import {
   GymSubscription,
   GymSubscriptionsService,
@@ -48,9 +45,7 @@ import { displayValue } from '../../utils/display.util';
     ListRowComponent,
     PageHeaderComponent,
     SearchFieldComponent,
-    SegmentedControlComponent,
     SkeletonListComponent,
-    StatusDotComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trainees.component.html',
@@ -59,12 +54,10 @@ export class TraineesComponent implements OnInit {
   trainees: TraineeProfile[] = [];
   filteredTrainees: TraineeProfile[] = [];
   gymSubscriptions: GymSubscription[] = [];
-  activeFilter: 'all' | 'active' | 'inactive' = 'all';
-  readonly statusOptions: SegmentedOption<'all' | 'active' | 'inactive'>[] = [
-    { value: 'all', label: 'common.all' },
-    { value: 'active', label: 'common.active' },
-    { value: 'inactive', label: 'common.inactive' },
-  ];
+  /** Only admins delete and restore people, so only they see who is deleted. */
+  readonly canShowDeleted = inject(AuthService).getUserRole() === 'ADMIN';
+  /** The deleted trainees instead of the others (`?deleted=1`, so Back returns to them). */
+  showDeleted = false;
   searchTerm = '';
   loading = true;
   errorMessage: UiMessage | null = null;
@@ -74,9 +67,16 @@ export class TraineesComponent implements OnInit {
     private readonly traineesService: TraineesService,
     private readonly gymSubscriptionsService: GymSubscriptionsService,
     private readonly changeDetector: ChangeDetectorRef,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
   ) {}
 
+  private request?: Subscription;
+
   ngOnInit(): void {
+    this.showDeleted =
+      this.canShowDeleted &&
+      this.route.snapshot.queryParamMap.get('deleted') === '1';
     this.loadGymSubscriptions();
     this.loadTrainees();
   }
@@ -94,18 +94,22 @@ export class TraineesComponent implements OnInit {
     });
   }
 
+  toggleDeleted(): void {
+    this.showDeleted = !this.showDeleted;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { deleted: this.showDeleted ? 1 : null },
+      replaceUrl: true,
+    });
+    this.loadTrainees();
+  }
+
   loadTrainees(): void {
     this.loading = true;
     this.errorMessage = null;
 
-    const active =
-      this.activeFilter === 'all'
-        ? undefined
-        : this.activeFilter === 'active'
-          ? true
-          : false;
-
-    this.traineesService.list(active).subscribe({
+    this.request?.unsubscribe();
+    this.request = this.traineesService.list(!this.showDeleted).subscribe({
       next: (trainees) => {
         this.trainees = trainees;
         this.applySearch();
@@ -168,20 +172,5 @@ export class TraineesComponent implements OnInit {
         (gymSubscription) => gymSubscription.id === trainee.gymSubscriptionId,
       )?.name || null
     );
-  }
-
-  /** Mobile rows show one chip: "Inactive" for inactive trainees, otherwise their gym card. */
-  trailingChip(
-    trainee: TraineeProfile,
-  ): { label: string; tone: ChipTone } | null {
-    if (!trainee.isActive) {
-      return {
-        label: this.i18n.t('trainees.status.inactive'),
-        tone: 'neutral',
-      };
-    }
-
-    const gymCard = this.gymCardName(trainee);
-    return gymCard ? { label: gymCard, tone: 'accent' } : null;
   }
 }

@@ -269,6 +269,13 @@ describe('LoginComponent', () => {
       expect(router.url).toBe('/');
     });
 
+    it('says, in the chosen language, that the account is deactivated', async () => {
+      await failWith({ message: 'Not shown', error: 'ACCOUNT_DISABLED' }, 401);
+
+      expect(alert()).toBe(en.auth.login.disabled);
+      expect(localStorage.getItem('accessToken')).toBeNull();
+    });
+
     it('joins a list of API messages', async () => {
       await failWith({
         message: ['email must be an email', 'password is too short'],

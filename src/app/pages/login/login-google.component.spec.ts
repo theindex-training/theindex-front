@@ -308,16 +308,28 @@ describe('LoginComponent: Sign in with Google', () => {
       expect(alert()).toBe(en.auth.login.google.unavailable);
     });
 
-    it('shows any other refusal as the API says it (e.g. a disabled account)', async () => {
+    it('shows any other refusal as the API says it', async () => {
       const google = installFakeGoogle();
       await open('client-1');
 
       await signInWithGoogle(google, {
-        body: { message: 'Account is not active (DISABLED)' },
+        body: { message: 'Something new' },
         status: 401,
       });
 
-      expect(alert()).toBe('Account is not active (DISABLED)');
+      expect(alert()).toBe('Something new');
+    });
+
+    it('says, in the chosen language, that the account is deactivated', async () => {
+      const google = installFakeGoogle();
+      await open('client-1');
+
+      await signInWithGoogle(google, {
+        body: { message: 'Not shown', error: 'ACCOUNT_DISABLED' },
+        status: 401,
+      });
+
+      expect(alert()).toBe(en.auth.login.disabled);
     });
   });
 });

@@ -210,6 +210,14 @@ export class AccountDetailsComponent implements OnInit {
     return this.account ? accountName(this.account) : '';
   }
 
+  /** Deactivated because the profile was deleted: restoring the profile brings it back. */
+  get blockedWithProfile(): boolean {
+    return (
+      this.account?.status === 'DISABLED' &&
+      this.account.profile?.isActive === false
+    );
+  }
+
   get profileLink(): string[] {
     const profile = this.account?.profile;
     return profile

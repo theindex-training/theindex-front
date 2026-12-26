@@ -37,7 +37,7 @@ import { displayValue } from '../../utils/display.util';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { SkeletonListComponent } from '../../components/skeleton-list/skeleton-list.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
-import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
+import { DeletedProfileComponent } from '../../components/deleted-profile/deleted-profile.component';
 import {
   SegmentedControlComponent,
   SegmentedOption,
@@ -67,7 +67,7 @@ import { ConfirmService } from '../../components/confirm-dialog/confirm.service'
     PageHeaderComponent,
     SkeletonListComponent,
     AvatarComponent,
-    StatusDotComponent,
+    DeletedProfileComponent,
     SegmentedControlComponent,
   ],
   templateUrl: './trainee-details.component.html',
@@ -92,10 +92,6 @@ export class TraineeDetailsComponent implements OnInit {
   plansLoading = true;
   subscriptionsLoading = true;
   errorMessage: UiMessage | null = null;
-  activating = false;
-  /** Activated on this page just now. */
-  activated = false;
-  activateError: UiMessage | null = null;
   subscriptionErrorMessage: UiMessage | null = null;
   trainingErrorMessage: UiMessage | null = null;
   private readonly i18n = inject(LanguageService);
@@ -103,6 +99,8 @@ export class TraineeDetailsComponent implements OnInit {
   trainingsLoading = true;
   deletingSubscriptionId: string | null = null;
   canDeleteSubscriptions = false;
+  /** Only admins delete trainees. */
+  canDelete = false;
 
   constructor(
     private readonly traineesService: TraineesService,
@@ -118,6 +116,7 @@ export class TraineeDetailsComponent implements OnInit {
   ngOnInit(): void {
     const role = this.authService.getUserRole();
     this.canDeleteSubscriptions = role === 'ADMIN' || role === 'TRAINER';
+    this.canDelete = role === 'ADMIN';
 
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
@@ -132,29 +131,13 @@ export class TraineeDetailsComponent implements OnInit {
     this.loadPlans();
   }
 
-  /** Makes the inactive trainee active again: the way back from the Deactivate page. */
-  activate(): void {
-    if (!this.trainee || this.activating) {
-      return;
+  /** Restored on this page: the account can sign in again, unless staff had deactivated it. */
+  profileRestored(): void {
+    this.trainee = { ...this.trainee!, isActive: true };
+    if (this.trainee.accountId) {
+      this.loadAccount(this.trainee.accountId);
     }
-    this.activating = true;
-    this.activateError = null;
-    this.traineesService.activate(this.trainee).subscribe({
-      next: () => {
-        this.trainee = { ...this.trainee!, isActive: true };
-        this.activating = false;
-        this.activated = true;
-        this.changeDetector.detectChanges();
-      },
-      error: (error) => {
-        this.activateError = apiErrorMessage(
-          error,
-          'trainees.details.activateError',
-        );
-        this.activating = false;
-        this.changeDetector.detectChanges();
-      },
-    });
+    this.changeDetector.detectChanges();
   }
 
   accountActivated(): void {

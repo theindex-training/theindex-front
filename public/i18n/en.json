@@ -54,7 +54,12 @@
       "pageOf": "Page {page} of {count}",
       "perPage": "Per page"
     },
-    "sendFeedback": "Send feedback"
+    "sendFeedback": "Send feedback",
+    "deleted": "Deleted",
+    "showDeleted": "Show deleted",
+    "restore": "Restore",
+    "restoring": "Restoring...",
+    "deleting": "Deleting..."
   },
   "nav": {
     "mainLabel": "Main",
@@ -196,10 +201,6 @@
       "loadErrorMessage": "Unable to load trainees right now.",
       "emptyTitle": "No trainees yet",
       "emptyMessage": "Add the people who train with you to track their gym cards, subscriptions and attendance.",
-      "noActive": "No active trainees",
-      "noInactive": "No inactive trainees",
-      "tryOtherFilter": "Try a different status filter.",
-      "showAll": "Show all trainees",
       "noMatchesTitle": "No matches",
       "noMatches": "No trainee matches “{term}”.",
       "tableLabel": "Trainees table",
@@ -207,11 +208,11 @@
       "noGymCard": "None",
       "appMark": "App",
       "appMarkHidden": "account linked",
-      "accountColumn": "App account"
-    },
-    "status": {
-      "active": "Active",
-      "inactive": "Inactive"
+      "accountColumn": "App account",
+      "deletedCount": "{shown} of {total, plural, one {# deleted trainee} other {# deleted trainees}}",
+      "noDeleted": "No deleted trainees",
+      "noDeletedMessage": "Trainees you delete can be found and restored here.",
+      "showCurrent": "Back to all trainees"
     },
     "fields": {
       "trainee": "Trainee",
@@ -223,7 +224,6 @@
       "noGymSubscription": "No gym subscription",
       "appAccount": "App account",
       "account": "Account",
-      "profileStatus": "Profile status",
       "nameError": "Enter a name of 2–100 characters.",
       "nameHint": "2–100 characters.",
       "nicknameError": "Nickname must be 1–50 characters.",
@@ -251,12 +251,12 @@
       "error": "Unable to update this trainee right now."
     },
     "delete": {
-      "title": "Deactivate trainee",
-      "subtitle": "Disable access for a trainee while keeping their profile.",
-      "warning": "This trainee will no longer be active, but their profile can be reactivated later.",
-      "error": "Unable to deactivate this trainee right now.",
+      "title": "Delete trainee",
+      "subtitle": "For someone who no longer trains here.",
+      "warning": "The trainee disappears from lists, their upcoming bookings are cancelled and they can no longer sign in. Their trainings and payments stay in the records, and you can restore them from “Show deleted”.",
+      "error": "Unable to delete this trainee right now.",
       "unlinked": "Unlinked",
-      "submit": "Deactivate trainee"
+      "submit": "Delete trainee"
     },
     "details": {
       "title": "Trainee details",
@@ -265,10 +265,6 @@
       "accountInfo": "Account information",
       "role": "Role",
       "email": "Email",
-      "deactivate": "Deactivate trainee",
-      "activate": "Activate trainee",
-      "activated": "The trainee is active again.",
-      "activateError": "Unable to activate this trainee right now.",
       "edit": "Edit trainee",
       "manageAccount": "Manage account",
       "createAccount": "Create account",
@@ -288,7 +284,8 @@
       "noSubscriptions": "No subscriptions found for this trainee.",
       "confirmDeleteSubscription": "Delete the {plan} subscription from {date}?",
       "confirmDeletePaidSubscription": "Delete the {plan} subscription from {date}? Its {amount} will be taken out of the cash register.",
-      "confirmDeleteSubscriptionTitle": "Delete subscription"
+      "confirmDeleteSubscriptionTitle": "Delete subscription",
+      "delete": "Delete trainee"
     },
     "sell": {
       "title": "Sell a subscription",
@@ -336,6 +333,11 @@
       "updateError": "Unable to update this account right now.",
       "createError": "Unable to provision an account for this trainee.",
       "deactivateError": "Unable to deactivate this account."
+    },
+    "deleted": {
+      "notice": "This trainee is deleted: they are hidden from lists and can’t sign in. Their trainings and subscriptions are kept.",
+      "restored": "The trainee is restored.",
+      "error": "Unable to restore this trainee right now."
     }
   },
   "accounts": {
@@ -685,21 +687,17 @@
       "loadErrorMessage": "Unable to load trainers right now.",
       "emptyTitle": "No trainers yet",
       "emptyMessage": "Add the coaches who run your classes.",
-      "noActive": "No active trainers",
-      "noInactive": "No inactive trainers",
-      "tryOtherFilter": "Try a different status filter.",
-      "showAll": "Show all trainers",
       "noMatchesTitle": "No matches",
       "noMatches": "No trainer matches “{term}”.",
       "tableLabel": "Trainers table",
       "detailsColumn": "Details",
       "appMark": "App",
       "appMarkHidden": "account linked",
-      "accountColumn": "App account"
-    },
-    "status": {
-      "active": "Active",
-      "inactive": "Inactive"
+      "accountColumn": "App account",
+      "deletedCount": "{shown} of {total, plural, one {# deleted trainer} other {# deleted trainers}}",
+      "noDeleted": "No deleted trainers",
+      "noDeletedMessage": "Trainers you delete can be found and restored here.",
+      "showCurrent": "Back to all trainers"
     },
     "fields": {
       "trainer": "Trainer",
@@ -707,7 +705,6 @@
       "nickname": "Nickname",
       "appAccount": "App account",
       "account": "Account",
-      "profileStatus": "Profile status",
       "nameError": "Enter a name of 2–100 characters.",
       "nameHint": "2–100 characters.",
       "nicknameError": "Nickname must be 1–50 characters.",
@@ -738,22 +735,23 @@
       "edit": "Edit trainer",
       "title": "Trainer details",
       "subtitle": "Review trainer information and account access.",
-      "deactivate": "Deactivate trainer",
-      "activate": "Activate trainer",
-      "activated": "The trainer is active again.",
-      "activateError": "Unable to activate this trainer right now.",
       "accountInfo": "Account information",
       "email": "Email",
       "role": "Role",
       "manageAccount": "Manage account",
-      "createAccount": "Create account"
+      "createAccount": "Create account",
+      "delete": "Delete trainer"
     },
     "delete": {
-      "title": "Deactivate trainer",
-      "submit": "Deactivate trainer",
-      "subtitle": "Disable access for a trainer while keeping their profile.",
-      "warning": "This trainer will no longer be active, but their profile can be reactivated later.",
-      "error": "Unable to deactivate this trainer right now."
+      "title": "Delete trainer",
+      "submit": "Delete trainer",
+      "subtitle": "For someone who no longer coaches here.",
+      "warning": "The trainer disappears from lists and can no longer sign in. Their trainings and settlements stay in the records, and you can restore them from “Show deleted”.",
+      "error": "Unable to delete this trainer right now.",
+      "handOver": "{name} can’t be deleted yet. Give these trainings to another trainer first.",
+      "upcoming": "Upcoming trainings",
+      "todayHint": "Today’s trainings can no longer be changed. Wait until they have started.",
+      "template": "Weekly templates"
     },
     "account": {
       "pageTitle": "Trainer account",
@@ -766,6 +764,11 @@
       "updateError": "Unable to update this account right now.",
       "createError": "Unable to provision an account for this trainer.",
       "deactivateError": "Unable to deactivate this account."
+    },
+    "deleted": {
+      "notice": "This trainer is deleted: they are hidden from lists and can’t sign in. Their trainings and settlements are kept.",
+      "restored": "The trainer is restored.",
+      "error": "Unable to restore this trainer right now."
     }
   },
   "trainingTimes": {
@@ -1344,7 +1347,7 @@
     }
   },
   "renewals": {
-    "subtitle": "Who has run out of paid trainings, and who runs out next.",
+    "subtitle": "Who has run out of paid trainings, and who runs out next. People with no active subscription and no training in the last 90 days are left out.",
     "typeLabel": "Subscription type",
     "loading": "Loading subscriptions",
     "loadError": "Couldn't load subscriptions",
@@ -1394,11 +1397,11 @@
       "without": "No subscription"
     },
     "reports": {
-      "inactiveTitle": "Inactive trainees",
-      "inactiveFor": "Inactive for",
+      "inactiveTitle": "Trainees who aren’t training",
+      "inactiveFor": "No training for",
       "lastDays": "Last {count, plural, one {day} other {# days}}",
-      "loadingInactive": "Loading inactive trainees report",
-      "noInactive": "No inactive trainees found.",
+      "loadingInactive": "Loading the trainees who aren’t training",
+      "noInactive": "Everyone has trained in this period.",
       "activeSubscription": "Active subscription",
       "withoutTitle": "Trainees without active subscription",
       "loadingWithout": "Loading trainees without active subscription report",
@@ -1414,9 +1417,9 @@
       "end": "End: {value}",
       "remainingTrainings": "Remaining trainings: {value}",
       "remainingDays": "Remaining days: {value}",
-      "inactiveError": "Unable to load inactive trainees report right now.",
+      "inactiveError": "Unable to load the trainees who aren’t training right now.",
       "withoutError": "Unable to load trainees without active subscription report right now.",
-      "inactiveSub": "Active trainees who haven't trained for a while, with their active subscription.",
+      "inactiveSub": "Trainees who haven’t trained for a while, with their active subscription.",
       "withoutSub": "Trainees with no active subscription, with their last one."
     }
   },
@@ -1471,7 +1474,8 @@
         "error": "Couldn't sign in with Google. Try again, or sign in with your email and password.",
         "unavailable": "Signing in with Google isn't available right now. Sign in with your email and password."
       },
-      "privacyPolicy": "Privacy policy"
+      "privacyPolicy": "Privacy policy",
+      "disabled": "Your account is deactivated. Ask an admin to activate it."
     }
   },
   "stats": {
@@ -1849,7 +1853,7 @@
       "trainingTimeHint": "From the training times, or a new one.",
       "trainer": "Trainer",
       "chooseTrainer": "Choose a trainer",
-      "inactiveTrainer": "{name} (inactive)",
+      "deletedTrainer": "{name} (deleted)",
       "trainerError": "Choose a trainer.",
       "workout": "Workout",
       "noWorkout": "No workout",
@@ -2202,7 +2206,8 @@
       "noMatchesTitle": "No matches",
       "noMatches": "No account matches “{term}”.",
       "tableLabel": "Accounts table",
-      "detailsColumn": "Details"
+      "detailsColumn": "Details",
+      "profileDeleted": "Profile deleted"
     },
     "details": {
       "title": "Account",
@@ -2214,7 +2219,8 @@
       "consentNone": "Not asked (created by an admin)",
       "connectedTo": "Connected profile",
       "openProfile": "Open the profile",
-      "adminNote": "Admin accounts aren't connected to profiles."
+      "adminNote": "Admin accounts aren't connected to profiles.",
+      "profileDeleted": "Nobody can sign in with this account, because its profile is deleted. Restore the profile and the account works again."
     },
     "connect": {
       "title": "Connect to a profile",
@@ -2264,7 +2270,7 @@
         "known": "What {name}’s profile stored before the account was connected. Where the profile stores something else now, it is shown under the field.",
         "unknown": "This account was connected before the app kept a profile’s earlier details, and connecting replaced them. Enter the profile’s own details.",
         "emptied": "Fields that hold what {person} registered are left empty, with the present value under them.",
-        "created": "{name}’s profile was created when the account was connected, so there is nothing to put back. It stays as it is; deactivate it from its page if nobody needs it."
+        "created": "{name}’s profile was created when the account was connected, so there is nothing to put back. It stays as it is; delete it from its page if nobody needs it."
       },
       "effects": "What happens",
       "activity": {
@@ -2384,7 +2390,7 @@
       "heading": "How long we keep it",
       "membership": "We keep your account and profile data while you train with us and for up to 2 years after your last training. After that we delete it or make it anonymous.",
       "accounting": "We keep subscriptions, payments and the attendance linked to them for as long as accounting and tax law requires, even if you asked us to delete your account.",
-      "yours": "We keep your photo, social profiles and results until you remove them or your profile is deleted. When we connect your account to your profile, we keep the details the profile had before with the account, so that a wrong connection can be corrected, until the account is disconnected or deleted.",
+      "yours": "We keep your photo, social profiles and results until you remove them or ask us to delete them, and otherwise for as long as we keep your profile. If you stop training with us, we may take you off our lists; that alone doesn’t delete them. When we connect your account to your profile, we keep the details the profile had before with the account, so that a wrong connection can be corrected, until the account is disconnected or deleted.",
       "notifications": "We delete notifications 6 months after we send them.",
       "feed": "We delete Feed posts 12 months after they are posted. Friendships, requests and blocks are kept until you or the other member end them, or an account is deleted; a declined request is kept for 30 days.",
       "technical": "We keep technical server records briefly, as long as security needs them.",

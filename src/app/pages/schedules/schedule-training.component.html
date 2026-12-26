@@ -52,7 +52,7 @@
             {{ training.trainer.name }}
             @if (!training.trainer.isActive) {
               <app-chip tone="neutral">{{
-                'common.inactive' | transloco
+                'common.deleted' | transloco
               }}</app-chip>
             }
           </dd>
@@ -228,7 +228,7 @@
 <ng-template #chips let-row="row">
   <span class="training__chips">
     @if (!row.isActive) {
-      <app-chip tone="neutral">{{ 'common.inactive' | transloco }}</app-chip>
+      <app-chip tone="neutral">{{ 'common.deleted' | transloco }}</app-chip>
     }
     @if (notRegistered(row)) {
       <app-chip tone="warning">{{
@@ -242,7 +242,7 @@
 <ng-template #attendeeChips let-row="row">
   <span class="training__chips">
     @if (!row.isActive) {
-      <app-chip tone="neutral">{{ 'common.inactive' | transloco }}</app-chip>
+      <app-chip tone="neutral">{{ 'common.deleted' | transloco }}</app-chip>
     }
     @if (!row.booked) {
       <app-chip tone="neutral">{{

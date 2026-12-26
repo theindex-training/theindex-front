@@ -4,7 +4,7 @@ import {
   provideHttpClientTesting,
 } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import en from '../../../../public/i18n/en.json';
 import { PageDriver, apiError, driver } from '../../../testing/dom';
 import { signInAs } from '../../../testing/jwt';
@@ -55,24 +55,6 @@ describe('TraineesComponent display helpers', () => {
     ).toBeNull();
     expect(component.gymCardName(trainee())).toBeNull();
   });
-
-  it('shows "Inactive" before the gym card on mobile rows', () => {
-    expect(
-      component.trailingChip(
-        trainee({ isActive: false, gymSubscriptionId: 'gs1' }),
-      ),
-    ).toEqual({
-      label: 'Inactive',
-      tone: 'neutral',
-    });
-    expect(
-      component.trailingChip(trainee({ gymSubscriptionId: 'gs1' })),
-    ).toEqual({
-      label: 'Multisport',
-      tone: 'accent',
-    });
-    expect(component.trailingChip(trainee())).toBeNull();
-  });
 });
 
 describe('TraineesComponent list', () => {
@@ -88,17 +70,12 @@ describe('TraineesComponent list', () => {
       gymSubscriptionId: 'gs1',
       accountId: 'acc2',
     }),
-    trainee({
-      id: 't3',
-      name: 'Maria Koleva',
-      nickname: 'Mimi',
-      isActive: false,
-    }),
+    trainee({ id: 't3', name: 'Maria Koleva', nickname: 'Mimi' }),
   ];
 
   beforeEach(() => {
     localStorage.clear();
-    signInAs('TRAINER');
+    signInAs('ADMIN');
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -111,7 +88,7 @@ describe('TraineesComponent list', () => {
 
   afterEach(() => http.verify());
 
-  async function render(gymCards: 'ok' | 'error' = 'ok') {
+  async function render(gymCards: 'ok' | 'error' = 'ok', active = true) {
     const fixture = TestBed.createComponent(TraineesComponent);
     page = driver(
       () => fixture.nativeElement,
@@ -125,7 +102,7 @@ describe('TraineesComponent list', () => {
     } else {
       cards.flush([{ id: 'gs1', name: 'Multisport', isActive: true }]);
     }
-    await flush('/api/trainees', trainees);
+    await flush(`/api/trainees?active=${active}`, trainees);
     return fixture.componentInstance;
   }
 
@@ -142,7 +119,7 @@ describe('TraineesComponent list', () => {
       ?.textContent?.replace(/\s+/g, ' ')
       .trim();
 
-  it('loads every trainee and the gym cards, inactive ones included', async () => {
+  it('loads the trainees who are not deleted, and every gym card', async () => {
     await render();
 
     expect(count()).toBe('3 of 3 trainees');
@@ -160,7 +137,7 @@ describe('TraineesComponent list', () => {
     http
       .expectOne('/api/gym-subscriptions?includeInactive=true')
       .flush([{ id: 'gs1', name: 'Multisport', isActive: true }]);
-    await flush('/api/trainees', [
+    await flush('/api/trainees?active=true', [
       trainees[0],
       { ...trainees[1], photoUrl: photo },
     ]);
@@ -176,15 +153,51 @@ describe('TraineesComponent list', () => {
     expect(rows[0].querySelector('img')).toBeNull();
   });
 
-  it('maps the status filter to the active param', async () => {
+  it('shows the deleted trainees to an admin, and keeps that in the address', async () => {
     await render();
 
-    await page.click('input[type="radio"][value="active"]');
-    await flush('/api/trainees?active=true', trainees.slice(0, 2));
-    await page.click('input[type="radio"][value="inactive"]');
-    await flush('/api/trainees?active=false', trainees.slice(2));
+    await page.click('[data-testid="show-deleted"]');
+    await flush('/api/trainees?active=false', [
+      { ...trainees[2], isActive: false },
+    ]);
 
-    expect(count()).toBe('1 of 1 trainee');
+    expect(count()).toBe('1 of 1 deleted trainee');
+    expect(
+      page.query('[data-testid="show-deleted"]')!.getAttribute('aria-pressed'),
+    ).toBe('true');
+    expect(TestBed.inject(Router).url).toBe('/?deleted=1');
+
+    await page.click('[data-testid="show-deleted"]');
+    await flush('/api/trainees?active=true', trainees);
+    expect(count()).toBe('3 of 3 trainees');
+    expect(TestBed.inject(Router).url).toBe('/');
+  });
+
+  it.each([
+    ['ADMIN', false, '3 of 3 deleted trainees'],
+    ['TRAINER', true, '3 of 3 trainees'],
+  ] as const)(
+    'opened at ?deleted=1, shows the deleted ones to admins only (%s)',
+    async (role, active, expected) => {
+      signInAs(role);
+      await TestBed.inject(Router).navigateByUrl('/?deleted=1');
+      await render('ok', active);
+
+      expect(count()).toBe(expected);
+      expect(page.query('[data-testid="show-deleted"]') !== null).toBe(
+        role === 'ADMIN',
+      );
+    },
+  );
+
+  it('shows only the last list asked for', async () => {
+    await render();
+    await page.click('[data-testid="show-deleted"]');
+    const deleted = http.expectOne('/api/trainees?active=false');
+    await page.click('[data-testid="show-deleted"]');
+    expect(deleted.cancelled).toBe(true);
+    await flush('/api/trainees?active=true', trainees);
+    expect(count()).toBe('3 of 3 trainees');
   });
 
   it('searches names and nicknames on the page, without asking the API', async () => {
@@ -205,14 +218,14 @@ describe('TraineesComponent list', () => {
     expect(count()).toBe('3 of 3 trainees');
   });
 
-  it('keeps the search applied when the filter changes', async () => {
+  it('keeps the search applied among the deleted', async () => {
     await render();
     await page.type('input[type="search"]', 'petrov');
 
-    await page.click('input[type="radio"][value="active"]');
-    await flush('/api/trainees?active=true', trainees.slice(0, 2));
+    await page.click('[data-testid="show-deleted"]');
+    await flush('/api/trainees?active=false', trainees.slice(0, 2));
 
-    expect(count()).toBe('1 of 2 trainees');
+    expect(count()).toBe('1 of 2 deleted trainees');
   });
 
   it('still lists trainees when the gym cards fail to load', async () => {
@@ -231,12 +244,14 @@ describe('TraineesComponent list', () => {
     await page.settle();
     http.expectOne('/api/gym-subscriptions?includeInactive=true').flush([]);
     const error = apiError('Database unavailable', 503);
-    http.expectOne('/api/trainees').flush(error.body, error.options);
+    http
+      .expectOne('/api/trainees?active=true')
+      .flush(error.body, error.options);
     await page.settle();
     expect(page.text()).toContain('Database unavailable');
 
     await page.click('app-empty-state button');
-    await flush('/api/trainees', []);
+    await flush('/api/trainees?active=true', []);
     expect(page.text()).toContain(en.trainees.list.emptyTitle);
   });
 });

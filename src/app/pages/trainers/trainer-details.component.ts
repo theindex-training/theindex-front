@@ -20,7 +20,7 @@ import {
 import { displayValue } from '../../utils/display.util';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
-import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
+import { DeletedProfileComponent } from '../../components/deleted-profile/deleted-profile.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import { apiErrorMessage, i18nMessage, UiMessage } from '../../i18n/ui-message';
@@ -39,7 +39,7 @@ import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
     CommonModule,
     RouterLink,
     PageHeaderComponent,
-    StatusDotComponent,
+    DeletedProfileComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trainer-details.component.html',
@@ -50,10 +50,6 @@ export class TrainerDetailsComponent implements OnInit {
   account: ProvisionedAccount | null = null;
   loading = true;
   errorMessage: UiMessage | null = null;
-  activating = false;
-  /** Activated on this page just now. */
-  activated = false;
-  activateError: UiMessage | null = null;
 
   constructor(
     private readonly trainersService: TrainersService,
@@ -89,29 +85,13 @@ export class TrainerDetailsComponent implements OnInit {
     });
   }
 
-  /** Makes the inactive trainer active again: the way back from the Deactivate page. */
-  activate(): void {
-    if (!this.trainer || this.activating) {
-      return;
+  /** Restored on this page: the account can sign in again, unless staff had deactivated it. */
+  profileRestored(): void {
+    this.trainer = { ...this.trainer!, isActive: true };
+    if (this.trainer.accountId) {
+      this.loadAccount(this.trainer.accountId);
     }
-    this.activating = true;
-    this.activateError = null;
-    this.trainersService.activate(this.trainer).subscribe({
-      next: () => {
-        this.trainer = { ...this.trainer!, isActive: true };
-        this.activating = false;
-        this.activated = true;
-        this.changeDetector.detectChanges();
-      },
-      error: (error) => {
-        this.activateError = apiErrorMessage(
-          error,
-          'trainers.details.activateError',
-        );
-        this.activating = false;
-        this.changeDetector.detectChanges();
-      },
-    });
+    this.changeDetector.detectChanges();
   }
 
   accountActivated(): void {

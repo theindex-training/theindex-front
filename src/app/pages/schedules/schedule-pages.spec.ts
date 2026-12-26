@@ -907,7 +907,7 @@ describe('schedule pages', () => {
       expect(page.text()).toContain('4 trainings a week');
     });
 
-    it('keeps an inactive trainer on a training unless another one is chosen', async () => {
+    it('keeps a deleted trainer on a training unless another one is chosen', async () => {
       signInAs('ADMIN');
       await open('/gyms/gym-c/schedule');
       const retired = trainer('tr-retired', 'Retired', false);
@@ -918,7 +918,7 @@ describe('schedule pages', () => {
       http.expectOne('/api/training-times').flush(TIMES);
       http.expectOne('/api/trainers?active=true').flush(TRAINERS);
       await page.settle();
-      expect(slotLines('2')).toEqual(['07:10 – 08:10 Retired Inactive']);
+      expect(slotLines('2')).toEqual(['07:10 – 08:10 Retired Deleted']);
 
       button(day('2'), 'Edit Tuesday 07:10 – 08:10 Retired')!.click();
       await page.settle();
@@ -927,7 +927,7 @@ describe('schedule pages', () => {
         page
           .query<HTMLSelectElement>(`${form} select[id$="-trainer"]`)!
           .selectedOptions[0].textContent.trim(),
-      ).toBe('Retired (inactive)');
+      ).toBe('Retired (deleted)');
       await page.select(`${form} select[id$="-time"]`, EVENING.id);
       await page.submit(form);
 

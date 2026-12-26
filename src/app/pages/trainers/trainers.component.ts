@@ -5,17 +5,13 @@ import {
   inject,
   ChangeDetectionStrategy,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { AuthService } from '../../services/auth.service';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
-import {
-  SegmentedControlComponent,
-  SegmentedOption,
-} from '../../components/segmented-control/segmented-control.component';
 import { SearchFieldComponent } from '../../components/search-field/search-field.component';
 import { SkeletonListComponent } from '../../components/skeleton-list/skeleton-list.component';
 import { EmptyStateComponent } from '../../components/empty-state/empty-state.component';
-import { ChipComponent } from '../../components/chip/chip.component';
-import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
 import { ListRowComponent } from '../../components/list-row/list-row.component';
 import { IconComponent } from '../../components/icon/icon.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
@@ -36,12 +32,9 @@ import { LanguageService } from '../../i18n/language.service';
     TranslocoPipe,
     RouterLink,
     PageHeaderComponent,
-    SegmentedControlComponent,
     SearchFieldComponent,
     SkeletonListComponent,
     EmptyStateComponent,
-    ChipComponent,
-    StatusDotComponent,
     ListRowComponent,
     IconComponent,
     AvatarComponent,
@@ -53,12 +46,10 @@ export class TrainersComponent implements OnInit {
   private readonly i18n = inject(LanguageService);
   trainers: TrainerProfile[] = [];
   filteredTrainers: TrainerProfile[] = [];
-  activeFilter: 'all' | 'active' | 'inactive' = 'all';
-  readonly statusOptions: SegmentedOption<'all' | 'active' | 'inactive'>[] = [
-    { value: 'all', label: 'common.all' },
-    { value: 'active', label: 'common.active' },
-    { value: 'inactive', label: 'common.inactive' },
-  ];
+  /** Only admins delete and restore people, so only they see who is deleted. */
+  readonly canShowDeleted = inject(AuthService).getUserRole() === 'ADMIN';
+  /** The deleted trainers instead of the others (`?deleted=1`, so Back returns to them). */
+  showDeleted = false;
   searchTerm = '';
   loading = true;
   errorMessage: UiMessage | null = null;
@@ -66,9 +57,26 @@ export class TrainersComponent implements OnInit {
   constructor(
     private readonly trainersService: TrainersService,
     private readonly changeDetector: ChangeDetectorRef,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
   ) {}
 
+  private request?: Subscription;
+
   ngOnInit(): void {
+    this.showDeleted =
+      this.canShowDeleted &&
+      this.route.snapshot.queryParamMap.get('deleted') === '1';
+    this.loadTrainers();
+  }
+
+  toggleDeleted(): void {
+    this.showDeleted = !this.showDeleted;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { deleted: this.showDeleted ? 1 : null },
+      replaceUrl: true,
+    });
     this.loadTrainers();
   }
 
@@ -76,14 +84,8 @@ export class TrainersComponent implements OnInit {
     this.loading = true;
     this.errorMessage = null;
 
-    const active =
-      this.activeFilter === 'all'
-        ? undefined
-        : this.activeFilter === 'active'
-          ? true
-          : false;
-
-    this.trainersService.list(active).subscribe({
+    this.request?.unsubscribe();
+    this.request = this.trainersService.list(!this.showDeleted).subscribe({
       next: (trainers) => {
         this.trainers = trainers;
         this.applySearch();

@@ -104,7 +104,6 @@ export class TraineeCreateComponent implements OnInit {
       nickname: this.normalizeOptional(raw.nickname),
       phone: this.normalizeOptional(raw.phone),
       gymSubscriptionId: raw.gymSubscriptionId,
-      isActive: true,
       preferredGymId: raw.preferredGymId || null,
     };
 

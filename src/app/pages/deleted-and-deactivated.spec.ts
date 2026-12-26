@@ -16,27 +16,24 @@ import { TraineeDetailsComponent } from './trainees/trainee-details.component';
 import { TrainerAccountComponent } from './trainers/trainer-account.component';
 import { TrainerDetailsComponent } from './trainers/trainer-details.component';
 
-/** Making a deactivated trainee, trainer or account active again, wherever its status shows. */
-interface ReactivateCase {
+/** Restoring a deleted trainee or trainer, and activating a deactivated account, wherever they show. */
+interface RestoreCase {
   kind: 'trainee' | 'trainer';
   details: Type<unknown>;
   account: Type<unknown>;
-  copy: {
-    activate: string;
-    deactivate: string;
-    activated: string;
-    activateError: string;
-  };
+  deleteLabel: string;
+  copy: { notice: string; restored: string; error: string };
 }
 
-const CASES: [string, ReactivateCase][] = [
+const CASES: [string, RestoreCase][] = [
   [
     'trainee',
     {
       kind: 'trainee',
       details: TraineeDetailsComponent,
       account: TraineeAccountComponent,
-      copy: en.trainees.details,
+      deleteLabel: en.trainees.details.delete,
+      copy: en.trainees.deleted,
     },
   ],
   [
@@ -45,7 +42,8 @@ const CASES: [string, ReactivateCase][] = [
       kind: 'trainer',
       details: TrainerDetailsComponent,
       account: TrainerAccountComponent,
-      copy: en.trainers.details,
+      deleteLabel: en.trainers.details.delete,
+      copy: en.trainers.deleted,
     },
   ],
 ];
@@ -115,7 +113,7 @@ async function activateAccount() {
   expect(success()).toBe(en.accounts.activated);
 }
 
-describe.each(CASES)('activating a deactivated %s', (_, testCase) => {
+describe.each(CASES)('a deleted or deactivated %s', (_, testCase) => {
   const base = `/${testCase.kind}s`;
 
   beforeEach(() =>
@@ -154,60 +152,88 @@ describe.each(CASES)('activating a deactivated %s', (_, testCase) => {
     await page.settle();
   }
 
-  it('offers Activate instead of Deactivate for an inactive profile, and makes it active', async () => {
-    await open('', { isActive: false });
-    expect(labelled(testCase.copy.deactivate)).toEqual([]);
-
-    const activate = () => button(`${testCase.kind}-activate`);
-    expect(activate()!.textContent?.trim()).toBe(testCase.copy.activate);
-    activate()!.click();
-    activate()!.click();
+  /** Restores the person shown; their account, blocked with them, is asked for again. */
+  async function restore() {
+    button('profile-restore')!.click();
+    button('profile-restore')!.click();
     await page.settle();
-
-    // The API refuses a PATCH without the name; nothing else is sent, so nothing else changes.
-    const request = http.expectOne(`/api${base}/p1`);
-    expect(request.request.method).toBe('PATCH');
-    expect(request.request.body).toEqual({
-      name: 'Ivan Petrov',
-      isActive: true,
-    });
-    // The API's answer to a PATCH has no photo.
+    const request = http.expectOne(`/api${base}/p1/restore`);
+    expect(request.request.method).toBe('POST');
+    // The API's answer has no photo.
     request.flush({ id: 'p1', name: 'Ivan Petrov', isActive: true });
     await page.settle();
+    http
+      .expectOne('/api/accounts/acc1')
+      .flush({ ...DISABLED, status: 'ACTIVE' });
+    await page.settle();
+  }
 
-    expect(activate()).toBeNull();
-    expect(labelled(testCase.copy.deactivate)).toHaveLength(1);
-    expect(page.query('app-status-dot')!.textContent?.trim()).toBe(
-      en.trainees.status.active,
-    );
-    expect(success()).toBe(testCase.copy.activated);
+  it('says that a deleted person is deleted, offers nothing but Restore, and brings them back', async () => {
+    await open('', { isActive: false, account: DISABLED });
+    expect(
+      page.query('[data-testid="profile-deleted"]')!.textContent,
+    ).toContain(testCase.copy.notice);
+    expect(page.queryAll('.form-actions')).toEqual([]);
+    expect(button('account-activate')).toBeNull();
+
+    await restore();
+
+    expect(button('profile-restore')).toBeNull();
+    expect(success()).toBe(testCase.copy.restored);
+    expect(labelled(testCase.deleteLabel)).toHaveLength(1);
+    expect(button('account-activate')).toBeNull();
+    expect(page.text()).toContain(en.enums.accountStatus.ACTIVE);
     expect(
       page.query('[data-testid="avatar-photo"]')!.getAttribute('src'),
     ).toBe('https://media.test/p1.webp');
   });
 
-  it('shows a refused activation and can be tried again', async () => {
+  it('restores them from Manage account too, which has no form until then', async () => {
+    await open('/account', { isActive: false, account: DISABLED });
+    expect(page.query('form')).toBeNull();
+    expect(button('account-activate')).toBeNull();
+
+    await restore();
+
+    expect(page.query('form')).not.toBeNull();
+    expect(labelled(en.accounts.deactivate)).toHaveLength(1);
+  });
+
+  it('shows a refused restore and can be tried again', async () => {
     await open('', { isActive: false });
-    button(`${testCase.kind}-activate`)!.click();
+    button('profile-restore')!.click();
     await page.settle();
     const { body, options } = apiError(undefined, 500);
-    http.expectOne(`/api${base}/p1`).flush(body, options);
+    http.expectOne(`/api${base}/p1/restore`).flush(body, options);
     await page.settle();
 
     expect(
       page.queryAll('[role="alert"]').map((alert) => alert.textContent?.trim()),
-    ).toContain(testCase.copy.activateError);
-    expect(button(`${testCase.kind}-activate`)!.disabled).toBe(false);
+    ).toContain(testCase.copy.error);
+    expect(button('profile-restore')!.disabled).toBe(false);
   });
 
-  it('offers nothing to activate while the profile and the account are active', async () => {
+  it('leaves deleting and restoring to admins', async () => {
+    signInAs('TRAINER');
+    await open('', { isActive: false });
+    expect(button('profile-deleted')).not.toBeNull();
+    expect(button('profile-restore')).toBeNull();
+    if (testCase.kind === 'trainee') {
+      await harness.navigateByUrl('/elsewhere');
+      await open('', { isActive: true });
+      expect(labelled(testCase.deleteLabel)).toEqual([]);
+      expect(labelled(en.trainees.details.edit)).toHaveLength(1);
+    }
+  });
+
+  it('offers nothing to restore or activate otherwise', async () => {
     await open('', {
       isActive: true,
       account: { ...DISABLED, status: 'ACTIVE' },
     });
-    expect(button(`${testCase.kind}-activate`)).toBeNull();
+    expect(button('profile-deleted')).toBeNull();
     expect(button('account-activate')).toBeNull();
-    expect(labelled(testCase.copy.deactivate)).toHaveLength(1);
+    expect(labelled(testCase.deleteLabel)).toHaveLength(1);
   });
 
   it('activates a deactivated account from the profile’s page', async () => {
@@ -277,5 +303,36 @@ describe('activating a deactivated account on its own page', () => {
     expect(
       page.query('[data-testid="account-profile"]')!.textContent,
     ).toContain('Ivan Petrov');
+  });
+
+  it('sends the admin to the deleted profile, whose account only comes back with it', async () => {
+    await harness.navigateByUrl('/accounts/acc1');
+    http
+      .expectOne('/api/auth/register/options')
+      .flush({ gyms: [], gymSubscriptions: [] });
+    http.expectOne('/api/accounts/acc1/details').flush({
+      ...DISABLED,
+      createdAt: '2026-11-10T08:00:00.000Z',
+      consentAt: null,
+      registration: null,
+      profile: {
+        type: 'trainee',
+        id: 'p1',
+        name: 'Ivan Petrov',
+        nickname: null,
+        isActive: false,
+        photoUrl: null,
+      },
+    });
+    await page.settle();
+
+    expect(button('account-activate')).toBeNull();
+    const notice = page.query('[data-testid="account-profile-deleted"]')!;
+    expect(notice.textContent).toContain(
+      en.accountsAdmin.details.profileDeleted,
+    );
+    expect(notice.querySelector('a')!.getAttribute('href')).toBe(
+      '/trainees/p1',
+    );
   });
 });
