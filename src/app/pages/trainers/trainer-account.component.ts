@@ -1,3 +1,4 @@
+import { AccountReactivateComponent } from '../../components/account-reactivate/account-reactivate.component';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectorRef,
@@ -31,7 +32,7 @@ import {
 import { displayValue } from '../../utils/display.util';
 import { IconComponent } from '../../components/icon/icon.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
-import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
+import { DeletedProfileComponent } from '../../components/deleted-profile/deleted-profile.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import { apiErrorMessage, i18nMessage, UiMessage } from '../../i18n/ui-message';
@@ -58,6 +59,7 @@ const accountPasswordValidator: ValidatorFn = (
   selector: 'app-trainer-account',
   standalone: true,
   imports: [
+    AccountReactivateComponent,
     UiMessagePipe,
     TranslocoPipe,
     CommonModule,
@@ -65,7 +67,7 @@ const accountPasswordValidator: ValidatorFn = (
     RouterLink,
     PageHeaderComponent,
     IconComponent,
-    StatusDotComponent,
+    DeletedProfileComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trainer-account.component.html',
@@ -230,6 +232,20 @@ export class TrainerAccountComponent implements OnInit {
         this.changeDetector.detectChanges();
       },
     });
+  }
+
+  /** Restored on this page: the account can sign in again, unless staff had deactivated it. */
+  profileRestored(): void {
+    this.trainer = { ...this.trainer!, isActive: true };
+    if (this.trainer.accountId) {
+      this.loadExistingAccount(this.trainer.accountId);
+    }
+    this.changeDetector.detectChanges();
+  }
+
+  accountActivated(): void {
+    this.account = { ...this.account!, status: 'ACTIVE' };
+    this.changeDetector.detectChanges();
   }
 
   /** Translation key of the password error, or '' when there is none. */

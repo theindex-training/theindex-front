@@ -16,6 +16,7 @@ export interface TrainerProfile {
   instagram?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
+  /** False once deleted. */
   isActive: boolean;
   createdAt?: string;
   /**
@@ -25,18 +26,41 @@ export interface TrainerProfile {
   photoUrl?: string | null;
 }
 
+/** What a trainer still leads (theindex-api `GET /api/trainers/:id/assignments`). */
+export interface TrainerAssignments {
+  /** Trainings that haven't started, drafts included, soonest first. */
+  trainings: {
+    id: string;
+    /** 'YYYY-MM-DD' */
+    date: string;
+    startTime: string;
+    endTime: string;
+    gym: { id: string; name: string };
+    weekStart: string;
+    /** False for today's trainings: nobody else can take them over any more. */
+    editable: boolean;
+  }[];
+  /** Their places in the gyms' weekly templates. */
+  template: {
+    id: string;
+    /** 1 (Monday) to 7 (Sunday) */
+    weekday: number;
+    startTime: string;
+    endTime: string;
+    gym: { id: string; name: string };
+  }[];
+}
+
 export interface CreateTrainerPayload {
   name: string;
   nickname?: string | null;
   primaryGymId?: string | null;
-  isActive?: boolean;
 }
 
 export interface UpdateTrainerPayload {
   name?: string;
   nickname?: string | null;
   primaryGymId?: string | null;
-  isActive?: boolean;
 }
 
 @Injectable({
@@ -67,7 +91,22 @@ export class TrainersService {
     return this.http.patch<TrainerProfile>(`${this.baseUrl}/${id}`, payload);
   }
 
-  deactivate(id: string): Observable<TrainerProfile> {
+  /**
+   * Deletes the trainer (ADMIN): hidden from every list, with everything recorded for them kept, and
+   * their account can't sign in. `restore` brings both back.
+   */
+  delete(id: string): Observable<TrainerProfile> {
     return this.http.delete<TrainerProfile>(`${this.baseUrl}/${id}`);
+  }
+
+  restore(id: string): Observable<TrainerProfile> {
+    return this.http.post<TrainerProfile>(`${this.baseUrl}/${id}/restore`, {});
+  }
+
+  /** What someone else must take over before the trainer can be deleted (ADMIN). */
+  assignments(id: string): Observable<TrainerAssignments> {
+    return this.http.get<TrainerAssignments>(
+      `${this.baseUrl}/${id}/assignments`,
+    );
   }
 }

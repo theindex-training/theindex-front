@@ -16,12 +16,17 @@
       [value]="searchTerm"
       (valueChange)="searchTerm = $event; applySearch()"
     />
-    <app-segmented-control
-      [label]="'common.status' | transloco"
-      [options]="statusOptions"
-      [value]="activeFilter"
-      (valueChange)="activeFilter = $event; loadTrainers()"
-    />
+    @if (canShowDeleted) {
+      <button
+        class="toggle-chip"
+        type="button"
+        data-testid="show-deleted"
+        [attr.aria-pressed]="showDeleted"
+        (click)="toggleDeleted()"
+      >
+        <app-icon name="trash" />{{ 'common.showDeleted' | transloco }}
+      </button>
+    }
     @if (!loading && !errorMessage && trainers.length) {
       <p
         class="list-toolbar__count"
@@ -29,7 +34,7 @@
         aria-live="polite"
       >
         {{
-          'trainers.list.count'
+          (showDeleted ? 'trainers.list.deletedCount' : 'trainers.list.count')
             | transloco
               : { shown: filteredTrainers.length, total: trainers.length }
         }}
@@ -53,7 +58,7 @@
       </button>
     </app-empty-state>
   } @else if (!trainers.length) {
-    @if (activeFilter === 'all') {
+    @if (!showDeleted) {
       <app-empty-state
         icon="trainer"
         [title]="'trainers.list.emptyTitle' | transloco"
@@ -66,19 +71,15 @@
     } @else {
       <app-empty-state
         icon="trainer"
-        [title]="
-          activeFilter === 'active'
-            ? ('trainers.list.noActive' | transloco)
-            : ('trainers.list.noInactive' | transloco)
-        "
-        [message]="'trainers.list.tryOtherFilter' | transloco"
+        [title]="'trainers.list.noDeleted' | transloco"
+        [message]="'trainers.list.noDeletedMessage' | transloco"
       >
         <button
           class="btn btn--secondary"
           type="button"
-          (click)="activeFilter = 'all'; loadTrainers()"
+          (click)="toggleDeleted()"
         >
-          {{ 'trainers.list.showAll' | transloco }}
+          {{ 'trainers.list.showCurrent' | transloco }}
         </button>
       </app-empty-state>
     }
@@ -114,7 +115,6 @@
           <tr>
             <th scope="col">{{ 'trainers.fields.trainer' | transloco }}</th>
             <th scope="col">{{ 'trainers.list.accountColumn' | transloco }}</th>
-            <th scope="col">{{ 'common.status' | transloco }}</th>
             <th scope="col" class="cell-fit">
               <span class="visually-hidden">{{
                 'trainers.list.detailsColumn' | transloco
@@ -130,6 +130,7 @@
                   <app-avatar
                     [name]="trainer.name"
                     [photoUrl]="trainer.photoUrl"
+                    [muted]="!trainer.isActive"
                   />
                   <div class="person-cell__text">
                     <a
@@ -153,17 +154,6 @@
                     'common.notLinked' | transloco
                   }}</span>
                 }
-              </td>
-              <td>
-                <app-status-dot
-                  [tone]="trainer.isActive ? 'success' : 'neutral'"
-                >
-                  {{
-                    trainer.isActive
-                      ? ('trainers.status.active' | transloco)
-                      : ('trainers.status.inactive' | transloco)
-                  }}
-                </app-status-dot>
               </td>
               <td class="cell-fit">
                 <a
@@ -202,11 +192,6 @@
                   {{ 'trainers.list.appMarkHidden' | transloco }}</span
                 >
               </span>
-            }
-            @if (!trainer.isActive) {
-              <app-chip listRowTrailing>{{
-                'trainers.status.inactive' | transloco
-              }}</app-chip>
             }
           </app-list-row>
         </li>

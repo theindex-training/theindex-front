@@ -317,10 +317,13 @@ describe('catalog pages', () => {
         },
       ],
       [
-        'trainer deactivate',
+        'trainer delete',
         {
           url: '/trainers/tr1/delete',
           recordUrl: '/api/trainers/tr1',
+          otherLoads: {
+            '/api/trainers/tr1/assignments': { trainings: [], template: [] },
+          },
           record: TRAINER,
           missingIdMessage: en.trainers.errors.missingId,
           shows: () => expect(page.text()).toContain('Petar Petrov'),
@@ -345,7 +348,7 @@ describe('catalog pages', () => {
         },
       ],
       [
-        'trainee deactivate',
+        'trainee delete',
         {
           url: '/trainees/t1/delete',
           recordUrl: '/api/trainees/t1',
@@ -562,7 +565,6 @@ describe('catalog pages', () => {
             body: {
               name: 'Petar Petrov',
               nickname: 'Pepi',
-              isActive: true,
               primaryGymId: 'g2',
             },
           },
@@ -580,7 +582,6 @@ describe('catalog pages', () => {
             body: {
               name: 'Petar',
               nickname: null,
-              isActive: true,
               primaryGymId: null,
             },
           },
@@ -588,7 +589,7 @@ describe('catalog pages', () => {
         },
       ],
       [
-        'trainer edit (no isActive sent)',
+        'trainer edit',
         {
           url: '/trainers/tr1/edit',
           loads: { '/api/trainers/tr1': TRAINER },
@@ -624,7 +625,6 @@ describe('catalog pages', () => {
               nickname: 'Vanko',
               phone: '+359 888',
               gymSubscriptionId: 'gs2',
-              isActive: true,
               preferredGymId: 'g1',
             },
           },
@@ -645,7 +645,6 @@ describe('catalog pages', () => {
               nickname: null,
               phone: null,
               gymSubscriptionId: null,
-              isActive: true,
               preferredGymId: null,
             },
           },
@@ -653,7 +652,7 @@ describe('catalog pages', () => {
         },
       ],
       [
-        'trainee edit (no isActive sent)',
+        'trainee edit',
         {
           url: '/trainees/t1/edit',
           loads: {
@@ -890,7 +889,10 @@ describe('catalog pages', () => {
       [
         'trainer',
         '/trainers/tr1/delete',
-        { '/api/trainers/tr1': TRAINER },
+        {
+          '/api/trainers/tr1': TRAINER,
+          '/api/trainers/tr1/assignments': { trainings: [], template: [] },
+        },
         en.trainers.delete.submit,
         '/api/trainers/tr1',
         '/trainers',
@@ -954,34 +956,108 @@ describe('catalog pages', () => {
       },
     );
 
+    it('a trainer with trainings ahead cannot be deleted: it lists what to give to others first', async () => {
+      const gym = { id: 'g1', name: 'Center' };
+      const time = { startTime: '07:10:00', endTime: '08:10:00' };
+      await open('/trainers/tr1/delete', {
+        '/api/trainers/tr1': TRAINER,
+        '/api/trainers/tr1/assignments': {
+          trainings: [
+            {
+              id: 's1',
+              date: '2026-12-30',
+              weekStart: '2026-12-28',
+              editable: true,
+              gym,
+              ...time,
+            },
+          ],
+          template: [{ id: 'x1', weekday: 3, gym, ...time }],
+        },
+      });
+
+      expect(button(en.trainers.delete.submit)).toBeUndefined();
+      expect(page.text()).toContain('Petar Petrov can’t be deleted yet.');
+      expect(page.text()).not.toContain(en.trainers.delete.todayHint);
+      const links = (testId: string) =>
+        page
+          .queryAll(`[data-testid="${testId}"] a`)
+          .map((link) => [link.textContent?.trim(), link.getAttribute('href')]);
+      expect(links('hand-over-trainings')).toEqual([
+        [
+          'Wednesday, 30 December, 07:10 – 08:10',
+          '/workouts/schedule?gym=g1&week=2026-12-28',
+        ],
+      ]);
+      expect(links('hand-over-template')).toEqual([
+        ['Wednesday, 07:10 – 08:10', '/gyms/g1/schedule'],
+      ]);
+    });
+
+    it('a place in a weekly template alone also keeps a trainer', async () => {
+      await open('/trainers/tr1/delete', {
+        '/api/trainers/tr1': TRAINER,
+        '/api/trainers/tr1/assignments': {
+          trainings: [],
+          template: [
+            {
+              id: 'x1',
+              weekday: 3,
+              gym: { id: 'g1', name: 'Center' },
+              startTime: '07:10:00',
+              endTime: '08:10:00',
+            },
+          ],
+        },
+      });
+
+      expect(button(en.trainers.delete.submit)).toBeUndefined();
+      expect(page.query('[data-testid="hand-over-trainings"]')).toBeNull();
+      expect(page.query('[data-testid="hand-over-template"]')).not.toBeNull();
+    });
+
+    it("says that today's trainings can only be waited out", async () => {
+      await open('/trainers/tr1/delete', {
+        '/api/trainers/tr1': TRAINER,
+        '/api/trainers/tr1/assignments': {
+          trainings: [
+            {
+              id: 's1',
+              date: '2026-12-26',
+              weekStart: '2026-12-21',
+              editable: false,
+              gym: { id: 'g1', name: 'Center' },
+              startTime: '18:00:00',
+              endTime: '19:00:00',
+            },
+          ],
+          template: [],
+        },
+      });
+
+      expect(page.text()).toContain(en.trainers.delete.todayHint);
+      expect(page.query('[data-testid="hand-over-template"]')).toBeNull();
+      expect(button(en.trainers.delete.submit)).toBeUndefined();
+    });
+
     it.each([
       [
         'trainer',
         '/trainers/tr1/delete',
-        { '/api/trainers/tr1': { ...TRAINER, isActive: false } },
-        en.trainers.delete.submit,
-        '/api/trainers/tr1',
+        {
+          '/api/trainers/tr1': { ...TRAINER, isActive: false },
+          '/api/trainers/tr1/assignments': { trainings: [], template: [] },
+        },
       ],
       [
         'trainee',
         '/trainees/t1/delete',
         { '/api/trainees/t1': { ...TRAINEE, isActive: false } },
-        en.trainees.delete.submit,
-        '/api/trainees/t1',
       ],
-    ])(
-      'an inactive %s can still be deactivated again',
-      async (_, url, loads, label, deleteUrl) => {
-        await open(url, loads);
+    ])('a deleted %s cannot be deleted again', async (_, url, loads) => {
+      await open(url, loads);
 
-        // CHARACTERIZATION: possibly unintended — unlike plans, gyms and gym cards, these pages don't
-        // disable the button for an already-inactive record, so the DELETE is sent again.
-        // TEST_NOTES.md S15.
-        expect(button(label)!.disabled).toBe(false);
-        button(label)!.click();
-        await page.settle();
-        http.expectOne(deleteUrl).flush({});
-      },
-    );
+      expect(button(en.common.deleted)!.disabled).toBe(true);
+    });
   });
 });

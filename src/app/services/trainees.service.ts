@@ -17,6 +17,7 @@ export interface TraineeProfile {
   instagram?: string | null;
   facebook?: string | null;
   tiktok?: string | null;
+  /** False once deleted. */
   isActive: boolean;
   createdAt?: string;
   /**
@@ -30,7 +31,6 @@ export interface CreateTraineePayload {
   name: string;
   nickname?: string | null;
   phone?: string | null;
-  isActive?: boolean;
   gymSubscriptionId?: string | null;
   preferredGymId?: string | null;
 }
@@ -92,7 +92,6 @@ export interface UpdateTraineePayload {
   name?: string;
   nickname?: string | null;
   phone?: string | null;
-  isActive?: boolean;
   gymSubscriptionId?: string | null;
   preferredGymId?: string | null;
 }
@@ -129,8 +128,16 @@ export class TraineesService {
     return this.http.patch<TraineeProfile>(`${this.baseUrl}/${id}`, payload);
   }
 
-  deactivate(id: string): Observable<TraineeProfile> {
+  /**
+   * Deletes the trainee (ADMIN): hidden from every list, with everything recorded for them kept, and
+   * their account can't sign in. `restore` brings both back.
+   */
+  delete(id: string): Observable<TraineeProfile> {
     return this.http.delete<TraineeProfile>(`${this.baseUrl}/${id}`);
+  }
+
+  restore(id: string): Observable<TraineeProfile> {
+    return this.http.post<TraineeProfile>(`${this.baseUrl}/${id}/restore`, {});
   }
 
   getMyTrainingInsights(): Observable<TraineeTrainingInsights> {

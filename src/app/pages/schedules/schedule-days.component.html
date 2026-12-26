@@ -62,7 +62,7 @@
                 <span class="slot__trainer">{{ slot.trainer.name }}</span>
                 @if (!slot.trainer.isActive) {
                   <app-chip tone="neutral">{{
-                    'common.inactive' | transloco
+                    'common.deleted' | transloco
                   }}</app-chip>
                 }
                 @if (slot.workout) {

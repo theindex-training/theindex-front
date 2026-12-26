@@ -46,13 +46,16 @@
         <button
           class="btn btn--danger-solid"
           type="button"
-          (click)="confirmDeactivate()"
-          [disabled]="submitting"
+          (click)="confirmDelete()"
+          [disabled]="submitting || !trainee.isActive"
         >
           {{
-            submitting
-              ? ('common.deactivating' | transloco)
-              : ('trainees.delete.submit' | transloco)
+            (submitting
+              ? 'common.deleting'
+              : trainee.isActive
+                ? 'trainees.delete.submit'
+                : 'common.deleted'
+            ) | transloco
           }}
         </button>
       </div>

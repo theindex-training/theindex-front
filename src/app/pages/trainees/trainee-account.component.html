@@ -34,19 +34,18 @@
           <dt>{{ 'trainees.fields.phone' | transloco }}</dt>
           <dd>{{ formatPhone() }}</dd>
         </div>
-        <div>
-          <dt>{{ 'trainees.fields.profileStatus' | transloco }}</dt>
-          <dd>
-            <app-status-dot [tone]="trainee.isActive ? 'success' : 'neutral'">
-              {{
-                trainee.isActive
-                  ? ('trainees.status.active' | transloco)
-                  : ('trainees.status.inactive' | transloco)
-              }}
-            </app-status-dot>
-          </dd>
-        </div>
       </dl>
+      <app-deleted-profile
+        kind="trainee"
+        [profile]="trainee"
+        (restored)="profileRestored()"
+      />
+      @if (account && trainee.isActive) {
+        <app-account-reactivate
+          [account]="account"
+          (activated)="accountActivated()"
+        />
+      }
       @if (isAdmin && account) {
         <p class="text-muted">
           {{ 'accounts.wrongPerson' | transloco }}
@@ -58,204 +57,216 @@
         </p>
       }
 
-      <form
-        class="form-stack panel-section"
-        [formGroup]="form"
-        (ngSubmit)="handleSubmit()"
-      >
-        <div class="form-grid">
-          <div class="form-row">
-            <div class="form-field">
-              <label class="form-field__label" for="trainee-account-email">{{
-                'accounts.email' | transloco
-              }}</label>
-              <input
-                id="trainee-account-email"
-                type="email"
-                autocomplete="off"
-                formControlName="email"
-                aria-describedby="trainee-account-email-help"
-                [attr.aria-invalid]="
+      @if (trainee.isActive) {
+        <form
+          class="form-stack panel-section"
+          [formGroup]="form"
+          (ngSubmit)="handleSubmit()"
+        >
+          <div class="form-grid">
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-field__label" for="trainee-account-email">{{
+                  'accounts.email' | transloco
+                }}</label>
+                <input
+                  id="trainee-account-email"
+                  type="email"
+                  autocomplete="off"
+                  formControlName="email"
+                  aria-describedby="trainee-account-email-help"
+                  [attr.aria-invalid]="
+                    form.controls.email.touched && form.controls.email.invalid
+                  "
+                />
+                @if (
                   form.controls.email.touched && form.controls.email.invalid
-                "
-              />
-              @if (form.controls.email.touched && form.controls.email.invalid) {
-                <span class="form-field__error" id="trainee-account-email-help">
-                  @if (form.controls.email.hasError('required')) {
-                    {{ 'accounts.emailRequired' | transloco }}
+                ) {
+                  <span
+                    class="form-field__error"
+                    id="trainee-account-email-help"
+                  >
+                    @if (form.controls.email.hasError('required')) {
+                      {{ 'accounts.emailRequired' | transloco }}
+                    } @else {
+                      {{ 'trainees.account.emailInvalid' | transloco }}
+                    }
+                  </span>
+                } @else {
+                  <span
+                    class="form-field__hint"
+                    id="trainee-account-email-help"
+                  >
+                    {{ 'trainees.account.emailHint' | transloco }}
+                  </span>
+                }
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-field__label" for="trainee-account-password">
+                  @if (isEditMode) {
+                    {{ 'accounts.newPassword' | transloco }}
+                    <span class="form-field__optional">{{
+                      'common.optional' | transloco
+                    }}</span>
                   } @else {
-                    {{ 'trainees.account.emailInvalid' | transloco }}
+                    {{ 'accounts.password' | transloco }}
                   }
-                </span>
-              } @else {
-                <span class="form-field__hint" id="trainee-account-email-help">
-                  {{ 'trainees.account.emailHint' | transloco }}
-                </span>
-              }
+                </label>
+                <div class="password-field">
+                  <input
+                    id="trainee-account-password"
+                    [type]="showPassword ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    formControlName="password"
+                    aria-describedby="trainee-account-password-help"
+                    [attr.aria-invalid]="!!passwordError"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    [attr.aria-label]="
+                      (showPassword
+                        ? 'common.hidePassword'
+                        : 'common.showPassword'
+                      ) | transloco
+                    "
+                    [title]="
+                      (showPassword
+                        ? 'common.hidePassword'
+                        : 'common.showPassword'
+                      ) | transloco
+                    "
+                    (click)="togglePasswordVisibility()"
+                  >
+                    <app-icon [name]="showPassword ? 'eye-off' : 'eye'" />
+                  </button>
+                </div>
+                @if (passwordError) {
+                  <span
+                    class="form-field__error"
+                    id="trainee-account-password-help"
+                    >{{ passwordError | transloco }}</span
+                  >
+                } @else {
+                  <span
+                    class="form-field__hint"
+                    id="trainee-account-password-help"
+                  >
+                    {{
+                      (isEditMode
+                        ? 'accounts.passwordHintEdit'
+                        : 'accounts.passwordHint'
+                      ) | transloco
+                    }}
+                  </span>
+                }
+              </div>
+
+              <div class="form-field">
+                <label
+                  class="form-field__label"
+                  for="trainee-account-confirm-password"
+                >
+                  {{
+                    isEditMode
+                      ? ('accounts.confirmNewPassword' | transloco)
+                      : ('accounts.confirmPassword' | transloco)
+                  }}
+                </label>
+                <div class="password-field">
+                  <input
+                    id="trainee-account-confirm-password"
+                    [type]="showConfirmPassword ? 'text' : 'password'"
+                    autocomplete="new-password"
+                    formControlName="confirmPassword"
+                    aria-describedby="trainee-account-confirm-password-help"
+                    [attr.aria-invalid]="!!confirmPasswordError"
+                  />
+                  <button
+                    type="button"
+                    class="password-toggle"
+                    [attr.aria-label]="
+                      (showConfirmPassword
+                        ? 'common.hidePassword'
+                        : 'common.showPassword'
+                      ) | transloco
+                    "
+                    [title]="
+                      (showConfirmPassword
+                        ? 'common.hidePassword'
+                        : 'common.showPassword'
+                      ) | transloco
+                    "
+                    (click)="toggleConfirmPasswordVisibility()"
+                  >
+                    <app-icon
+                      [name]="showConfirmPassword ? 'eye-off' : 'eye'"
+                    />
+                  </button>
+                </div>
+                @if (confirmPasswordError) {
+                  <span
+                    class="form-field__error"
+                    id="trainee-account-confirm-password-help"
+                    >{{ confirmPasswordError | transloco }}</span
+                  >
+                } @else {
+                  <span
+                    class="form-field__hint"
+                    id="trainee-account-confirm-password-help"
+                  >
+                    {{
+                      (isEditMode
+                        ? 'accounts.mustMatchNew'
+                        : 'accounts.mustMatch'
+                      ) | transloco
+                    }}
+                  </span>
+                }
+              </div>
             </div>
           </div>
 
-          <div class="form-row">
-            <div class="form-field">
-              <label class="form-field__label" for="trainee-account-password">
-                @if (isEditMode) {
-                  {{ 'accounts.newPassword' | transloco }}
-                  <span class="form-field__optional">{{
-                    'common.optional' | transloco
-                  }}</span>
-                } @else {
-                  {{ 'accounts.password' | transloco }}
-                }
-              </label>
-              <div class="password-field">
-                <input
-                  id="trainee-account-password"
-                  [type]="showPassword ? 'text' : 'password'"
-                  autocomplete="new-password"
-                  formControlName="password"
-                  aria-describedby="trainee-account-password-help"
-                  [attr.aria-invalid]="!!passwordError"
-                />
-                <button
-                  type="button"
-                  class="password-toggle"
-                  [attr.aria-label]="
-                    (showPassword
-                      ? 'common.hidePassword'
-                      : 'common.showPassword'
-                    ) | transloco
-                  "
-                  [title]="
-                    (showPassword
-                      ? 'common.hidePassword'
-                      : 'common.showPassword'
-                    ) | transloco
-                  "
-                  (click)="togglePasswordVisibility()"
-                >
-                  <app-icon [name]="showPassword ? 'eye-off' : 'eye'" />
-                </button>
-              </div>
-              @if (passwordError) {
-                <span
-                  class="form-field__error"
-                  id="trainee-account-password-help"
-                  >{{ passwordError | transloco }}</span
-                >
-              } @else {
-                <span
-                  class="form-field__hint"
-                  id="trainee-account-password-help"
-                >
-                  {{
-                    (isEditMode
-                      ? 'accounts.passwordHintEdit'
-                      : 'accounts.passwordHint'
-                    ) | transloco
-                  }}
-                </span>
-              }
-            </div>
+          @if (errorMessage) {
+            <p class="notice notice--danger" role="alert">
+              {{ errorMessage | uiMessage }}
+            </p>
+          }
 
-            <div class="form-field">
-              <label
-                class="form-field__label"
-                for="trainee-account-confirm-password"
+          <div class="form-actions">
+            @if (account?.status === 'ACTIVE') {
+              <button
+                class="btn btn--danger"
+                type="button"
+                [disabled]="deactivating"
+                (click)="deactivateAccount()"
               >
                 {{
-                  isEditMode
-                    ? ('accounts.confirmNewPassword' | transloco)
-                    : ('accounts.confirmPassword' | transloco)
+                  deactivating
+                    ? ('common.deactivating' | transloco)
+                    : ('accounts.deactivate' | transloco)
                 }}
-              </label>
-              <div class="password-field">
-                <input
-                  id="trainee-account-confirm-password"
-                  [type]="showConfirmPassword ? 'text' : 'password'"
-                  autocomplete="new-password"
-                  formControlName="confirmPassword"
-                  aria-describedby="trainee-account-confirm-password-help"
-                  [attr.aria-invalid]="!!confirmPasswordError"
-                />
-                <button
-                  type="button"
-                  class="password-toggle"
-                  [attr.aria-label]="
-                    (showConfirmPassword
-                      ? 'common.hidePassword'
-                      : 'common.showPassword'
-                    ) | transloco
-                  "
-                  [title]="
-                    (showConfirmPassword
-                      ? 'common.hidePassword'
-                      : 'common.showPassword'
-                    ) | transloco
-                  "
-                  (click)="toggleConfirmPasswordVisibility()"
-                >
-                  <app-icon [name]="showConfirmPassword ? 'eye-off' : 'eye'" />
-                </button>
-              </div>
-              @if (confirmPasswordError) {
-                <span
-                  class="form-field__error"
-                  id="trainee-account-confirm-password-help"
-                  >{{ confirmPasswordError | transloco }}</span
-                >
-              } @else {
-                <span
-                  class="form-field__hint"
-                  id="trainee-account-confirm-password-help"
-                >
-                  {{
-                    (isEditMode
-                      ? 'accounts.mustMatchNew'
-                      : 'accounts.mustMatch'
-                    ) | transloco
-                  }}
-                </span>
-              }
-            </div>
-          </div>
-        </div>
-
-        @if (errorMessage) {
-          <p class="notice notice--danger" role="alert">
-            {{ errorMessage | uiMessage }}
-          </p>
-        }
-
-        <div class="form-actions">
-          @if (isEditMode) {
+              </button>
+            }
             <button
-              class="btn btn--danger"
-              type="button"
-              [disabled]="deactivating"
-              (click)="deactivateAccount()"
+              class="btn btn--primary"
+              type="submit"
+              [disabled]="submitting"
             >
               {{
-                deactivating
-                  ? ('common.deactivating' | transloco)
-                  : ('accounts.deactivate' | transloco)
+                submitting
+                  ? ('common.saving' | transloco)
+                  : isEditMode
+                    ? ('accounts.saveChanges' | transloco)
+                    : ('accounts.create' | transloco)
               }}
             </button>
-          }
-          <button
-            class="btn btn--primary"
-            type="submit"
-            [disabled]="submitting"
-          >
-            {{
-              submitting
-                ? ('common.saving' | transloco)
-                : isEditMode
-                  ? ('accounts.saveChanges' | transloco)
-                  : ('accounts.create' | transloco)
-            }}
-          </button>
-        </div>
-      </form>
+          </div>
+        </form>
+      }
     </div>
   }
 </section>

@@ -13,6 +13,7 @@ Rules are in `CLAUDE.md` → "Testing". In short:
 - Every P0 area was mutation-checked: 12 deliberate breaks in production code, and each one was caught by a spec.
 - CI (`.github/workflows/docker-ghcr.yml`) runs the unit tests, the production build and the E2E journeys on every pull request and every push to `main`. The image is built and deployed only after both test jobs pass (PR 6, laid out like theindex-api's workflow).
 - PR 3 fixed S1 and S2. It added `pages/save-errors.spec.ts`, the error-handling row of §7's table for every catalog and trainee form, and brought the suite to 28 spec files and 267 tests.
+- Deleting and restoring trainees and trainers in place of their status (a feature, Dec 2026) came with `pages/deleted-and-deactivated.spec.ts` (which also covers activating a deactivated account), the trainer's hand-over cases in `catalog-pages.spec.ts`, "Show deleted" in both list specs and journey J36.
 - PR 4 covered §5–§12 (62 spec files, 547 tests; 17 more breaks in production code, all caught). It pinned S4, S8, S10, S11 and S12, and found S15 and S16.
 - PR 5 set up E2E (Playwright, API mock, CI job) and added all nine journeys: 37 E2E tests over the desktop and mobile projects. It found S17.
 - The trainings calendar (a feature, not a test PR) came with its own specs: 65 spec files, 587 unit tests, plus journey J10 (39 E2E tests). Three deliberate breaks (UTC day keys, list as the default view, no unpaid marker) were each caught.
@@ -1020,6 +1021,11 @@ Unit specs also: the Friends tab of the feed (its own requests and new-posts cou
 2. Admin: the notification opens the item; "Mark as addressed" with a reply sends `PATCH /api/feedback/:id` and shows it addressed; Back asks the inbox for the new ones.
 3. Trainee: the notification leads to `/feedback`, where the item is addressed with the reply.
 
+### J36. Deleting and restoring people (P1) [desktop, mobile]
+✅ `e2e/journeys/j36-delete-people.e2e.ts`. Unit specs: `pages/deleted-and-deactivated.spec.ts`, `catalog-pages.spec.ts`, `catalog-lists.spec.ts`, `trainees.component.spec.ts`.
+1. Desktop and phone: a trainee is deleted (`DELETE /api/trainees/:id`), found again under "Show deleted" and restored (`POST …/restore`).
+2. Desktop: a trainer with an upcoming training and a template place has no Delete button, only the links to hand them over.
+
 ---
 
 ## Suspected unintended behavior (to characterize, then log in `TEST_NOTES.md`)
@@ -1047,7 +1053,7 @@ These come from reading the code. Each gets a `// CHARACTERIZATION: possibly uni
 - **S11 / S12 — No range checks.** Settlement generate and training times have no client-side range check (start ≤ end); only the API validates.
 - **S13 — Login can be submitted twice.** The submit button isn't disabled while signing in, so a double click sends two login requests (found while writing §2).
 - **S14 — A whitespace-only phone silently blocks the first password change.** "   " passes `Validators.required`, so no error shows, then the submit handler trims it to nothing and returns without a word (found while writing §2).
-- **S15 — An inactive trainer or trainee can be deactivated again** (found in PR 4). Plans, gyms and gym subscriptions disable the button for an inactive record; these two pages don't.
+- **S15 — An inactive trainer or trainee can be deactivated again** ✅ Fixed (found in PR 4). Plans, gyms and gym subscriptions disable the button for an inactive record; these two pages don't.
 - **S16 — The trainee dashboard never shows its page-level error** (found in PR 4). The error block renders only `@if (errorMessage && loading)`, which is never true. With no `traineeProfileId`, the trainee sees "No active subscriptions" instead of the missing-profile message.
 - **Also note, low priority:**
   - `AppComponent` logs `environment.production` and the health response to the console in production.

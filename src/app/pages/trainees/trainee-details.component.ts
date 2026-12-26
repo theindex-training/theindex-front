@@ -1,3 +1,4 @@
+import { AccountReactivateComponent } from '../../components/account-reactivate/account-reactivate.component';
 import { SocialLinksComponent } from '../../components/social-links/social-links.component';
 import { CommonModule } from '@angular/common';
 import {
@@ -36,7 +37,7 @@ import { displayValue } from '../../utils/display.util';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
 import { SkeletonListComponent } from '../../components/skeleton-list/skeleton-list.component';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
-import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
+import { DeletedProfileComponent } from '../../components/deleted-profile/deleted-profile.component';
 import {
   SegmentedControlComponent,
   SegmentedOption,
@@ -53,6 +54,7 @@ import { ConfirmService } from '../../components/confirm-dialog/confirm.service'
   selector: 'app-trainee-details',
   standalone: true,
   imports: [
+    AccountReactivateComponent,
     SocialLinksComponent,
     UiMessagePipe,
     TranslocoPipe,
@@ -65,7 +67,7 @@ import { ConfirmService } from '../../components/confirm-dialog/confirm.service'
     PageHeaderComponent,
     SkeletonListComponent,
     AvatarComponent,
-    StatusDotComponent,
+    DeletedProfileComponent,
     SegmentedControlComponent,
   ],
   templateUrl: './trainee-details.component.html',
@@ -97,6 +99,8 @@ export class TraineeDetailsComponent implements OnInit {
   trainingsLoading = true;
   deletingSubscriptionId: string | null = null;
   canDeleteSubscriptions = false;
+  /** Only admins delete trainees. */
+  canDelete = false;
 
   constructor(
     private readonly traineesService: TraineesService,
@@ -112,6 +116,7 @@ export class TraineeDetailsComponent implements OnInit {
   ngOnInit(): void {
     const role = this.authService.getUserRole();
     this.canDeleteSubscriptions = role === 'ADMIN' || role === 'TRAINER';
+    this.canDelete = role === 'ADMIN';
 
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
@@ -124,6 +129,20 @@ export class TraineeDetailsComponent implements OnInit {
     this.loadSubscriptions(id);
     this.loadTrainings(id);
     this.loadPlans();
+  }
+
+  /** Restored on this page: the account can sign in again, unless staff had deactivated it. */
+  profileRestored(): void {
+    this.trainee = { ...this.trainee!, isActive: true };
+    if (this.trainee.accountId) {
+      this.loadAccount(this.trainee.accountId);
+    }
+    this.changeDetector.detectChanges();
+  }
+
+  accountActivated(): void {
+    this.account = { ...this.account!, status: 'ACTIVE' };
+    this.changeDetector.detectChanges();
   }
 
   formatNickname(): string {

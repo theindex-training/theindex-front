@@ -315,7 +315,7 @@ describe('ScheduleTrainingComponent', () => {
     expect(rows()).toEqual([
       `Cveta | /trainees/tr-cveta | No active subscription · ${texts.ifTheyCome} | ${texts.notRegistered}, Unpaid`,
       `Dimo | /trainees/tr-dimo | Punch 8 · ${texts.ifTheyCome} | ${texts.notRegistered}, Last paid training`,
-      `Gosho | /trainees/tr-gosho | Punch 8 · ${texts.ifTheyCome} | Inactive, ${texts.notRegistered}, 2 left after it`,
+      `Gosho | /trainees/tr-gosho | Punch 8 · ${texts.ifTheyCome} | Deleted, ${texts.notRegistered}, 2 left after it`,
       `Ana Ani | /trainees/tr-ana | Punch 16 · ${texts.attendanceSaved} | 4 left`,
       `Boris | /trainees/tr-boris | Month · Ends 12 Dec 2026 · ${texts.ifTheyCome} | ${texts.notRegistered}, 30 days left`,
     ]);
@@ -377,7 +377,7 @@ describe('ScheduleTrainingComponent', () => {
     expect(rows()).toEqual([
       `Cveta | /trainees/tr-cveta | No active subscription · ${texts.ifTheyCome} | Unpaid`,
       `Dimo | /trainees/tr-dimo | Punch 8 · ${texts.ifTheyCome} | Last paid training`,
-      `Gosho | /trainees/tr-gosho | Punch 8 · ${texts.ifTheyCome} | Inactive, 2 left after it`,
+      `Gosho | /trainees/tr-gosho | Punch 8 · ${texts.ifTheyCome} | Deleted, 2 left after it`,
       `Ana Ani | /trainees/tr-ana | Punch 16 · ${texts.ifTheyCome} | 4 left after it`,
       `Boris | /trainees/tr-boris | Month · Ends 12 Dec 2026 · ${texts.ifTheyCome} | 30 days left`,
     ]);
@@ -484,7 +484,7 @@ describe('ScheduleTrainingComponent', () => {
       '[data-testid="schedule-training-register"]',
     )!;
     expect(register.textContent.trim()).toBe(en.nav.registerAttendance);
-    // Not Gosho (inactive: Register attendance can't save him) nor Ana (already saved).
+    // Not Gosho (deleted: Register attendance can't save him) nor Ana (already saved).
     const url = router.parseUrl(register.getAttribute('href')!);
     expect(url.root.children['primary'].toString()).toBe('attendance/new');
     expect(url.queryParams).toEqual({

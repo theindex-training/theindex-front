@@ -1,3 +1,4 @@
+import { AccountReactivateComponent } from '../../components/account-reactivate/account-reactivate.component';
 import { SocialLinksComponent } from '../../components/social-links/social-links.component';
 import { CommonModule } from '@angular/common';
 import {
@@ -19,7 +20,7 @@ import {
 import { displayValue } from '../../utils/display.util';
 import { AvatarComponent } from '../../components/avatar/avatar.component';
 import { PageHeaderComponent } from '../../components/page-header/page-header.component';
-import { StatusDotComponent } from '../../components/status-dot/status-dot.component';
+import { DeletedProfileComponent } from '../../components/deleted-profile/deleted-profile.component';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { UiMessagePipe } from '../../i18n/ui-message.pipe';
 import { apiErrorMessage, i18nMessage, UiMessage } from '../../i18n/ui-message';
@@ -29,6 +30,7 @@ import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
   selector: 'app-trainer-details',
   standalone: true,
   imports: [
+    AccountReactivateComponent,
     SocialLinksComponent,
     AvatarComponent,
     EnumLabelPipe,
@@ -37,7 +39,7 @@ import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
     CommonModule,
     RouterLink,
     PageHeaderComponent,
-    StatusDotComponent,
+    DeletedProfileComponent,
   ],
   changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './trainer-details.component.html',
@@ -81,6 +83,20 @@ export class TrainerDetailsComponent implements OnInit {
         this.changeDetector.detectChanges();
       },
     });
+  }
+
+  /** Restored on this page: the account can sign in again, unless staff had deactivated it. */
+  profileRestored(): void {
+    this.trainer = { ...this.trainer!, isActive: true };
+    if (this.trainer.accountId) {
+      this.loadAccount(this.trainer.accountId);
+    }
+    this.changeDetector.detectChanges();
+  }
+
+  accountActivated(): void {
+    this.account = { ...this.account!, status: 'ACTIVE' };
+    this.changeDetector.detectChanges();
   }
 
   formatNickname(): string {

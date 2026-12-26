@@ -229,19 +229,22 @@ describe('catalog lists', () => {
       },
     ];
 
-    it('maps the status filter to the active param', async () => {
+    it('lists the trainers who are not deleted, and the deleted ones with "Show deleted"', async () => {
       await render(TrainersComponent);
-      await flush('/api/trainers', trainers);
-
-      await filter('inactive');
-      await flush('/api/trainers?active=false', []);
-      await filter('active');
       await flush('/api/trainers?active=true', trainers);
+
+      await page.click('[data-testid="show-deleted"]');
+      await flush('/api/trainers?active=false', []);
+      expect(page.text()).toContain(en.trainers.list.noDeleted);
+
+      await page.click('app-empty-state button');
+      await flush('/api/trainers?active=true', trainers);
+      expect(count()).toBe('2 of 2 trainers');
     });
 
     it('searches names and nicknames on the page, and clears the search', async () => {
       await render(TrainersComponent);
-      await flush('/api/trainers', trainers);
+      await flush('/api/trainers?active=true', trainers);
       expect(count()).toBe('2 of 2 trainers');
 
       await page.type('input[type="search"]', ' PEPI ');
@@ -255,20 +258,20 @@ describe('catalog lists', () => {
       expect(count()).toBe('2 of 2 trainers');
     });
 
-    it('keeps the search applied when the filter changes', async () => {
+    it('keeps the search applied among the deleted', async () => {
       await render(TrainersComponent);
-      await flush('/api/trainers', trainers);
+      await flush('/api/trainers?active=true', trainers);
       await page.type('input[type="search"]', 'maria');
 
-      await filter('active');
-      await flush('/api/trainers?active=true', trainers);
+      await page.click('[data-testid="show-deleted"]');
+      await flush('/api/trainers?active=false', trainers);
 
-      expect(count()).toBe('1 of 2 trainers');
+      expect(count()).toBe('1 of 2 deleted trainers');
     });
 
     it('labels nicknames and linked accounts', async () => {
       const component = await render(TrainersComponent);
-      await flush('/api/trainers', trainers);
+      await flush('/api/trainers?active=true', trainers);
 
       expect(component.nicknameLabel(trainers[0])).toBe('“Pepi”');
       expect(component.nicknameLabel(trainers[1])).toBe(en.common.noNickname);

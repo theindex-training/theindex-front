@@ -75,7 +75,6 @@ export class TrainerCreateComponent {
     const payload: CreateTrainerPayload = {
       name: raw.name.trim(),
       nickname: this.normalizeOptional(raw.nickname),
-      isActive: true,
       primaryGymId: raw.primaryGymId || null,
     };
 

@@ -122,7 +122,9 @@ test(
     await expect(page.getByTestId('list-count')).toHaveText(
       t('trainees.list.count', { shown: 2, total: 2 }),
     );
-    expect(api.last('GET', '/api/trainees')?.query).toEqual({});
+    expect(api.last('GET', '/api/trainees')?.query).toEqual({
+      active: 'true',
+    });
     expect(
       api
         .calls('GET', '/api/gym-subscriptions')
@@ -156,7 +158,6 @@ test(
       nickname: null,
       phone: null,
       gymSubscriptionId: 'gs1',
-      isActive: true,
       preferredGymId: 'g2',
     });
 

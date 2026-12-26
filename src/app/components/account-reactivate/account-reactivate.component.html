@@ -1,0 +1,26 @@
+@if (account.status === 'DISABLED') {
+  <div
+    class="notice notice--warning notice--retry"
+    data-testid="account-disabled"
+  >
+    <span role="status">{{ 'accounts.disabledNotice' | transloco }}</span>
+    <button
+      class="btn btn--secondary"
+      type="button"
+      data-testid="account-activate"
+      [disabled]="submitting"
+      (click)="activate()"
+    >
+      {{ (submitting ? 'common.activating' : 'accounts.activate') | transloco }}
+    </button>
+  </div>
+  @if (errorMessage) {
+    <p class="notice notice--danger" role="alert">
+      {{ errorMessage | uiMessage }}
+    </p>
+  }
+} @else if (done) {
+  <p class="notice notice--success" role="status">
+    {{ 'accounts.activated' | transloco }}
+  </p>
+}

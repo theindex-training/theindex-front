@@ -138,6 +138,15 @@
                     >{{ profileLabel(account) }}</app-chip
                   >
                 }
+                @if (account.profile && !account.profile.isActive) {
+                  <app-chip>{{
+                    'accountsAdmin.list.profileDeleted' | transloco
+                  }}</app-chip>
+                } @else if (account.status === 'DISABLED') {
+                  <app-chip>{{
+                    account.status | enumLabel: 'accountStatus'
+                  }}</app-chip>
+                }
               </td>
               <td class="cell-fit">
                 <!-- Mouse shortcut only; the name link is the accessible link for the row. -->
@@ -170,6 +179,15 @@
           >
             <span listRowMeta>{{ account.email }}</span>
             <span listRowMeta class="num">{{ phone(account) }}</span>
+            @if (account.profile && !account.profile.isActive) {
+              <app-chip listRowMeta>{{
+                'accountsAdmin.list.profileDeleted' | transloco
+              }}</app-chip>
+            } @else if (account.status === 'DISABLED') {
+              <app-chip listRowMeta>{{
+                account.status | enumLabel: 'accountStatus'
+              }}</app-chip>
+            }
             @if (!account.profile) {
               <app-chip
                 listRowTrailing

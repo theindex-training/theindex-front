@@ -118,12 +118,10 @@ This file records findings only. Fixes are on hold: as in theindex-api, no fixes
 - **Pinned by:** `change-password.component.spec.ts` › "silently does nothing when the phone is only spaces".
 - **Status:** open.
 
-## S15 — An inactive trainer or trainee can be deactivated again
-- **Where:** `trainer-delete` / `trainee-delete` templates. The confirm button is disabled only while saving.
-- **Behavior:** for an already-inactive trainer or trainee, "Deactivate" stays enabled and sends `DELETE` again. Plans, gyms and gym subscriptions disable it and say the record is already inactive.
-- **Why it looks wrong:** inconsistent with the other three pages. Harmless if the API treats the call as a no-op, but that's unverified.
-- **Pinned by:** `catalog-pages.spec.ts` › "an inactive trainer/trainee can still be deactivated again".
-- **Status:** open (found in PR 4).
+## S15 — An inactive trainer or trainee can be deactivated again ✅ Fixed
+- **Was:** the `trainer-delete` / `trainee-delete` confirm button stayed enabled for someone already inactive and sent `DELETE` again.
+- **Fixed (Dec 2026)** with the soft delete that replaced their status: the button reads "Deleted" and is disabled.
+- **Pinned by:** `catalog-pages.spec.ts` › "a deleted trainer/trainee cannot be deleted again".
 
 ## S16 — The trainee dashboard never shows its page-level error
 - **Where:** `trainee-dashboard.component.html`: the error state renders only `@if (errorMessage && loading)`. But both code paths set `loading = false` together with `errorMessage`.

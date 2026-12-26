@@ -84,7 +84,7 @@ export class ScheduleSlotFormComponent implements OnInit {
     return sortTrainingTimes(this.trainingTimes);
   }
 
-  /** The active trainers, plus the slot's own when it has become inactive. */
+  /** The trainers, plus the slot's own when they have been deleted. */
   get trainerOptions(): { id: string; name: string; isActive: boolean }[] {
     const options = this.trainers.map((t) => ({
       id: t.id,

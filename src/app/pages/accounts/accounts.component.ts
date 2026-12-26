@@ -20,6 +20,7 @@ import {
   SegmentedOption,
 } from '../../components/segmented-control/segmented-control.component';
 import { SkeletonListComponent } from '../../components/skeleton-list/skeleton-list.component';
+import { EnumLabelPipe } from '../../i18n/enum-label.pipe';
 import { LanguageService } from '../../i18n/language.service';
 import { LocaleFormatService } from '../../i18n/locale-format.service';
 import { apiErrorMessage, UiMessage } from '../../i18n/ui-message';
@@ -42,6 +43,7 @@ import { accountName, accountPhone, matchesAccount } from './accounts';
   imports: [
     RouterLink,
     TranslocoPipe,
+    EnumLabelPipe,
     UiMessagePipe,
     AvatarComponent,
     ChipComponent,

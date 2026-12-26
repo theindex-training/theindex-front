@@ -36,11 +36,12 @@ describe('TraineesService', () => {
     ]);
   });
 
-  it('gets, creates, updates and deactivates by id', () => {
+  it('gets, creates, updates, deletes and restores by id', () => {
     service.getById('t1').subscribe();
-    service.create({ name: 'Ivan', isActive: true }).subscribe();
+    service.create({ name: 'Ivan' }).subscribe();
     service.update('t1', { phone: null }).subscribe();
-    service.deactivate('t1').subscribe();
+    service.delete('t1').subscribe();
+    service.restore('t1').subscribe();
 
     expect(
       http
@@ -48,9 +49,10 @@ describe('TraineesService', () => {
         .map((req) => [req.request.method, req.request.url, req.request.body]),
     ).toEqual([
       ['GET', '/api/trainees/t1', null],
-      ['POST', '/api/trainees', { name: 'Ivan', isActive: true }],
+      ['POST', '/api/trainees', { name: 'Ivan' }],
       ['PATCH', '/api/trainees/t1', { phone: null }],
       ['DELETE', '/api/trainees/t1', null],
+      ['POST', '/api/trainees/t1/restore', {}],
     ]);
   });
 

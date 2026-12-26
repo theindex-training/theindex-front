@@ -89,10 +89,7 @@ export class LoginComponent {
       next: () => this.goAfterLogin(),
       error: (error: unknown) =>
         this.showLoginError(
-          // 403: the password is right, but no admin has connected the account to a profile yet.
-          status(error) === 403
-            ? i18nMessage('auth.login.notLinked')
-            : apiErrorMessage(error, 'auth.login.error'),
+          refusedAccount(error) ?? apiErrorMessage(error, 'auth.login.error'),
         ),
     });
   }
@@ -169,13 +166,27 @@ function status(error: unknown): number | undefined {
 }
 
 /** What the page says when the API refuses a Google sign-in. */
-function googleError(error: unknown): UiMessage {
+/** The refusals of an account that exists, the same for both ways of signing in, or null. */
+function refusedAccount(error: unknown): UiMessage | null {
+  // 403: the password is right, but no admin has connected the account to a profile yet.
   if (status(error) === 403) return i18nMessage('auth.login.notLinked');
+  return errorCode(error) === 'ACCOUNT_DISABLED'
+    ? i18nMessage('auth.login.disabled')
+    : null;
+}
+
+function errorCode(error: unknown): string | null {
+  const code = (error as { error?: { error?: unknown } } | null)?.error?.error;
+  return typeof code === 'string' ? code : null;
+}
+
+function googleError(error: unknown): UiMessage {
+  const refused = refusedAccount(error);
+  if (refused) return refused;
   if (status(error) === 503)
     return i18nMessage('auth.login.google.unavailable');
-  const code = (error as { error?: { error?: unknown } } | null)?.error?.error;
-  const key = typeof code === 'string' ? GOOGLE_ERRORS[code] : undefined;
-  // Anything else (e.g. a disabled account) is shown as the API says it, as for the password.
+  const key = GOOGLE_ERRORS[errorCode(error) ?? ''] as string | undefined;
+  // Anything else is shown as the API says it, as for the password.
   return key
     ? i18nMessage(key)
     : apiErrorMessage(error, 'auth.login.google.error');
